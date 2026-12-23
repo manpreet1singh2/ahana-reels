@@ -1,0 +1,43 @@
+"""Secrets live in the macOS Keychain. Environment variables are the fallback."""
+from __future__ import annotations
+
+import os
+import re
+
+SERVICE = "reels-factory"
+NAMES = {"ig_token": "FACTORY_IG_TOKEN"}
+
+
+def get(name: str) -> str | None:
+    if os.environ.get(NAMES[name]):
+        return os.environ[NAMES[name]]
+    try:
+        import keyring
+        return keyring.get_password(SERVICE, name)
+    except Exception:
+        return None
+
+
+def put(name: str, value: str) -> None:
+    import keyring
+    keyring.set_password(SERVICE, name, value)
+
+
+def delete(name: str) -> None:
+    import keyring
+    try:
+        keyring.delete_password(SERVICE, name)
+    except keyring.errors.PasswordDeleteError:
+        pass
+
+
+_PAT = re.compile(r"(EA[A-Za-z0-9]{20,}|IG[A-Za-z0-9_-]{30,}|(?<=access_token=)[^&\s\"']+|(?<=input_token=)[^&\s\"']+|(?<=OAuth )\S+|(?<=Bearer )\S+)")
+
+
+def redact(text: object) -> str:
+    s = str(text)
+    for n in NAMES:
+        v = os.environ.get(NAMES[n])
+        if v:
+            s = s.replace(v, "[secret]")
+    return _PAT.sub("[secret]", s)

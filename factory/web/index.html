@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reels Factory</title>
+<style>
+@font-face{font-family:M;src:url(/font.ttf);font-weight:100 900}
+:root{--ink:#241A22;--mute:#6f6168;--paper:#FBF5EA;--card:#fff;--line:#e8dccb;--gold:#E3A72F;--ok:#2f7a5b;--bad:#a8362f;--warn:#8f5a00}
+@media(prefers-color-scheme:dark){:root{--ink:#f6ecdf;--mute:#b5a5a9;--paper:#1b1420;--card:#271d2c;--line:#3c2f41;--ok:#7fd0ac;--bad:#ff9d92;--warn:#f0c065}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 M,system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:28px 20px 60px}header{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header img{width:76px;height:76px;border-radius:50%;object-fit:cover;object-position:50% 32%;border:3px solid var(--gold)}
+h1{font-size:26px;line-height:1.2;margin:0;font-weight:750}h2{font-size:17px;margin:36px 0 12px;font-weight:700}
+.sp{flex:1}p{margin:0}.mute{color:var(--mute)}
+button{font:600 14px M,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer}
+button:hover{border-color:var(--gold)}button:focus-visible,.reel:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button.pri{background:var(--gold);border-color:var(--gold);color:#241A22}
+#state{margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}#state b{font-size:17px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.nums div{padding:14px 18px;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}.nums strong{display:block;font-size:25px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.25}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;overflow-wrap:anywhere}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+#reels{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+.reel{align-self:start;padding:0;border:0;background:none;text-align:left;border-radius:14px;font-weight:500}.reel .th{aspect-ratio:9/16;border-radius:14px;background:var(--line);width:100%;object-fit:cover;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.reel b{display:block;margin-top:8px;line-height:1.3}
+#log{font:13px/1.6 ui-monospace,Menlo,monospace;max-height:300px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}#log div{overflow-wrap:anywhere}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);max-width:820px;width:calc(100% - 32px);padding:22px}dialog::backdrop{background:#000a}
+.pv{display:grid;grid-template-columns:300px 1fr;gap:22px}@media(max-width:700px){.pv{grid-template-columns:1fr}}video{width:100%;border-radius:12px;background:#000}pre{white-space:pre-wrap;font:inherit;margin:0 0 14px;overflow-wrap:anywhere}
+</style></head><body><main>
+<header><img id="face" src="/reference.png" alt="Reference face"><div><h1 id="name">Reels Factory</h1><p class="mute" id="sub">Loading</p></div><span class="sp"></span>
+<button id="make">Make Reels now</button><button id="pause" class="pri">Pause</button></header>
+<section id="state" aria-live="polite"></section><div class="nums" id="nums"></div>
+<div class="two"><section><h2>Health</h2><table id="health"></table></section><section><h2>Cost</h2><table id="cost"></table></section></div>
+<h2>Reels</h2><div id="reels"></div><h2>Errors</h2><div id="errs"></div><h2>Activity</h2><div id="log"></div></main>
+<dialog id="dlg"></dialog>
+<script>
+const T="__TOKEN__",$=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api=(p,m="GET")=>fetch("/api/"+p,{method:m,headers:{"X-Factory-Token":T}}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);return j});
+const when=s=>s?new Date(s).toLocaleString([],{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"never";
+const row=(k,v,c="")=>`<tr><td>${k}</td><td class="${c}">${v}</td></tr>`;
+const NAMES={scripted:"Script ready",rendering:"Rendering",ready:"Waiting to post",publishing:"Publishing",uncertain:"Checking with Instagram",published:"Published",failed:"Failed",rejected:"Rejected"};
+let S,last="";
+async function load(){let s;try{s=await api("status")}catch(e){$("state").innerHTML='<b class="bad">The factory is not answering.</b><p class="mute">Start it with ./scripts/start.sh</p>';return}
+S=s;const c=s.counts,job=s.jobs.find(j=>j.state=="running");$("name").textContent=s.name;
+$("sub").textContent=`${s.renderer=="comfyui"?"Photoreal":"Illustrated"} face, ${s.identity.ok?"locked":"needs attention"}`;
+$("pause").textContent=s.paused?"Resume":"Pause";$("make").disabled=!!job;$("make").textContent=job?"Working":"Make Reels now";
+const live=!s.gates.length;$("state").innerHTML=`<b class="${live?"ok":"warn"}">${s.paused?"Paused. Nothing will be posted.":live?"Live. Next post "+esc(when(s.next_slot)):"Not posting yet"}</b>`+(live||s.paused?"":`<p class="mute">Still needed: ${esc(s.gates.join("; "))}.</p>`)+(job?`<p class="mute">Working since ${esc(when(job.started_at))}: ${esc(job.kind)}</p>`:"");
+$("nums").innerHTML=[["Posted today",`${s.today} / ${s.max_per_day}`],["Waiting to post",c.ready],["In production",c.scripted+c.rendering],["Published",c.published],["Failed",c.failed+c.rejected],["Tests passed",`${s.tests_passed} / 3`]].map(([k,v])=>`<div><strong>${v}</strong><span class="mute">${k}</span></div>`).join("");
+const ig=s.instagram,L=s.services;$("health").innerHTML=row("Identity",s.identity.ok?"Locked and unchanged":esc(s.identity.problems.join("; ")),s.identity.ok?"ok":"bad")
++row("Instagram API",ig?`@${esc(ig.username)}, ${ig.never_expires?"token does not expire":"until "+esc(when(ig.expires_at*1000))}`:"Not connected",ig?"ok":"warn")
++row("Next slot",esc(when(s.next_slot)))+row("Scheduler",s.engine=="n8n"?"n8n, last seen "+esc(when(s.n8n_seen)):"Built in")
++row("Script model",esc(L.script_model.note),L.script_model.ok?"ok":"warn")+(L.comfyui.ok===null?"":row("ComfyUI",L.comfyui.ok?"Running":esc(L.comfyui.error),L.comfyui.ok?"ok":"bad"))
++row("Storage",`${s.storage.used_mb} MB used, ${s.storage.free_gb} GB free`,s.storage.free_gb<s.storage.reserve_gb?"bad":"");
+$("cost").innerHTML=row("Paid expenditure",`<strong>₹${s.cost.spent_inr.toLocaleString("en-IN")}</strong>`,s.cost.spent_inr?"bad":"ok")+row("Paid services connected","None")+row("Internet services it may contact",Object.keys(s.cost.allowed_hosts).map(esc).join("<br>"))+row("Not counted","Your electricity and internet");
+const k=JSON.stringify(s.reels);if(k!=last){last=k;$("reels").innerHTML=s.reels.map(r=>`<button class="reel" data-id="${esc(r.id)}">${r.video?`<img class="th" loading="lazy" alt="" src="/media/${esc(r.id)}.jpg">`:`<span class="th">${esc(NAMES[r.state])}</span>`}<b>${esc(r.title)}</b><span class="${{failed:"bad",rejected:"bad",published:"ok",uncertain:"warn"}[r.state]||"mute"}">${r.is_test?"Test, never posted":esc(NAMES[r.state])}</span></button>`).join("")||'<p class="mute">No Reels yet. Press Make Reels now.</p>'}
+$("errs").innerHTML=s.errors.length?`<table>${s.errors.map(e=>row(esc(when(e.at)),esc(e.message),"bad")).join("")}</table>`:'<p class="mute">None.</p>';
+$("log").innerHTML=s.events.map(e=>`<div class="${{error:"bad",warn:"warn"}[e.level]||""}">${esc(new Date(e.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}))} ${esc(e.area)}: ${esc(e.message)}</div>`).join("")}
+$("reels").onclick=async e=>{const b=e.target.closest("[data-id]");if(!b)return;const r=await api("reel/"+b.dataset.id),q=r.qa?.measured,d=$("dlg");
+d.innerHTML=`<div class="pv"><div>${r.video_path?`<video controls playsinline src="/media/${esc(r.id)}.mp4"></video>`:'<p class="mute">No video yet.</p>'}</div><div><h1>${esc(r.title)}</h1><p class="mute">${r.is_test?"Test, never posted":esc(NAMES[r.state])}${q?`, ${q.seconds} s, ${q.width}×${q.height}`:""}</p>${r.error?`<p class="bad">${esc(r.error)}</p>`:""}<h2>Caption</h2><pre>${esc(r.caption)}</pre>
+${/^https:\/\/www\.instagram\.com\//.test(r.permalink||"")?`<p><a href="${esc(r.permalink)}" target="_blank" rel="noopener">Open on Instagram</a></p>`:""}<div>${["scripted","ready","failed"].includes(r.state)?'<button data-a="reject">Reject</button> ':""}${["failed","rejected"].includes(r.state)&&!r.publish_sent_at?'<button data-a="retry">Try again</button> ':""}<button data-a="close">Close</button></div></div></div>`;
+d.onclick=async x=>{const a=x.target.dataset?.a;if(!a)return;if(a!="close")await api(`reel/${r.id}/${a}`,"POST").catch(alert);d.close();load()};d.onclose=()=>d.innerHTML="";d.showModal()};
+$("pause").onclick=()=>api(S.paused?"resume":"pause","POST").then(load);$("make").onclick=()=>api("produce","POST").then(load);load();setInterval(load,5000);
+</script></body></html>

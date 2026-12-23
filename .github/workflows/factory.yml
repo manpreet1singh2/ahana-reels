@@ -1,0 +1,137 @@
+name: Reels factory
+
+# How this keeps time
+# -------------------
+# GitHub's own scheduler cannot be relied on here: on this account it starts a scheduled
+# workflow only two or three times a day, hours away from the cron time. So the factory
+# keeps time itself. Every run, when it ends, starts the next run and tells it which
+# "wait-<minutes>" environment to wait in. Those environments have a wait timer (a free
+# feature of public repositories; the waiting is not billed), so the next run begins
+# shortly before the next posting slot. One run is waiting at any moment, never two.
+#
+# The chain restarts itself whenever any run happens: the cron lines below (whenever GitHub
+# does start them), "Run workflow" in the Actions tab, or a push that changes .github/run-now.
+#
+# Environments needed (Settings > Environments), each with its wait timer in minutes:
+#   wait-15, wait-45, wait-75, wait-330.   "now" has no timer and is created by itself.
+#
+# GitHub starts scheduled runs on behalf of the person who last changed the cron lines, so a
+# commit that touches them must be authored by the repository owner's own GitHub identity.
+on:
+  schedule:
+    - cron: "17 1 * * *"    # 06:47 IST   these only catch a broken chain;
+    - cron: "17 7 * * *"    # 12:47 IST   GitHub decides when, or whether, they run
+    - cron: "17 13 * * *"   # 18:47 IST
+  workflow_dispatch:
+    inputs:
+      wait:
+        description: "Environment whose timer delays this run (empty = start now)"
+        type: string
+        default: ""
+      post_now:
+        description: "Post one Reel right now instead of waiting for the next slot"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [".github/run-now"]   # change this file to start a run without opening GitHub
+
+permissions:
+  contents: write
+  actions: write      # to start the next run and to see whether one is already waiting
+
+jobs:
+  timer:
+    # Does nothing but wait: the environment's timer holds this job, without using a runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: ${{ inputs.wait || 'now' }}
+    steps:
+      - run: date -u
+
+  run:
+    needs: timer
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: reels-factory
+      cancel-in-progress: false
+    env:
+      FACTORY_IG_TOKEN: ${{ secrets.FACTORY_IG_TOKEN }}
+      # 'false' keeps this copy from posting anything, whatever else is set. It stays 'false'
+      # until the owner's token is in this repository's secrets and the older private copy
+      # has been switched off, so that two copies can never post the same story.
+      FACTORY_LIVE: ${{ vars.FACTORY_LIVE || 'false' }}
+      FACTORY_POST_TESTS: 'false'
+      FACTORY_FLEXIBLE: ${{ github.event_name == 'schedule' }}
+      FACTORY_POST_NOW: ${{ inputs.post_now == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[post-now]')) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: System packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libegl1 libgl1 fontconfig
+      - name: Python packages
+        run: pip install -q -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: models-kokoro-v1.0-sface-2021dec
+      - name: Models
+        run: bash scripts/download_models.sh voice face
+      - name: Restore state
+        run: mkdir -p data && if [ -f state/factory.db ]; then cp state/factory.db data/factory.db; fi
+      - name: Run one cycle
+        run: |
+          printf 'llm: {enabled: false}\nschedule: {engine: builtin}\n' > config/local.yaml
+          ./factoryctl wait-for-slot        # a chained run wakes a few minutes early
+          ./factoryctl cloud-run
+      - name: Save state
+        if: always()
+        run: |
+          python - <<'P'
+          import sqlite3
+          c = sqlite3.connect("data/factory.db"); c.execute("PRAGMA wal_checkpoint(TRUNCATE)"); c.close()
+          P
+          mkdir -p state
+          cp data/factory.db state/factory.db
+          ./factoryctl status-md > state/STATUS.md
+          cat state/STATUS.md >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state
+          git diff --cached --quiet || git commit -q -m "state: $(date -u +%FT%RZ) [skip ci]"
+          # Code may have been pushed while this run was working. The state must never be lost
+          # (it is what prevents a second post of the same story), so replay it on top and retry.
+          for i in 1 2 3 4 5 6; do
+            git push -q && break
+            git pull -q --rebase -X theirs || { git rebase --abort || true; }
+            sleep $((i * 4))
+          done
+          git fetch -q origin main && [ -z "$(git log origin/main..HEAD --oneline)" ]
+      - name: Start the next run
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Exactly one run may be waiting for its turn. If one already is, this run adds none.
+          others=$(gh run list --workflow factory.yml --limit 40 --json databaseId,status \
+            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID and (.status == \"waiting\" or .status == \"queued\" or .status == \"pending\" or .status == \"requested\"))] | length")
+          if [ "$others" = "0" ]; then
+            next=$(./factoryctl next-wait 2>/dev/null | tail -1)
+            case "$next" in wait-*) ;; *) next=wait-45 ;; esac
+            # Never chain into an environment without a timer: the next run would start at once,
+            # and so would the one after it.
+            timer=$(gh api "repos/$GH_REPO/environments/$next" --jq '[.protection_rules[]? | select(.type == "wait_timer") | .wait_timer] | first // 0' 2>/dev/null || echo 0)
+            if [ "${timer:-0}" -ge 10 ]; then
+              gh workflow run factory.yml --ref main -f wait="$next"
+              echo "Next run waits in: $next ($timer minutes)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Environment $next has no wait timer yet, so no next run was started." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo "A run is already waiting; none added." >> "$GITHUB_STEP_SUMMARY"
+          fi

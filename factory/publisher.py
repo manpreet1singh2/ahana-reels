@@ -1,0 +1,385 @@
+"""Publishing state machine. One Reel at a time, never twice.
+
+    ready -> container created -> uploaded -> processed -> publish SENT -> published
+                                      |                        |
+                                      |                        +-> uncertain -> asks Meta what happened
+                                      +-> still processing: the same container is checked again later
+
+Everything before SENT is private to Meta's staging area and safe to repeat. The
+intent to publish is written to disk before the request leaves. If the answer is
+lost, the Reel is 'uncertain', and nothing else publishes until Meta confirms.
+"""
+from __future__ import annotations
+
+import json
+import os
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from . import content, db, instagram, secrets
+from .instagram import ApiError, Client, Processing, Unknown
+
+MAX_TRIES, SETTLE_S = 3, 600
+UPLOAD_RETRY_S = 20
+POLL_S, POLLS = 20, 24
+RESCUE_POLL_S, RESCUE_POLLS = 6, 15   # after 'processing failed': watch the same container this long before sending the bytes again
+
+
+def _dt(s: str) -> datetime:
+    return datetime.fromisoformat(s)
+
+
+def gates(cfg: dict) -> list[str]:
+    """Reasons live publishing is not allowed right now."""
+    g = []
+    if db.get("paused", False):
+        g.append("paused by you")
+    if os.environ.get("FACTORY_LIVE") == "false":
+        g.append("posting is switched off for this copy (FACTORY_LIVE=false)")
+    if not secrets.get("ig_token"):
+        g.append("no Instagram token on this machine")
+    if not db.get("live", False):
+        g.append("live publishing is off")
+    v = db.get("ig_verified")
+    if not v:
+        g.append("Instagram connection is not verified")
+    elif v["username"].lower() != cfg["brand"]["handle_expected"].lower().lstrip("@"):
+        g.append("verified account is not the one in config")
+    elif instagram.is_blocked(cfg, v["username"]):
+        g.append("account is on the blocked list")
+    elif v["expires_at"] and v["expires_at"] < time.time():
+        g.append("Instagram token has expired")
+    if tests_passed(cfg) < 3:
+        g.append(f"only {tests_passed(cfg)} of 3 test videos have passed")
+    return g
+
+
+def tests_passed(cfg: dict) -> int:
+    """Counted per renderer: switching to photoreal needs three new tests."""
+    if db.get("cloud_tests_ok:" + cfg["renderer"]):
+        return 3
+    return db.one("SELECT COUNT(*) n FROM reels WHERE id LIKE 't%' AND state IN ('ready','publishing','uncertain','published') AND renderer=?", cfg["renderer"])["n"]
+
+
+def queue_tests(cfg: dict) -> int:
+    """Your decision: put the passed test videos first in the posting queue."""
+    if tests_passed(cfg) < 3:
+        raise PermissionError(f"only {tests_passed(cfg)} of 3 test videos have passed")
+    n = db.run("UPDATE reels SET is_test=0, updated_at=? WHERE is_test=1 AND state IN ('ready','scripted') AND renderer=?", db.now(), cfg["renderer"])
+    db.log("publish", f"{n} test video(s) moved into the posting queue at your request")
+    return n
+
+
+def go_live(cfg: dict) -> None:
+    left = [x for x in gates(cfg) if x != "live publishing is off"]
+    if left:
+        raise PermissionError("Cannot go live: " + "; ".join(left))
+    db.put("live", True); db.log("publish", "live publishing switched on")
+
+
+# ------------------------------------------------------------------- schedule
+def slots(cfg: dict, day) -> list[datetime]:
+    tz = ZoneInfo(cfg["schedule"]["timezone"])
+    return sorted(datetime(day.year, day.month, day.day, *map(int, s.split(":")), tzinfo=tz) for s in cfg["schedule"]["slots"])
+
+
+def due_slot(cfg: dict, at: datetime | None = None) -> str | None:
+    s = cfg["schedule"]; at = at or datetime.now(timezone.utc)
+    local = at.astimezone(ZoneInfo(s["timezone"]))
+    midnight = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).isoformat(timespec="seconds")
+    done = db.q("SELECT slot,published_at,publish_sent_at FROM reels WHERE COALESCE(published_at,publish_sent_at) IS NOT NULL")
+    times = [r["published_at"] or r["publish_sent_at"] for r in done]
+    if sum(t >= midnight for t in times) >= s["max_per_day"]:
+        return None
+    if times and at - _dt(max(times)) < timedelta(minutes=s["min_gap_minutes"]):
+        return None
+    if os.environ.get("FACTORY_POST_NOW") == "true":      # owner asked for one post now; daily limit and gap still apply
+        return "manual-" + at.isoformat(timespec="minutes")
+    used = {r["slot"] for r in done}
+    for d in (local.date() - timedelta(days=1), local.date()):
+        for x in slots(cfg, d):
+            k = x.isoformat(timespec="minutes")
+            if timedelta(0) <= at - x <= timedelta(minutes=s["slot_grace_minutes"]) and k not in used:
+                return k
+    if os.environ.get("FACTORY_FLEXIBLE") == "true":
+        # GitHub starts scheduled runs when it chooses, on some accounts only a few times a day
+        # and hours away from the cron time. A run it does start is therefore used whenever it
+        # comes, inside the posting hours; the daily limit and the gap above still apply.
+        lo, hi = (tuple(map(int, x.split(":"))) for x in s.get("flexible_hours", ["05:30", "23:59"]))
+        if lo <= (local.hour, local.minute) <= hi:
+            return "flex-" + at.isoformat(timespec="minutes")
+    return None
+
+
+TIMERS = (330, 75, 45, 15)     # minutes; each is a GitHub environment named wait-<minutes> with that wait timer
+
+
+def next_post_time(cfg: dict, at: datetime | None = None) -> datetime:
+    """The earliest moment a post could go out: the next slot that is still open,
+    and not before the minimum gap since the last post has passed."""
+    s = cfg["schedule"]; at = at or datetime.now(timezone.utc)
+    local = at.astimezone(ZoneInfo(s["timezone"]))
+    midnight = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).isoformat(timespec="seconds")
+    done = db.q("SELECT slot,published_at,publish_sent_at FROM reels WHERE COALESCE(published_at,publish_sent_at) IS NOT NULL")
+    times = [r["published_at"] or r["publish_sent_at"] for r in done]; used = {r["slot"] for r in done}
+    full = sum(t >= midnight for t in times) >= s["max_per_day"]
+    for d in (local.date() - timedelta(days=1), local.date(), local.date() + timedelta(days=1), local.date() + timedelta(days=2)):
+        if full and d <= local.date():
+            continue
+        for x in slots(cfg, d):
+            if x.isoformat(timespec="minutes") in used or at - x > timedelta(minutes=s["slot_grace_minutes"]):
+                continue
+            t = max(x, _dt(max(times)) + timedelta(minutes=s["min_gap_minutes"])) if times else x
+            return max(t, at)
+    return at + timedelta(hours=6)
+
+
+def next_wait(cfg: dict, at: datetime | None = None) -> str:
+    """Which timer the next chained run should wait in. Never less than the shortest one,
+    so a run that could not post (no stories, a refusal) cannot restart itself in a tight loop."""
+    at = at or datetime.now(timezone.utc)
+    mins = (next_post_time(cfg, at) - at).total_seconds() / 60 + 1
+    return f"wait-{next(t for t in TIMERS if t <= max(mins, TIMERS[-1]))}"
+
+
+def wait_for_slot(cfg: dict, most: int = 16) -> float:
+    """A chained run usually wakes a few minutes before its slot. Sleep that off, up to `most` minutes."""
+    secs = (next_post_time(cfg) - datetime.now(timezone.utc)).total_seconds()
+    if 0 < secs <= most * 60:
+        time.sleep(secs + 20)
+        return secs + 20
+    return 0.0
+
+
+def next_slot(cfg: dict, at: datetime | None = None) -> str:
+    at = at or datetime.now(timezone.utc)
+    d = at.astimezone(ZoneInfo(cfg["schedule"]["timezone"])).date()
+    return next(x for i in range(3) for x in slots(cfg, d + timedelta(days=i)) if x > at).isoformat(timespec="minutes")
+
+
+# ---------------------------------------------------------------- publishing
+def tick(cfg: dict, at: datetime | None = None, client: Client | None = None) -> dict:
+    """Called every few minutes by n8n. Safe to call at any time, any number of times."""
+    out = _tick(cfg, at, client)
+    if out.get("did") == "published":
+        out["story"] = story(cfg, client or Client(cfg), out["reel"])
+    return out
+
+
+def story(cfg: dict, c: Client, rid: str) -> dict:
+    """After a Reel is out: its short teaser goes to Stories. Tried once per Reel and never
+    allowed to disturb anything else: whatever goes wrong here is logged and left alone."""
+    key = f"story:{rid}"
+    if not cfg["instagram"].get("story_teaser") or db.get("paused", False) or not db.get("live", False):
+        return {"did": "nothing", "why": "story teasers are off"}
+    if db.get(key):
+        return {"did": "nothing", "why": "already handled for this Reel"}
+    r = db.one("SELECT * FROM reels WHERE id=?", rid)
+    p = Path((json.loads(r["qa"]) if r["qa"] else {}).get("teaser") or "")
+    if not p.is_file():
+        db.put(key, {"state": "skipped", "why": "no teaser file on this machine"})
+        return {"did": "nothing", "why": "no teaser file"}
+    db.put(key, {"state": "started", "at": db.now()})
+    try:
+        used = c.used_today()
+        if used is not None and used >= 45:
+            raise RuntimeError(f"Instagram reports {used} API posts in 24 h")
+        cid = c.create_story()
+        code, detail = _stage(c, r, cid, p, mark=False)
+        if code != "FINISHED":
+            raise RuntimeError(f"Instagram did not accept the teaser: {code} {detail}")
+        db.put(key, {"state": "sent", "at": db.now(), "container": cid})   # intent on disk before the request
+        mid = c.publish(cid)
+    except (ApiError, Unknown, RuntimeError, OSError) as e:
+        was = db.get(key) or {}
+        db.put(key, {**was, "state": "unknown" if was.get("state") == "sent" else "failed", "why": str(e)[:300]})
+        db.log("story", f"teaser not posted: {e}", "warn", rid)
+        return {"did": "failed", "why": str(e)}
+    db.put(key, {"state": "published", "at": db.now(), "id": mid})
+    db.log("story", f"teaser posted to Stories ({mid})", reel_id=rid)
+    return {"did": "published", "id": mid}
+
+
+def _tick(cfg: dict, at: datetime | None = None, client: Client | None = None) -> dict:
+    with db.lock("publish", 1800) as mine:
+        if not mine:
+            return {"did": "nothing", "why": "another publish run is active"}
+        # A lost answer is settled first, even while paused: this only reads from Meta.
+        stuck = db.one("SELECT * FROM reels WHERE state='uncertain' OR (state='publishing' AND publish_step='sent') LIMIT 1")
+        if stuck:
+            return reconcile(cfg, client or Client(cfg), stuck)
+        why = gates(cfg)
+        if why:
+            return {"did": "nothing", "why": "; ".join(why)}
+        r = db.one("SELECT * FROM reels WHERE state='publishing' LIMIT 1")
+        if not r:
+            slot = due_slot(cfg, at)
+            if not slot:
+                return {"did": "nothing", "why": "no slot is due", "next": next_slot(cfg, at)}
+            r = db.one("SELECT * FROM reels WHERE state='ready' AND is_test=0 ORDER BY created_at, rowid LIMIT 1")
+            if not r:
+                db.log("publish", f"slot {slot} is due but no finished Reel is waiting", "warn")
+                return {"did": "nothing", "why": "no finished Reel is waiting"}
+            db.update_reel(r["id"], state="publishing", slot=slot, publish_step="claimed", error=None)
+            r = db.one("SELECT * FROM reels WHERE id=?", r["id"])
+        return _publish(cfg, client or Client(cfg), r)
+
+
+def _retry_or_fail(r: dict, e: Exception) -> dict:
+    n = r["publish_attempts"] + 1
+    auth = getattr(e, "auth", False)
+    if auth:
+        db.put("ig_verified", None)
+    limited = getattr(e, "limited", False)
+    final = (isinstance(e, ApiError) and not e.transient and not auth and not limited) or n >= MAX_TRIES and not auth and not limited
+    db.update_reel(r["id"], state="failed" if final else "ready", slot=None, publish_step=None, container_id=None,
+                   publish_attempts=r["publish_attempts"] if auth or limited else n, error=str(e))
+    db.log("publish", e, "error", r["id"])
+    return {"did": "failed" if final else "will retry", "reel": r["id"], "why": str(e)}
+
+
+def _wait(c: Client, cid: str, polls: int, pause: float) -> tuple[str, str]:
+    """The container's status once it has stopped being IN_PROGRESS, or after the last poll."""
+    for i in range(polls):
+        code, detail = c.status(cid)
+        if code != "IN_PROGRESS" or i == polls - 1:
+            break
+        time.sleep(pause)
+    return code, detail
+
+
+def _stage(c: Client, r: dict, cid: str, p: Path, mark: bool = True) -> tuple[str, str]:
+    """Puts the video into the container and waits for Instagram to process it.
+
+    Meta processes the file inside the upload request and answers 'ProcessingFailedError'
+    when that takes longer than about half a minute, although the container usually finishes
+    moments later. So after that answer the same container is watched; if it is still waiting
+    the same bytes are sent into it once more (a refusal of that second send means it is
+    already being processed); and only a container that really ended in an error is replaced."""
+    for send in (1, 2):
+        try:
+            c.upload(cid, p)
+            late = False
+        except Processing as e:
+            late = True
+            db.log("publish", f"upload {send}: Instagram answered 'processing failed' after taking the file; watching the same container", "warn", r["id"])
+        except Unknown as e:
+            if send == 1:
+                raise                                   # the file may not have arrived at all
+            late = False
+            db.log("publish", f"second upload into the same container was not taken ({str(e)[:90]}); it is already being processed", "warn", r["id"])
+        if mark:
+            db.update_reel(r["id"], publish_step="uploaded")
+        code, detail = _wait(c, cid, RESCUE_POLLS, RESCUE_POLL_S) if late and send == 1 else _wait(c, cid, POLLS, POLL_S)
+        if code != "IN_PROGRESS" or not late:
+            break
+    return code, detail
+
+
+def _publish(cfg: dict, c: Client, r: dict) -> dict:
+    s = json.loads(r["script"]); p = Path(r["video_path"] or "")
+    try:
+        cid, code, detail = None, "", ""
+        if r["container_id"] and r["publish_step"] == "uploaded":   # an earlier run left Instagram processing this one
+            try:
+                code, detail = _wait(c, r["container_id"], POLLS, POLL_S)
+                cid = r["container_id"]
+            except Unknown as e:
+                return {"did": "waiting", "reel": r["id"], "why": f"cannot check the container yet: {e}"}
+            except ApiError as e:
+                if e.auth or e.limited or e.transient:
+                    raise
+            if code not in ("FINISHED", "IN_PROGRESS"):
+                db.log("publish", f"the earlier container ended as {code or 'gone'}; starting again", "warn", r["id"])
+                cid = None
+        if not cid:
+            if not p.exists():                           # nothing was sent, so it can simply be made again
+                n = r["publish_attempts"] + 1
+                db.update_reel(r["id"], state="failed" if n >= MAX_TRIES else "scripted", slot=None, publish_step=None, container_id=None,
+                               publish_attempts=n, error="video file is missing")
+                return {"did": "failed" if n >= MAX_TRIES else "will retry", "reel": r["id"], "why": "video file is missing"}
+            used = c.used_today()
+            if used is not None and used >= 45:  # Meta's page gives both 50 and 100; stay under the lower one
+                db.update_reel(r["id"], state="ready", slot=None, publish_step=None)
+                return {"did": "nothing", "why": f"Instagram reports {used} API posts in 24 h"}
+            for attempt in (1, 2, 3):                      # staging only: safe to repeat within one run
+                cid = c.create(content.caption(s), (json.loads(r["qa"]) if r["qa"] else {}).get("cover_ms", 1200))
+                db.update_reel(r["id"], container_id=cid, publish_step="created")
+                try:
+                    code, detail = _stage(c, r, cid, p)
+                    if code in ("FINISHED", "IN_PROGRESS"):
+                        break
+                    e = RuntimeError(f"Instagram did not accept the video: {code} {detail}")
+                except Unknown as e2:
+                    e = e2
+                db.log("publish", f"upload attempt {attempt} failed: {e}", "warn", r["id"])
+                if attempt == 3:
+                    raise e
+                time.sleep(UPLOAD_RETRY_S)
+        if code == "IN_PROGRESS":
+            db.log("publish", "Instagram is still processing the video; the same container is checked again on the next run", "warn", r["id"])
+            return {"did": "waiting", "reel": r["id"], "why": "Instagram is still processing the video"}
+    except (ApiError, Unknown, RuntimeError) as e:
+        return _retry_or_fail(r, e)
+    if db.get("paused", False):
+        db.update_reel(r["id"], state="ready", slot=None, publish_step=None, container_id=None)
+        return {"did": "nothing", "why": "paused by you"}
+    return _send(c, r, cid)
+
+
+def _send(c: Client, r: dict, cid: str) -> dict:
+    db.update_reel(r["id"], publish_step="sent", publish_sent_at=db.now())   # intent on disk first
+    try:
+        mid = c.publish(cid)
+    except ApiError as e:
+        try:
+            code, _ = c.status(cid)
+        except (ApiError, Unknown):
+            code = "?"
+        if code != "FINISHED":  # an error answer does not prove it stayed unpublished
+            return _uncertain(r, e)
+        db.update_reel(r["id"], publish_sent_at=None)
+        return _retry_or_fail(r, e)
+    except Unknown as e:
+        return _uncertain(r, e)
+    return _done(c, r, mid)
+
+
+def _uncertain(r: dict, e: Exception) -> dict:
+    db.update_reel(r["id"], state="uncertain", error=f"answer lost: {e}")
+    db.log("publish", f"answer lost, will ask Instagram before doing anything else: {e}", "warn", r["id"])
+    return {"did": "uncertain", "reel": r["id"]}
+
+
+def _done(c: Client, r: dict, mid: str) -> dict:
+    link = c.permalink(mid)
+    db.update_reel(r["id"], state="published", media_id=mid, permalink=link, publish_step="done", published_at=db.now(), error=None)
+    db.log("publish", f"published {link or mid}", reel_id=r["id"])
+    return {"did": "published", "reel": r["id"], "link": link}
+
+
+def reconcile(cfg: dict, c: Client, r: dict) -> dict:
+    """Find out whether a sent publish really happened. Never guesses."""
+    if r["state"] == "publishing":
+        db.update_reel(r["id"], state="uncertain", error="stopped while publishing")
+    try:
+        mine = content.caption(json.loads(r["script"])).split()
+        since = _dt(r["publish_sent_at"]) - timedelta(minutes=2)
+        for m in c.recent():
+            if (m.get("caption") or "").split() == mine and datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z") >= since:
+                return _done(c, r, m["id"])
+        code, _ = c.status(r["container_id"])
+    except (ApiError, Unknown) as e:
+        return {"did": "waiting", "reel": r["id"], "why": f"cannot check yet: {e}"}
+    age = (datetime.now(timezone.utc) - _dt(r["publish_sent_at"])).total_seconds()
+    if code == "PUBLISHED" or age < SETTLE_S:
+        return {"did": "waiting", "reel": r["id"], "why": f"container is {code}; waiting for it to appear"}
+    if gates(cfg):
+        return {"did": "waiting", "reel": r["id"], "why": "; ".join(gates(cfg))}
+    if code == "FINISHED":  # confirmed never published: finish the same container, not a new one
+        db.update_reel(r["id"], state="publishing")
+        return _send(c, r, r["container_id"])
+    db.update_reel(r["id"], publish_sent_at=None)
+    return _retry_or_fail(r, RuntimeError(f"container ended as {code} without being published"))

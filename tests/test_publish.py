@@ -1,0 +1,395 @@
+import json
+import re
+import threading
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from factory import config, content, db, instagram, publisher
+from fake_meta import Meta
+
+NOON = datetime(2026, 12, 23, 7, 5, tzinfo=timezone.utc)  # 12:35 in Kolkata, five minutes after the first slot
+
+
+@pytest.fixture()
+def rig(home, monkeypatch):
+    m = Meta(); cfg = config.load()
+    cfg["instagram"].update(graph_base=m.url, upload_base=m.url); cfg["brand"].update(handle_expected="ahana.test", blocked_usernames=["private_person"])
+    monkeypatch.setattr(publisher, "POLL_S", 0); monkeypatch.setattr(publisher, "RESCUE_POLL_S", 0); monkeypatch.setattr(publisher, "UPLOAD_RETRY_S", 0); monkeypatch.setattr(db, "now", lambda: rig_now[0].isoformat(timespec="seconds"))
+    rig_now[0] = datetime.now(timezone.utc)
+    bank = json.loads((config.CODE / "content/starter_scripts.json").read_text())
+    for i, s in enumerate(bank[:7]):
+        rid = content.save(s, "t", is_test=i < 3); v = config.OUT / f"{rid}.mp4"; v.write_bytes(b"x" * 5000)
+        db.update_reel(rid, state="ready", renderer="illustrated", video_path=str(v))
+    yield m, cfg
+    m.srv.shutdown()
+
+
+rig_now = [NOON]
+
+
+def live(cfg):
+    instagram.verify(cfg); publisher.go_live(cfg)
+
+
+def due(monkeypatch):
+    monkeypatch.setattr(publisher, "due_slot", lambda cfg, at=None: f"slot-{db.now()}")
+
+
+def st(s): return db.one("SELECT COUNT(*) n FROM reels WHERE state=? AND is_test=0", s)["n"]
+
+
+def test_happy_path(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); r = publisher.tick(cfg)
+    assert r["did"] == "published" and len(m.posts) == 1 and m.calls == ["create", "upload", "publish"]
+    assert "AI character" in m.posts[0]["caption"] and db.one("SELECT permalink p FROM reels WHERE state='published'")["p"].startswith("https://www.instagram")
+
+
+def test_nothing_leaves_before_go_live(rig, monkeypatch):
+    m, cfg = rig; due(monkeypatch); assert publisher.tick(cfg)["did"] == "nothing"
+    instagram.verify(cfg); assert publisher.tick(cfg)["did"] == "nothing" and not m.calls
+
+
+def test_go_live_needs_three_tests(rig):
+    m, cfg = rig; instagram.verify(cfg); db.run("UPDATE reels SET state='failed' WHERE rowid=1")
+    with pytest.raises(PermissionError, match="2 of 3"): publisher.go_live(cfg)
+
+
+@pytest.mark.parametrize("change,msg", [(dict(handle_expected="private_person"), "blocked"), (dict(handle_expected="someone.else"), "cannot reach"), (dict(handle_expected=""), "handle_expected")])
+def test_wrong_account_is_refused(rig, change, msg):
+    m, cfg = rig; cfg["brand"].update(change)
+    with pytest.raises(PermissionError, match=msg): instagram.verify(cfg)
+    assert not db.get("ig_verified")
+
+
+def test_missing_permission(rig):
+    m, cfg = rig; m.token["scopes"] = ["instagram_basic"]
+    with pytest.raises(PermissionError, match="instagram_content_publish"): instagram.verify(cfg)
+
+
+@pytest.mark.parametrize("mode", ["lost_after", "500_after"])
+def test_lost_answer_after_publish_never_double_posts(rig, monkeypatch, mode):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["publish"] = mode
+    assert publisher.tick(cfg)["did"] == "uncertain" and len(m.posts) == 1
+    r = publisher.tick(cfg)
+    assert r["did"] == "published" and len(m.posts) == 1 and m.calls.count("publish") == 1
+
+
+def test_lost_request_waits_then_uses_same_container(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["publish"] = "lost_before"
+    assert publisher.tick(cfg)["did"] == "uncertain"
+    assert publisher.tick(cfg)["did"] == "waiting" and m.calls.count("publish") == 1
+    db.run("UPDATE reels SET publish_sent_at=? WHERE state='uncertain'", (rig_now[0] - timedelta(minutes=30)).isoformat())
+    assert publisher.tick(cfg)["did"] == "published" and len(m.posts) == 1 and m.calls.count("create") == 1
+
+
+def test_crash_between_send_and_answer(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch)
+    real = instagram.Client.publish
+    def boom(self, c): real(self, c); raise KeyboardInterrupt
+    monkeypatch.setattr(instagram.Client, "publish", boom)
+    with pytest.raises(KeyboardInterrupt): publisher.tick(cfg)
+    monkeypatch.setattr(instagram.Client, "publish", real)
+    assert publisher.tick(cfg)["did"] == "published" and len(m.posts) == 1
+
+
+def test_upload_drop_is_retried_then_gives_up(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["upload"] = 2
+    assert publisher.tick(cfg)["did"] == "published" and m.calls.count("upload") == 3 and len(m.posts) == 1   # retried inside the run
+    m.fail["upload"] = 9; rig_now[0] += timedelta(hours=3)
+    assert [publisher.tick(cfg)["did"] for _ in range(3)] == ["will retry", "will retry", "failed"] and len(m.posts) == 1
+
+
+def test_processing_timeout_keeps_the_same_container(rig, monkeypatch):
+    """Meta's 'ProcessingFailedError' after taking the file: the container finishes a moment later."""
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail.update(slow=1, finish_after=3)
+    assert publisher.tick(cfg)["did"] == "published"
+    assert m.calls.count("create") == 1 and m.calls.count("upload") == 1 and len(m.posts) == 1
+
+
+def test_still_waiting_container_gets_the_bytes_once_more(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail.update(slow=1, finish_after=10 ** 6, resend_ok=True)
+    monkeypatch.setattr(publisher, "RESCUE_POLLS", 3)
+    assert publisher.tick(cfg)["did"] == "published"
+    assert m.calls.count("create") == 1 and m.calls.count("upload") == 2 and len(m.posts) == 1
+
+
+def test_second_send_refused_while_instagram_finishes(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail.update(slow=1, finish_after=5)
+    monkeypatch.setattr(publisher, "RESCUE_POLLS", 3)     # still waiting after the first watch, done during the second
+    assert publisher.tick(cfg)["did"] == "published"
+    assert m.calls.count("create") == 1 and m.calls.count("upload") == 2 and len(m.posts) == 1
+
+
+def test_container_that_really_failed_is_replaced(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail.update(slow=1, finish_after=1, ends="ERROR")
+    assert publisher.tick(cfg)["did"] == "published" and m.calls.count("create") == 2 and len(m.posts) == 1
+
+
+def test_slow_container_is_finished_by_a_later_run_without_the_file(rig, monkeypatch):
+    from pathlib import Path
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail.update(slow=1, finish_after=10 ** 6)
+    monkeypatch.setattr(publisher, "RESCUE_POLLS", 2); monkeypatch.setattr(publisher, "POLLS", 2)
+    assert publisher.tick(cfg)["did"] == "waiting" and not m.posts
+    r = db.one("SELECT * FROM reels WHERE state='publishing'")
+    assert r["publish_step"] == "uploaded" and r["container_id"] and r["publish_attempts"] == 0
+    Path(r["video_path"]).unlink()                        # a cloud runner keeps no video between runs
+    assert publisher.tick(cfg)["did"] == "waiting"        # still processing: nothing new is created
+    m.containers[r["container_id"]]["polls_left"] = 1
+    assert publisher.tick(cfg)["did"] == "published" and m.calls.count("create") == 1 and len(m.posts) == 1
+
+
+def test_dead_container_from_an_earlier_run_starts_again(rig, monkeypatch):
+    from pathlib import Path
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail.update(slow=1, finish_after=10 ** 6)
+    monkeypatch.setattr(publisher, "RESCUE_POLLS", 2); monkeypatch.setattr(publisher, "POLLS", 2)
+    assert publisher.tick(cfg)["did"] == "waiting"
+    r = db.one("SELECT * FROM reels WHERE state='publishing'"); m.containers[r["container_id"]]["status"] = "EXPIRED"
+    Path(r["video_path"]).unlink()
+    assert publisher.tick(cfg)["did"] == "will retry"     # no file here: it is made again, nothing was sent
+    r2 = db.one("SELECT * FROM reels WHERE id=?", r["id"])
+    assert r2["state"] == "scripted" and r2["container_id"] is None and not m.posts
+
+
+def _with_teaser(rid):
+    r = db.one("SELECT * FROM reels WHERE id=?", rid); t = config.OUT / f"{rid}_story.mp4"; t.write_bytes(b"y" * 3000)
+    db.update_reel(rid, qa=json.dumps({"teaser": str(t), "cover_ms": 1200}))
+
+
+def test_story_teaser_follows_the_reel_once(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch)
+    first = db.one("SELECT id FROM reels WHERE state='ready' AND is_test=0 ORDER BY created_at, rowid LIMIT 1")["id"]; _with_teaser(first)
+    out = publisher.tick(cfg)
+    assert out["did"] == "published" and out["story"]["did"] == "published" and len(m.posts) == 1 and len(m.stories) == 1
+    assert publisher.story(cfg, instagram.Client(cfg), first)["did"] == "nothing" and len(m.stories) == 1      # never a second one
+    rig_now[0] += timedelta(hours=3)
+    out = publisher.tick(cfg)                               # the next Reel has no teaser file here
+    assert out["did"] == "published" and out["story"]["did"] == "nothing" and len(m.posts) == 2 and len(m.stories) == 1
+
+
+def test_story_refusal_never_touches_the_reel(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["no_stories"] = True
+    first = db.one("SELECT id FROM reels WHERE state='ready' AND is_test=0 ORDER BY created_at, rowid LIMIT 1")["id"]; _with_teaser(first)
+    out = publisher.tick(cfg)
+    assert out["did"] == "published" and out["story"]["did"] == "failed" and len(m.posts) == 1 and not m.stories
+    assert db.one("SELECT state FROM reels WHERE id=?", first)["state"] == "published" and db.get(f"story:{first}")["state"] == "failed"
+    assert publisher.story(cfg, instagram.Client(cfg), first)["did"] == "nothing"                               # one try only
+    rig_now[0] += timedelta(hours=3)
+    assert publisher.tick(cfg)["did"] == "published" and len(m.posts) == 2                                      # the next Reel is unaffected
+
+
+def test_story_teasers_can_be_switched_off(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); cfg["instagram"]["story_teaser"] = False
+    first = db.one("SELECT id FROM reels WHERE state='ready' AND is_test=0 ORDER BY created_at, rowid LIMIT 1")["id"]; _with_teaser(first)
+    assert publisher.tick(cfg)["story"]["did"] == "nothing" and not m.stories
+
+
+def test_refused_is_not_retried(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["publish"] = "refused"
+    assert publisher.tick(cfg)["did"] == "failed" and not m.posts
+
+
+def test_expired_token_stops_everything(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["auth"] = True
+    assert publisher.tick(cfg)["did"] == "will retry" and "not verified" in publisher.tick(cfg)["why"] and m.calls.count("create") == 1 and st("ready") == 4
+
+
+def test_quota_and_pause(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["quota"] = 45
+    assert publisher.tick(cfg)["did"] == "nothing" and st("ready") == 4
+    db.put("paused", True); assert "paused" in publisher.tick(cfg)["why"] and not m.posts
+
+
+def test_parallel_ticks_post_once(rig, monkeypatch):
+    m, cfg = rig; live(cfg); rig_now[0] = NOON; out = []
+    ts = [threading.Thread(target=lambda: out.append(publisher.tick(cfg, NOON)["did"])) for _ in range(8)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert out.count("published") == 1 and len(m.posts) == 1
+
+
+def test_schedule_over_three_days(rig):
+    m, cfg = rig; live(cfg); at = datetime(2026, 12, 22, 18, 30, tzinfo=timezone.utc); posted = []
+    for _ in range(3 * 24 * 6):
+        rig_now[0] = at
+        if publisher.tick(cfg, at)["did"] == "published": posted.append((at + timedelta(hours=5.5)).strftime("%d %H:%M"))
+        at += timedelta(minutes=10)
+    assert posted == ["23 12:30", "23 19:30", "24 12:30", "24 19:30"]
+    caps = [p["caption"] for p in m.posts]; assert len(set(caps)) == 4
+
+
+def test_missed_slot_only_within_grace(rig):
+    m, cfg = rig
+    assert publisher.due_slot(cfg, NOON + timedelta(minutes=170)) and not publisher.due_slot(cfg, NOON + timedelta(minutes=190))
+
+
+def test_token_never_logged(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["upload"] = 1; publisher.tick(cfg)
+    db.log("x", "Authorization: Bearer EAAabcdefghijklmnopqrstuvwxyz1234 access_token=secretvalue&x=1")
+    text = (config.LOGS / "factory.log").read_text() + json.dumps(db.q("SELECT * FROM events") + db.q("SELECT * FROM reels"))
+    assert "testtoken" not in text and "secretvalue" not in text and "EAAabc" not in text
+
+
+def test_switching_renderer_needs_new_tests(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch); cfg["renderer"] = "comfyui"
+    assert "only 0 of 3" in publisher.tick(cfg)["why"] and not m.calls
+
+
+def test_tests_can_be_queued_on_request_and_post_once(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch)
+    assert publisher.queue_tests(cfg) == 3 and not publisher.gates(cfg)
+    cfg["llm"]["enabled"] = False; content.make_scripts(cfg, 12)       # the same scripts must not be stored again
+    db.run("UPDATE reels SET state='ready', renderer='illustrated', video_path=(SELECT video_path FROM reels WHERE video_path IS NOT NULL LIMIT 1) WHERE state='scripted'")
+    for _ in range(14):
+        rig_now[0] += timedelta(hours=3); publisher.tick(cfg)
+    caps = [p["caption"] for p in m.posts]
+    assert len(caps) == 12 and len(set(caps)) == 12
+
+
+def test_cloud_cycles_post_tests_first_then_new_reels_without_duplicates(rig, monkeypatch, tmp_path):
+    """Simulates GitHub Actions: only the database survives between runs."""
+    from factory import pipeline, render
+    m, cfg = rig
+    db.run("DELETE FROM reels")
+    cfg["llm"]["enabled"] = False
+    monkeypatch.setenv("FACTORY_LIVE", "true"); monkeypatch.setenv("FACTORY_POST_TESTS", "true")
+    monkeypatch.setattr(pipeline.identity, "check", lambda c: {"ok": True, "problems": []})
+    rendered = []
+    def fake_render(c, rid):
+        v = config.OUT / f"{rid}.mp4"; v.parent.mkdir(parents=True, exist_ok=True); v.write_bytes(b"x" * 4000); rendered.append(rid)
+        db.update_reel(rid, state="ready", renderer=c["renderer"], video_path=str(v)); return True
+    monkeypatch.setattr(render, "render_reel", fake_render)
+    real_due = publisher.due_slot
+    at = [datetime(2026, 12, 24, 7, 5, tzinfo=timezone.utc)]
+    monkeypatch.setattr(publisher, "due_slot", lambda c, a=None: real_due(c, at[0]))
+    real_tick = publisher.tick
+    monkeypatch.setattr(publisher, "tick", lambda c, a=None, client=None: real_tick(c, at[0]))
+    for i in range(10):                                   # five days, two slots a day
+        rig_now[0] = at[0]
+        r = pipeline.cloud_run(cfg)
+        assert r["publish"]["did"] == "published", r
+        for f in config.OUT.glob("*.mp4"): f.unlink()     # the runner is thrown away
+        at[0] += timedelta(hours=7 if i % 2 == 0 else 17)
+    caps = [p["caption"] for p in m.posts]
+    assert len(caps) == 10 and len(set(caps)) == 10
+    assert [db.one("SELECT title t FROM reels WHERE media_id=?", f"m{i}")["t"] for i in (1, 2, 3)] == ["First five minutes", "Ask AI for the bad version", "The two line plan"]
+    assert len(rendered) == 12                            # three tests once (the first is posted from that render), then one render per post
+
+
+def test_cloud_run_keeps_a_slow_container_between_runs(rig, monkeypatch):
+    """GitHub Actions: the video is gone after the run, the container Instagram is processing is not."""
+    from factory import pipeline, render
+    m, cfg = rig
+    cfg["llm"]["enabled"] = False; db.put("cloud_tests_ok:illustrated", True); db.put("fix_processing_v1", True)
+    db.run("DELETE FROM reels WHERE is_test=1")
+    monkeypatch.setenv("FACTORY_LIVE", "true")
+    monkeypatch.setattr(pipeline.identity, "check", lambda c: {"ok": True, "problems": []})
+    rendered = []
+    def fake_render(c, rid):
+        v = config.OUT / f"{rid}.mp4"; v.parent.mkdir(parents=True, exist_ok=True); v.write_bytes(b"x" * 4000); rendered.append(rid)
+        db.update_reel(rid, state="ready", renderer=c["renderer"], video_path=str(v)); return True
+    monkeypatch.setattr(render, "render_reel", fake_render)
+    real_due, real_tick, at = publisher.due_slot, publisher.tick, [datetime(2026, 12, 24, 7, 5, tzinfo=timezone.utc)]
+    monkeypatch.setattr(publisher, "due_slot", lambda c, a=None: real_due(c, at[0]))
+    monkeypatch.setattr(publisher, "tick", lambda c, a=None, client=None: real_tick(c, at[0]))
+    monkeypatch.setattr(publisher, "RESCUE_POLLS", 2); monkeypatch.setattr(publisher, "POLLS", 2)
+    m.fail.update(slow=1, finish_after=10 ** 6); rig_now[0] = at[0]
+    assert pipeline.cloud_run(cfg)["publish"]["did"] == "waiting"
+    for f in config.OUT.glob("*.mp4"): f.unlink()         # the runner is thrown away
+    cid = db.one("SELECT container_id c FROM reels WHERE state='publishing'")["c"]; m.containers[cid]["polls_left"] = 1
+    at[0] += timedelta(minutes=40); rig_now[0] = at[0]; n = len(rendered)
+    assert pipeline.cloud_run(cfg)["publish"]["did"] == "published"
+    assert len(m.posts) == 1 and m.calls.count("create") == 1 and len(rendered) == n      # same container, nothing rendered again
+
+
+def test_a_run_github_starts_late_still_posts(rig, monkeypatch):
+    """Scheduled runs come when GitHub chooses. One that arrives outside every slot is used anyway."""
+    m, cfg = rig; live(cfg)
+    early = datetime(2026, 12, 24, 0, 40, tzinfo=timezone.utc)                 # 06:10 IST: no fixed slot is due
+    rig_now[0] = early
+    assert publisher.due_slot(cfg, early) is None                              # a run started by hand keeps to the slots
+    monkeypatch.setenv("FACTORY_FLEXIBLE", "true")
+    assert publisher.due_slot(cfg, datetime(2026, 12, 23, 21, 0, tzinfo=timezone.utc)) is None    # 02:30 IST: outside the posting hours
+    assert publisher.due_slot(cfg, early).startswith("flex-")
+    assert publisher.tick(cfg, early)["did"] == "published" and len(m.posts) == 1
+    soon = early + timedelta(minutes=30); rig_now[0] = soon
+    assert publisher.due_slot(cfg, soon) is None and publisher.tick(cfg, soon)["did"] == "nothing"   # the gap still applies
+    later = early + timedelta(hours=2); rig_now[0] = later
+    assert publisher.tick(cfg, later)["did"] == "published" and len(m.posts) == 2
+
+
+def test_post_now_respects_gap_and_daily_limit(rig, monkeypatch):
+    m, cfg = rig; live(cfg); monkeypatch.setenv("FACTORY_POST_NOW", "true")
+    at = datetime(2026, 12, 23, 10, 45, tzinfo=timezone.utc); rig_now[0] = at        # 16:15 IST, no slot due
+    assert publisher.tick(cfg, at)["did"] == "published"
+    assert publisher.tick(cfg, at + timedelta(minutes=5))["did"] == "nothing" and len(m.posts) == 1
+
+
+def test_full_days_from_the_real_config(rig, monkeypatch):
+    """The shipped schedule: a run shortly after every slot posts one story, none twice, until the stories run out."""
+    import yaml
+    from factory import pipeline, render
+    m, cfg = rig
+    real = yaml.safe_load((config.CODE / "config/config.yaml").read_text())
+    cfg["schedule"], cfg["content"], cfg["llm"]["enabled"] = real["schedule"], real["content"], False
+    db.run("DELETE FROM reels"); db.put("cloud_tests_ok:illustrated", True)
+    monkeypatch.setenv("FACTORY_LIVE", "true")
+    monkeypatch.setattr(pipeline.identity, "check", lambda c: {"ok": True, "problems": []})
+    def fake_render(c, rid):
+        v = config.OUT / f"{rid}.mp4"; v.parent.mkdir(parents=True, exist_ok=True); v.write_bytes(b"x" * 4000)
+        db.update_reel(rid, state="ready", renderer=c["renderer"], video_path=str(v)); return True
+    monkeypatch.setattr(render, "render_reel", fake_render)
+    real_due, real_tick, at = publisher.due_slot, publisher.tick, [None]
+    monkeypatch.setattr(publisher, "due_slot", lambda c, a=None: real_due(c, at[0]))
+    monkeypatch.setattr(publisher, "tick", lambda c, a=None, client=None: real_tick(c, at[0]))
+    posted, per, total = [], real["schedule"]["max_per_day"], len(json.loads((config.CODE / "content" / real["content"]["bank"]).read_text()))
+    assert per == len(real["schedule"]["slots"]) == 13
+    for day in (24, 25, 26):
+        for x in publisher.slots(cfg, datetime(2026, 12, day)):
+            at[0] = (x + timedelta(minutes=12)).astimezone(timezone.utc); rig_now[0] = at[0]   # a run that starts a little late
+            if pipeline.cloud_run(cfg)["publish"]["did"] == "published": posted.append(day)
+    want = [24] * min(per, total) + [25] * min(per, max(0, total - per)) + [26] * min(per, max(0, total - 2 * per))
+    assert posted == want and len(posted) == min(total, 3 * per)
+    caps = [p["caption"] for p in m.posts]
+    assert len(set(caps)) == len(posted) and all("kaalpanik" in c and not re.search("[\u0900-\u097F]", c) for c in caps)   # captions are Hindi in Latin letters
+
+
+def test_switched_off_copy_never_posts(rig, monkeypatch):
+    """A second copy of the factory (a staging or a new repository) must stay silent until it is switched on."""
+    m, cfg = rig; live(cfg); due(monkeypatch)
+    monkeypatch.setenv("FACTORY_LIVE", "false")
+    assert any("switched off" in g for g in publisher.gates(cfg)) and publisher.tick(cfg)["did"] == "nothing" and not m.posts
+    monkeypatch.setenv("FACTORY_LIVE", "true"); monkeypatch.delenv("FACTORY_IG_TOKEN")
+    assert any("no Instagram token" in g for g in publisher.gates(cfg)) and publisher.tick(cfg)["did"] == "nothing" and not m.posts
+
+
+def test_blocked_accounts_can_be_listed_without_their_names(rig):
+    import hashlib
+    m, cfg = rig
+    cfg["brand"].update(blocked_usernames=[], blocked_username_hashes=[hashlib.sha256(b"private_person").hexdigest()])
+    assert instagram.is_blocked(cfg, "@Private_Person") and not instagram.is_blocked(cfg, "ahana.test")
+    with pytest.raises(PermissionError, match="blocked"):
+        instagram.verify(cfg, "private_person")
+
+
+def test_the_next_run_waits_until_the_next_open_slot(rig, monkeypatch):
+    """Which timer a finished run hands to the next one."""
+    import yaml
+    m, cfg = rig; live(cfg)
+    cfg["schedule"] = yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"]
+    at = lambda h, mi, d=24: datetime(2026, 12, d, h, mi, tzinfo=timezone.utc)
+    db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
+    assert publisher.next_post_time(cfg, at(3, 10)) == at(3, 10)            # 08:40 IST: the 08:30 slot is open, post now
+    assert publisher.next_wait(cfg, at(3, 10)) == "wait-15"                 # ...but never restart sooner than the shortest timer
+    rid = db.one("SELECT id FROM reels WHERE is_test=0 LIMIT 1")["id"]
+    for slot in ("05:30", "07:00", "08:30"):
+        db.run("INSERT INTO reels (id,title,script,source,state,slot,published_at,created_at,updated_at) SELECT ?,title,script,source,'published',?,?,created_at,updated_at FROM reels WHERE id=?",
+               f"x{slot}", f"2026-12-24T{slot}+05:30", at(3, 9).isoformat(timespec="seconds"), rid)
+    assert publisher.next_post_time(cfg, at(3, 12)) == at(4, 30)            # next open slot is 10:00 IST
+    assert publisher.next_wait(cfg, at(3, 12)) == "wait-75"                 # wakes about three minutes early
+    assert publisher.next_wait(cfg, at(4, 0)) == "wait-15"
+    db.run("UPDATE reels SET published_at=? WHERE id LIKE 'x%'", at(18, 9).isoformat(timespec="seconds"))
+    for slot in ("10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30", "22:00", "23:30"):
+        db.run("INSERT INTO reels (id,title,script,source,state,slot,published_at,created_at,updated_at) SELECT ?,title,script,source,'published',?,?,created_at,updated_at FROM reels WHERE id=?",
+               f"y{slot}", f"2026-12-24T{slot}+05:30", at(18, 9).isoformat(timespec="seconds"), rid)
+    assert publisher.next_post_time(cfg, at(18, 12)) == at(0, 0, 25)        # the day is full: tomorrow 05:30 IST
+    assert publisher.next_wait(cfg, at(18, 12)) == "wait-330"

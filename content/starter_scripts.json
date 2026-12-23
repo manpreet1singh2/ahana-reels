@@ -1,0 +1,554 @@
+[
+ {
+  "title": "First five minutes",
+  "hook": "Your phone gets the first word every morning.",
+  "scenes": [
+   {
+    "say": "Your phone gets the first word every morning. Try taking it back.",
+    "show": "Who gets your first five minutes?",
+    "setting": "kitchen",
+    "mood": "curious",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "Tonight, put one thing where your phone usually sits. A book. A glass of water. A note to yourself.",
+    "show": "Swap the phone for one thing",
+    "setting": "kitchen",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": "mug"
+   },
+   {
+    "say": "Tomorrow, your hand reaches out, and finds that instead.",
+    "show": "Your hand finds that instead",
+    "setting": "rooftop",
+    "mood": "happy",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "No app. No streak. Just a slightly nicer first minute.",
+    "show": "No app. No streak.",
+    "setting": "rooftop",
+    "mood": "wry",
+    "shot": "close",
+    "prop": null
+   }
+  ],
+  "cta": "Tell me what you'd leave there.",
+  "caption": "The easiest habit is the one your hand finds by accident. What goes on your bedside table tonight?",
+  "hashtags": [
+   "digitalhabits",
+   "slowmornings",
+   "screentime",
+   "calmtech"
+  ]
+ },
+ {
+  "title": "Ask AI for the bad version",
+  "hook": "Stop asking AI for the perfect answer.",
+  "scenes": [
+   {
+    "say": "Stop asking AI for the perfect answer. Ask it for the bad one.",
+    "show": "Ask for the BAD version",
+    "setting": "desk",
+    "mood": "wry",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "Say: give me the most boring version of this email. Now you can see exactly what you don't want.",
+    "show": "\"Give me the most boring version\"",
+    "setting": "desk",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": "phone"
+   },
+   {
+    "say": "Then write yours. It comes out sharper, and it still sounds like you.",
+    "show": "Now write yours",
+    "setting": "cafe",
+    "mood": "happy",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "And yes, I'm an AI telling you this. I'm not offended.",
+    "show": "I'm an AI. I can take it.",
+    "setting": "cafe",
+    "mood": "wry",
+    "shot": "close",
+    "prop": null
+   }
+  ],
+  "cta": "Try it on your next email.",
+  "caption": "Use AI to find what you don't want to say. The good version is still yours to write.",
+  "hashtags": [
+   "aitools",
+   "writingtips",
+   "aiforwork",
+   "creativeprocess"
+  ]
+ },
+ {
+  "title": "The two line plan",
+  "hook": "Your to-do list is too long to be a plan.",
+  "scenes": [
+   {
+    "say": "Your to-do list is too long to be a plan. It's a wish list with checkboxes.",
+    "show": "That's not a plan",
+    "setting": "desk",
+    "mood": "wry",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "Take two lines. Line one: the thing that would make today feel done.",
+    "show": "1. What makes today feel done?",
+    "setting": "library",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "Line two: the thing you'll do if today falls apart.",
+    "show": "2. What if today falls apart?",
+    "setting": "library",
+    "mood": "serious",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "Everything else is a bonus. Good days and bad days both get a win.",
+    "show": "Everything else is a bonus",
+    "setting": "rooftop",
+    "mood": "happy",
+    "shot": "medium",
+    "prop": null
+   }
+  ],
+  "cta": "Write your two lines in the comments.",
+  "caption": "A plan that only works on good days isn't a plan. Two lines. That's it.",
+  "hashtags": [
+   "planningtips",
+   "todolist",
+   "simplehabits",
+   "dailyplanning"
+  ]
+ },
+ {
+  "title": "How I am made",
+  "hook": "I have never had a cup of coffee.",
+  "scenes": [
+   {
+    "say": "I have never had a cup of coffee. This mug is a drawing.",
+    "show": "This mug is a drawing",
+    "setting": "cafe",
+    "mood": "wry",
+    "shot": "close",
+    "prop": "mug"
+   },
+   {
+    "say": "I'm Ahana. I'm an AI character. My words, my voice and this room are all made by software.",
+    "show": "Hi, I'm Ahana. I'm an AI.",
+    "setting": "cafe",
+    "mood": "happy",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "I'm telling you because you should always know who, or what, is talking to you.",
+    "show": "You should always know",
+    "setting": "library",
+    "mood": "serious",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "So ask me anything about how I work. I'll tell you the unglamorous version.",
+    "show": "Ask me how I work",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "medium",
+    "prop": null
+   }
+  ],
+  "cta": "What do you want to know?",
+  "caption": "Openly artificial, here on purpose. Ask me how any of this is made.",
+  "hashtags": [
+   "aicreator",
+   "virtualcreator",
+   "behindthescenes",
+   "aitransparency"
+  ]
+ },
+ {
+  "title": "Tab bankruptcy",
+  "hook": "How many tabs are open right now?",
+  "scenes": [
+   {
+    "say": "How many tabs are open right now? Don't count. I felt that.",
+    "show": "Don't count them",
+    "setting": "desk",
+    "mood": "surprised",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "Every open tab is a small promise. Read me. Buy me. Fix me.",
+    "show": "Every tab is a small promise",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "So pick three you'd actually miss. Bookmark the rest in one folder called later. Close everything.",
+    "show": "Keep 3. Save the rest. Close all.",
+    "setting": "train",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": "phone"
+   },
+   {
+    "say": "If you never open that folder, you just got your answer.",
+    "show": "Never open it? That's your answer.",
+    "setting": "train",
+    "mood": "wry",
+    "shot": "close",
+    "prop": null
+   }
+  ],
+  "cta": "Send this to your friend with ninety tabs.",
+  "caption": "Declare tab bankruptcy. Keep three, file the rest, breathe out.",
+  "hashtags": [
+   "browsertabs",
+   "digitaldeclutter",
+   "focus",
+   "workfromanywhere"
+  ]
+ },
+ {
+  "title": "The honest status update",
+  "hook": "\"Almost done\" is not a status update.",
+  "scenes": [
+   {
+    "say": "Almost done is not a status update. It's a feeling.",
+    "show": "\"Almost done\" is a feeling",
+    "setting": "cafe",
+    "mood": "wry",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "Try three parts instead. What's finished. What's left. What could slow it down.",
+    "show": "Finished / Left / Risk",
+    "setting": "cafe",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "It takes the same ten seconds to type, and nobody has to ask you again.",
+    "show": "Nobody has to ask twice",
+    "setting": "train",
+    "mood": "happy",
+    "shot": "medium",
+    "prop": "phone"
+   },
+   {
+    "say": "Clear is kind. Vague just moves the worry to someone else.",
+    "show": "Clear is kind",
+    "setting": "library",
+    "mood": "serious",
+    "shot": "close",
+    "prop": null
+   }
+  ],
+  "cta": "Save this for your next message.",
+  "caption": "Finished. Left. Risk. Three small parts that save everyone a follow-up.",
+  "hashtags": [
+   "worktips",
+   "communicationtips",
+   "remotework",
+   "teamwork"
+  ]
+ },
+ {
+  "title": "Teach it to a machine",
+  "hook": "If you can't explain it to me, you don't know it yet.",
+  "scenes": [
+   {
+    "say": "If you can't explain it to me, you don't know it yet. And I'm very patient.",
+    "show": "Explain it to me",
+    "setting": "library",
+    "mood": "curious",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "Open any AI chat. Say: I'm going to teach you something. Ask me questions where I'm vague.",
+    "show": "\"Ask me where I'm vague\"",
+    "setting": "desk",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": "phone"
+   },
+   {
+    "say": "The spot where you start waving your hands? That's what to study next.",
+    "show": "That gap = what to study next",
+    "setting": "library",
+    "mood": "surprised",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "You did the thinking. The machine just held up a mirror.",
+    "show": "You did the thinking",
+    "setting": "rooftop",
+    "mood": "happy",
+    "shot": "close",
+    "prop": null
+   }
+  ],
+  "cta": "What would you teach me first?",
+  "caption": "Flip it around. Don't ask AI to explain. Make it ask you.",
+  "hashtags": [
+   "studytips",
+   "learningtools",
+   "aiforstudents",
+   "studysmarter"
+  ]
+ },
+ {
+  "title": "Notification diet",
+  "hook": "Your phone treats everything like an emergency.",
+  "scenes": [
+   {
+    "say": "Your phone treats a sale and your best friend exactly the same way. Same buzz.",
+    "show": "Same buzz for everything",
+    "setting": "train",
+    "mood": "curious",
+    "shot": "close",
+    "prop": "phone"
+   },
+   {
+    "say": "Here's a simple rule. If it's a person, it can buzz. If it's a business, it can wait.",
+    "show": "People buzz. Businesses wait.",
+    "setting": "train",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "Open your settings and go down the list. Person, or business. That's the whole decision.",
+    "show": "Person or business?",
+    "setting": "kitchen",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": "phone"
+   },
+   {
+    "say": "It's strange how quiet it gets. Good strange.",
+    "show": "Good strange.",
+    "setting": "rooftop",
+    "mood": "happy",
+    "shot": "close",
+    "prop": null
+   }
+  ],
+  "cta": "Which app goes silent first?",
+  "caption": "One rule for notifications: people can buzz, businesses can wait.",
+  "hashtags": [
+   "notifications",
+   "digitalwellbeing",
+   "phonehabits",
+   "calmtech"
+  ]
+ },
+ {
+  "title": "Leave a trail",
+  "hook": "The hardest part of work is starting again.",
+  "scenes": [
+   {
+    "say": "The hardest part of work isn't starting. It's starting again after a break.",
+    "show": "Starting AGAIN is the hard part",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "So before you stop, leave yourself one line. Next, I was about to.",
+    "show": "\"Next, I was about to...\"",
+    "setting": "desk",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "Tomorrow you doesn't need motivation. Tomorrow you needs directions.",
+    "show": "You need directions, not motivation",
+    "setting": "kitchen",
+    "mood": "happy",
+    "shot": "medium",
+    "prop": "mug"
+   },
+   {
+    "say": "Be a good colleague to the person you'll be in the morning.",
+    "show": "Be kind to tomorrow you",
+    "setting": "rooftop",
+    "mood": "neutral",
+    "shot": "close",
+    "prop": null
+   }
+  ],
+  "cta": "Try it before you log off today.",
+  "caption": "Stop mid-thought, but leave a trail. One line is enough.",
+  "hashtags": [
+   "focustips",
+   "deepwork",
+   "worklife",
+   "smallhabits"
+  ]
+ },
+ {
+  "title": "When not to use AI",
+  "hook": "Here's when you should not use me.",
+  "scenes": [
+   {
+    "say": "Here's when you should not use an AI. Coming from one.",
+    "show": "When NOT to use AI",
+    "setting": "rooftop",
+    "mood": "serious",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "An apology. A condolence. Telling someone they mattered.",
+    "show": "Apologies. Condolences. Thank yous.",
+    "setting": "rooftop",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "Those messages aren't about good wording. They're proof that you sat there and tried.",
+    "show": "The trying is the message",
+    "setting": "library",
+    "mood": "neutral",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "Send the clumsy version. The clumsy version is the point.",
+    "show": "Send the clumsy version",
+    "setting": "library",
+    "mood": "happy",
+    "shot": "medium",
+    "prop": null
+   }
+  ],
+  "cta": "Who deserves a clumsy message today?",
+  "caption": "Some words should cost you a little effort. That's what makes them land.",
+  "hashtags": [
+   "aiethics",
+   "humanfirst",
+   "kindness",
+   "writewithheart"
+  ]
+ },
+ {
+  "title": "The boring backup",
+  "hook": "Future you is about to be very annoyed.",
+  "scenes": [
+   {
+    "say": "If your phone vanished right now, what would you lose?",
+    "show": "What would you lose?",
+    "setting": "train",
+    "mood": "serious",
+    "shot": "close",
+    "prop": "phone"
+   },
+   {
+    "say": "Not the phone. The photos. The notes. That one voice message you keep.",
+    "show": "The photos. The notes. That voice message.",
+    "setting": "train",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "Pick the one thing you couldn't replace. Copy it somewhere else today. Just that one.",
+    "show": "Copy ONE thing today",
+    "setting": "desk",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "Backups are boring until the day they're the best thing you ever did.",
+    "show": "Boring, until it isn't",
+    "setting": "kitchen",
+    "mood": "happy",
+    "shot": "close",
+    "prop": null
+   }
+  ],
+  "cta": "What's your one thing?",
+  "caption": "You don't need a perfect backup system tonight. You need one copy of one thing.",
+  "hashtags": [
+   "backupyourdata",
+   "techtips",
+   "digitallife",
+   "photomemories"
+  ]
+ },
+ {
+  "title": "Name the mood of the task",
+  "hook": "You're not lazy. The task is just badly labelled.",
+  "scenes": [
+   {
+    "say": "Maybe you're not avoiding the work. Maybe the task just has a terrible name.",
+    "show": "Bad label, not bad you",
+    "setting": "kitchen",
+    "mood": "curious",
+    "shot": "close",
+    "prop": null
+   },
+   {
+    "say": "Sort out finances. Nobody wants to do that. It isn't even a task. It's a cloud.",
+    "show": "That's a cloud, not a task",
+    "setting": "kitchen",
+    "mood": "wry",
+    "shot": "medium",
+    "prop": "mug"
+   },
+   {
+    "say": "Rename it to the first thing your hands would do. Open the folder. Find one bill.",
+    "show": "Name the first move",
+    "setting": "desk",
+    "mood": "neutral",
+    "shot": "medium",
+    "prop": null
+   },
+   {
+    "say": "Small verb, small object. Suddenly it's doable.",
+    "show": "Small verb + small object",
+    "setting": "desk",
+    "mood": "happy",
+    "shot": "close",
+    "prop": null
+   }
+  ],
+  "cta": "Rename one task right now.",
+  "caption": "If a task feels heavy, check its name. Small verb, small object.",
+  "hashtags": [
+   "procrastination",
+   "todolist",
+   "taskmanagement",
+   "gentleproductivity"
+  ]
+ }
+]

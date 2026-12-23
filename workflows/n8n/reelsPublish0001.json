@@ -1,0 +1,81 @@
+{
+ "id": "reelsPublish0001",
+ "name": "Reels 2 - Publish when a slot is due",
+ "nodes": [
+  {
+   "id": "schedule",
+   "name": "Schedule",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 10
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "publish-check",
+   "name": "Publish check",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8787/api/stage/publish",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Caller",
+       "value": "n8n"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 1800000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "reelsFactoryApi1",
+     "name": "Reels Factory API"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Schedule": {
+   "main": [
+    [
+     {
+      "node": "Publish check",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Kolkata",
+  "saveManualExecutions": true,
+  "errorWorkflow": "reelsErrors00001"
+ },
+ "active": false,
+ "pinData": {}
+}

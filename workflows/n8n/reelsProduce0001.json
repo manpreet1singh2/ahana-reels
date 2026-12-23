@@ -1,0 +1,520 @@
+{
+ "id": "reelsProduce0001",
+ "name": "Reels 1 - Produce daily",
+ "nodes": [
+  {
+   "id": "schedule",
+   "name": "Schedule",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "triggerAtHour": 2,
+       "triggerAtMinute": 17
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "topic-research",
+   "name": "Topic research",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8787/api/stage/research",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Caller",
+       "value": "n8n"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 300000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "reelsFactoryApi1",
+     "name": "Reels Factory API"
+    }
+   }
+  },
+  {
+   "id": "reels-needed",
+   "name": "Reels needed",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.go }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "ideas-scripts-quality-check",
+   "name": "Ideas scripts quality check",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    -80
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8787/api/stage/scripts",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Caller",
+       "value": "n8n"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 7200000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "reelsFactoryApi1",
+     "name": "Reels Factory API"
+    }
+   }
+  },
+  {
+   "id": "any-scripts",
+   "name": "Any scripts",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    880,
+    -80
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.go }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "influencer-identity-check",
+   "name": "Influencer identity check",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    -160
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8787/api/stage/identity",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Caller",
+       "value": "n8n"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 120000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "reelsFactoryApi1",
+     "name": "Reels Factory API"
+    }
+   }
+  },
+  {
+   "id": "identity-unchanged",
+   "name": "Identity unchanged",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1320,
+    -160
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.go }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "render-voice-subtitles-edit-qa",
+   "name": "Render voice subtitles edit QA",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    -240
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8787/api/stage/render",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Caller",
+       "value": "n8n"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 120000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "reelsFactoryApi1",
+     "name": "Reels Factory API"
+    }
+   }
+  },
+  {
+   "id": "wait",
+   "name": "Wait",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    1760,
+    -240
+   ],
+   "parameters": {
+    "amount": 60,
+    "unit": "seconds"
+   },
+   "webhookId": "reels-wait-1"
+  },
+  {
+   "id": "render-status",
+   "name": "Render status",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1980,
+    -240
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "={{ 'http://127.0.0.1:8787/api/job/' + $json.job }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Caller",
+       "value": "n8n"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 120000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "reelsFactoryApi1",
+     "name": "Reels Factory API"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "id": "still-rendering",
+   "name": "Still rendering",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2200,
+    -240
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.running }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "done",
+   "name": "Done",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    2420,
+    -120
+   ],
+   "parameters": {}
+  }
+ ],
+ "connections": {
+  "Schedule": {
+   "main": [
+    [
+     {
+      "node": "Topic research",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Topic research": {
+   "main": [
+    [
+     {
+      "node": "Reels needed",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reels needed": {
+   "main": [
+    [
+     {
+      "node": "Ideas scripts quality check",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Done",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ideas scripts quality check": {
+   "main": [
+    [
+     {
+      "node": "Any scripts",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Any scripts": {
+   "main": [
+    [
+     {
+      "node": "Influencer identity check",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Done",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Influencer identity check": {
+   "main": [
+    [
+     {
+      "node": "Identity unchanged",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Identity unchanged": {
+   "main": [
+    [
+     {
+      "node": "Render voice subtitles edit QA",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Done",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Render voice subtitles edit QA": {
+   "main": [
+    [
+     {
+      "node": "Wait",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Wait": {
+   "main": [
+    [
+     {
+      "node": "Render status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Render status": {
+   "main": [
+    [
+     {
+      "node": "Still rendering",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Still rendering": {
+   "main": [
+    [
+     {
+      "node": "Wait",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Done",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Kolkata",
+  "saveManualExecutions": true,
+  "errorWorkflow": "reelsErrors00001"
+ },
+ "active": false,
+ "pinData": {}
+}

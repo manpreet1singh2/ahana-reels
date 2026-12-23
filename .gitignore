@@ -1,0 +1,7 @@
+.venv/
+data/
+models/
+vendor/
+config/local.yaml
+.env
+__pycache__/

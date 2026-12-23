@@ -1,0 +1,74 @@
+# Everything you may want to change lives here. No secrets belong in this file.
+brand:
+  handle_expected: "ahana_vey"          # the ONE Instagram username this system may publish to, without @
+  blocked_usernames: []                 # accounts that must never be used, whatever the token can reach
+  blocked_username_hashes:              # the same, without writing the names into this repository:
+    - "b341a98ecd65f8b8506c01ff1381eb5b89ac869cf4ba6f038ea201e38bf6cedf"   # sha256 of the lower-case username
+    - "0d45973e083f99c8d27cd43d4d8128ec85308cbf2a00a34a8115a9e42603d334"
+
+renderer: illustrated          # illustrated = instant, no AI model | comfyui = photoreal local AI
+                               # Never switches by itself. Change it only after `./factoryctl doctor` is clean.
+content:
+  kind: story                  # story = Hindi suspense stories with several characters | reel = short tips from the host
+  bank: stories_hi.json        # where finished scripts come from when no local AI model writes them
+  stories_ahead: 3             # keep this many stories written and waiting, so a writer outage never empties a slot
+  reels_per_day: 2             # how many to produce per day
+  buffer_target: 6             # stop producing while this many finished Reels are waiting
+  research: true               # read public Hacker News headlines for topic ideas
+  pillars:                     # what the influencer talks about
+    - small digital habits
+    - using AI tools without losing your own voice
+    - focus and calm at work
+    - honest behind-the-scenes of being an AI character
+    - everyday planning that survives a bad day
+
+writer:
+  enabled: false               # no automatic story writer is set up: the free ones tried wrote poor stories.
+  provider: ""                 # Stories come from content/stories_hi.json; state/STATUS.md shows how many are left.
+
+llm:
+  enabled: true                # false = use only the bundled hand-written scripts
+  base_url: http://127.0.0.1:11434
+  model: qwen3:8b              # qwen3:4b on 8 GB machines
+  timeout_s: 600
+
+voice:
+  engine: kokoro
+  voice: hf_alpha              # the host and narrator; part of the identity, changing it requires re-locking
+  speed: 0.95
+  lang: hi
+music:
+  enabled: true
+  level_db: -15                # relative to the voice
+
+comfyui:
+  base_url: http://127.0.0.1:8188
+  motion_clips: 1              # AI-animated scenes per Reel; the rest are camera moves on AI stills
+  motion_frames: 49            # 49 frames = 2 s at 24 fps. Must be 4n+1
+  still_width: 768
+  still_height: 1344
+  motion_width: 704
+  motion_height: 1280
+  timeout_s: 14400
+  max_regenerations: 4         # attempts per scene when the face check fails
+  face_threshold: 0.45         # cosine similarity to the locked face (0.363 is the model's own cut-off)
+
+schedule:
+  timezone: Asia/Kolkata
+  slots: ["05:30", "07:00", "08:30", "10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30", "22:00", "23:30"]   # thirteen a day, every 90 minutes
+  max_per_day: 13
+  min_gap_minutes: 60
+  slot_grace_minutes: 150      # if the Mac was asleep, still post a slot missed by up to this long
+  flexible_hours: ["05:30", "23:59"]   # GitHub Actions only: a run GitHub starts by itself may post at any time inside these hours
+  engine: n8n                  # n8n | builtin (builtin needs no n8n; do not run both)
+
+instagram:
+  graph_base: https://graph.facebook.com
+  upload_base: https://rupload.facebook.com
+  api_version: v27.0
+  share_to_feed: true
+  is_ai_generated: true        # Instagram's AI label. Leave on: this is an AI character.
+  story_teaser: true           # after each Reel, post a short teaser of it to Stories (no link or sticker is possible through the API)
+
+server: {host: 127.0.0.1, port: 8787}
+storage: {min_free_gb: 5, keep_published_days: 30}

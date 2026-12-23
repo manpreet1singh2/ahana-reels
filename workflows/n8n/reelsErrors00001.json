@@ -1,0 +1,74 @@
+{
+ "id": "reelsErrors00001",
+ "name": "Reels 4 - Record workflow errors",
+ "nodes": [
+  {
+   "id": "trigger",
+   "name": "On error",
+   "type": "n8n-nodes-base.errorTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "log-to-dashboard",
+   "name": "Log to dashboard",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8787/api/note",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Caller",
+       "value": "n8n"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 120000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({message: $json.workflow.name + ': ' + ($json.execution?.error?.message || 'failed')}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "reelsFactoryApi1",
+     "name": "Reels Factory API"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "On error": {
+   "main": [
+    [
+     {
+      "node": "Log to dashboard",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Kolkata",
+  "saveManualExecutions": true
+ },
+ "active": false,
+ "pinData": {}
+}
