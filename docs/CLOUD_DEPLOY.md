@@ -69,7 +69,12 @@ solves both inside GitHub:
 - **When a post cannot go out** (switched off, no token, no stories left, Instagram refuses), the next try comes after
   15 minutes, then 45, then every 75, so a standing problem costs a run every hour and a quarter and no more.
 - **Catching up**: a slot stays open for five hours. If the clock stood still for a while, the missed slots are posted
-  one hour apart until the day is back on time, so the day still ends with thirteen.
+  one hour apart until the day is back on time, so the day still ends with thirteen. Slots of the day before are not
+  caught up after 01:00 at night (`schedule.night_cutoff`).
+- **One post right now**: a commit that changes `.github/run-now` and has `[post-now]` in its message, or "Run workflow"
+  with "post_now" ticked, posts the next story at once. The daily limit and the minimum gap still apply.
+- **Since 24 December 2026 this copy is the live one.** The private copy has no trigger left except its manual button;
+  do not press that button while `.github/live` exists here.
 - **Switch**: this copy posts nothing until the file `.github/live` exists in the repository and the `FACTORY_IG_TOKEN`
   secret is set. Only one copy of the factory may be live at a time: switch the other one off first, copy its
   `state/factory.db` here, then add `.github/live` in the same commit. Deleting that file switches this copy off again.
