@@ -394,7 +394,9 @@ def test_the_next_run_waits_until_the_next_open_slot(rig, monkeypatch):
                f"x{slot}", f"2026-12-24T{slot}+05:30", at(3, 9).isoformat(timespec="seconds"), rid)
     assert publisher.next_post_time(cfg, at(3, 12)) == at(4, 30)            # next open slot is 10:00 IST
     assert publisher.next_wait(cfg, at(3, 12)) == "wait-75"                 # wakes about three minutes early
+    assert publisher.next_wait(cfg, at(3, 14)) == "wait-45"                 # 76 minutes left: 75 would leave no time to set up
     assert publisher.next_wait(cfg, at(4, 0)) == "wait-15"
+    assert publisher.next_wait(cfg, at(4, 18)) == "wait-15"                 # 12 minutes left: the ending run does this post itself
     db.run("UPDATE reels SET published_at=? WHERE id LIKE 'x%'", at(18, 9).isoformat(timespec="seconds"))
     for slot in ("10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30", "22:00", "23:30"):
         db.run("INSERT INTO reels (id,title,script,source,state,slot,published_at,created_at,updated_at) SELECT ?,title,script,source,'published',?,?,created_at,updated_at FROM reels WHERE id=?",
@@ -433,3 +435,27 @@ def test_a_day_that_lost_four_hours_still_ends_with_thirteen_posts(rig, monkeypa
     gaps = [(b[1] - a[1]).total_seconds() / 60 for a, b in zip(posted, posted[1:])]
     assert min(gaps) >= 60                                                  # never closer together than the minimum gap
     assert posted[-1][0] == "2026-12-24T23:30+05:30" and posted[-1][1] < ist(23, 45)   # back on time by the last slot
+
+
+def test_nothing_is_caught_up_in_the_middle_of_the_night(rig, monkeypatch):
+    """Yesterday's missed slots may still go out shortly after midnight, but not at three in the morning."""
+    import yaml
+    from zoneinfo import ZoneInfo
+    m, cfg = rig; live(cfg)
+    cfg["schedule"] = yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"]
+    monkeypatch.delenv("FACTORY_FLEXIBLE", raising=False); monkeypatch.delenv("FACTORY_POST_NOW", raising=False)
+    ist = lambda d, h, mi: datetime(2026, 12, d, h, mi, tzinfo=ZoneInfo("Asia/Kolkata")).astimezone(timezone.utc)
+    db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
+    rid = db.one("SELECT id FROM reels WHERE is_test=0 LIMIT 1")["id"]
+    db.run("INSERT INTO reels (id,title,script,source,state,slot,published_at,created_at,updated_at) SELECT 'n1',title,script,source,'published',?,?,created_at,updated_at FROM reels WHERE id=?",
+           "2026-12-23T20:30+05:30", ist(23, 21, 0).isoformat(timespec="seconds"), rid)
+    # 23:30 on the 23rd was missed. Twenty minutes past midnight it is still posted...
+    assert publisher.due_slot(cfg, ist(24, 0, 20)) == "2026-12-23T22:00+05:30"
+    # ...at 02:40 it is not, and the next post is the first slot of the new day.
+    assert publisher.due_slot(cfg, ist(24, 2, 40)) is None
+    assert publisher.next_post_time(cfg, ist(24, 2, 40)) == ist(24, 5, 30)
+    assert publisher.next_wait(cfg, ist(24, 2, 40)) == "wait-75"
+    # The owner can still ask for one post right now.
+    monkeypatch.setenv("FACTORY_POST_NOW", "true")
+    assert publisher.due_slot(cfg, ist(24, 2, 40)).startswith("manual-")
+

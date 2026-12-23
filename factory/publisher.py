@@ -97,6 +97,18 @@ def slots(cfg: dict, day) -> list[datetime]:
     return sorted(datetime(day.year, day.month, day.day, *map(int, s.split(":")), tzinfo=tz) for s in cfg["schedule"]["slots"])
 
 
+def _open(s: dict, x: datetime, at: datetime) -> bool:
+    """Whether slot x can still be used at `at`. A missed slot stays open for the grace period,
+    so a day that lost some hours is caught up. A slot of the day before closes at `night_cutoff`
+    (01:00 unless set): nothing is caught up in the middle of the night, when nobody watches."""
+    if at - x > timedelta(minutes=s["slot_grace_minutes"]):
+        return False
+    local = at.astimezone(x.tzinfo)
+    if x.date() < local.date():
+        return (local.hour, local.minute) < tuple(map(int, s.get("night_cutoff", "01:00").split(":")))
+    return True
+
+
 def due_slot(cfg: dict, at: datetime | None = None) -> str | None:
     s = cfg["schedule"]; at = at or datetime.now(timezone.utc)
     local = at.astimezone(ZoneInfo(s["timezone"]))
@@ -113,7 +125,7 @@ def due_slot(cfg: dict, at: datetime | None = None) -> str | None:
     for d in (local.date() - timedelta(days=1), local.date()):
         for x in slots(cfg, d):
             k = x.isoformat(timespec="minutes")
-            if timedelta(0) <= at - x <= timedelta(minutes=s["slot_grace_minutes"]) and k not in used:
+            if timedelta(0) <= at - x and _open(s, x, at) and k not in used:
                 return k
     if os.environ.get("FACTORY_FLEXIBLE") == "true":
         # GitHub starts scheduled runs when it chooses, on some accounts only a few times a day
@@ -141,9 +153,11 @@ def _ideal(cfg: dict, at: datetime) -> datetime:
         if full and d <= local.date():
             continue
         for x in slots(cfg, d):
-            if x.isoformat(timespec="minutes") in used or at - x > timedelta(minutes=s["slot_grace_minutes"]):
+            if x.isoformat(timespec="minutes") in used:
                 continue
-            return max(x, _dt(max(times)) + timedelta(minutes=s["min_gap_minutes"])) if times else x
+            t = max(x, _dt(max(times)) + timedelta(minutes=s["min_gap_minutes"])) if times else x
+            if _open(s, x, max(t, at)):       # still open at the moment it could be posted
+                return t
     return at + timedelta(hours=6)
 
 
@@ -154,18 +168,21 @@ def next_post_time(cfg: dict, at: datetime | None = None) -> datetime:
 
 
 def next_wait(cfg: dict, at: datetime | None = None) -> str:
-    """Which timer the next chained run should wait in, so that it wakes a little before the next post.
+    """Which timer the next chained run should wait in, so that it wakes a few minutes before the
+    next post: the longest timer that still leaves two minutes for the run to set itself up. A run
+    that wakes early sleeps until the slot (see wait_for_slot); when even the shortest timer is
+    too long, the run that is ending stays and does the post itself (see the workflow).
 
     If a post is already overdue when this is asked, the run that is ending could not post
     (switched off, no token, nothing left to post, Instagram refused). It is tried again soon,
     then less and less often, and never sooner than the shortest timer, so a standing problem
     cannot turn into a run every few minutes."""
     at = at or datetime.now(timezone.utc)
-    mins = (_ideal(cfg, at) - at).total_seconds() / 60 + 1
-    if mins <= 1:
-        late = 1 - mins
+    mins = (_ideal(cfg, at) - at).total_seconds() / 60
+    if mins <= 0:
+        late = -mins
         return "wait-15" if late < 20 else "wait-45" if late < 70 else "wait-75"
-    return f"wait-{next(t for t in TIMERS if t <= max(mins, TIMERS[-1]))}"
+    return f"wait-{next((t for t in TIMERS if t <= mins - 2), TIMERS[-1])}"
 
 
 def wait_for_slot(cfg: dict, most: int = 16) -> float:

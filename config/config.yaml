@@ -60,6 +60,7 @@ schedule:
   min_gap_minutes: 60
   slot_grace_minutes: 300      # a slot missed by up to this long is still posted, an hour apart, so a day that
                                # lost a few hours still ends with all thirteen (less than the night gap on purpose)
+  night_cutoff: "01:00"        # a slot missed the day before is not caught up after this time of night
   flexible_hours: ["05:30", "23:59"]   # GitHub Actions only: a run GitHub starts by itself may post at any time inside these hours
   engine: n8n                  # n8n | builtin (builtin needs no n8n; do not run both)
 

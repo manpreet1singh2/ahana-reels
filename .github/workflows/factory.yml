@@ -146,6 +146,10 @@ jobs:
           printf 'llm: {enabled: false}\nschedule: {engine: builtin}\n' > config/local.yaml
           ./factoryctl wait-for-slot        # a chained run wakes a few minutes early
           ./factoryctl cloud-run
+          # When the next post is only minutes away, too soon for any timer, this run stays,
+          # sleeps until the slot and does that post itself.
+          s=$(./factoryctl wait-for-slot | tail -1) || s="slept 0 s"
+          if [ "$s" != "slept 0 s" ]; then ./factoryctl cloud-run; fi
       - name: Save state
         if: always()
         run: |
