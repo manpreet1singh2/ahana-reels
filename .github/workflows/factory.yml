@@ -59,15 +59,20 @@ jobs:
       cancel-in-progress: false
     env:
       FACTORY_IG_TOKEN: ${{ secrets.FACTORY_IG_TOKEN }}
-      # 'false' keeps this copy from posting anything, whatever else is set. It stays 'false'
-      # until the owner's token is in this repository's secrets and the older private copy
-      # has been switched off, so that two copies can never post the same story.
+      # This copy posts only once the file .github/live exists in the repository (see
+      # docs/CLOUD_DEPLOY.md). Until then it runs, keeps time and posts nothing. It is switched
+      # on only after the owner's token is in this repository's secrets and the older private
+      # copy has been switched off, so that two copies can never post the same story.
       FACTORY_LIVE: ${{ vars.FACTORY_LIVE || 'false' }}
       FACTORY_POST_TESTS: 'false'
       FACTORY_FLEXIBLE: 'false'     # this copy keeps its own time, so nothing is posted off the slots
       FACTORY_POST_NOW: ${{ inputs.post_now == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[post-now]')) }}
     steps:
+      # Always the newest code and state, not the commit this run was started from: a run that
+      # waited in a timer was started hours ago, and another run may have posted in between.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

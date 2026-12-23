@@ -353,12 +353,16 @@ def test_full_days_from_the_real_config(rig, monkeypatch):
     assert len(set(caps)) == len(posted) and all("kaalpanik" in c and not re.search("[\u0900-\u097F]", c) for c in caps)   # captions are Hindi in Latin letters
 
 
-def test_switched_off_copy_never_posts(rig, monkeypatch):
+def test_switched_off_copy_never_posts(rig, monkeypatch, tmp_path):
     """A second copy of the factory (a staging or a new repository) must stay silent until it is switched on."""
     m, cfg = rig; live(cfg); due(monkeypatch)
+    monkeypatch.setattr(publisher, "LIVE_FILE", tmp_path / "live")
     monkeypatch.setenv("FACTORY_LIVE", "false")
     assert any("switched off" in g for g in publisher.gates(cfg)) and publisher.tick(cfg)["did"] == "nothing" and not m.posts
-    monkeypatch.setenv("FACTORY_LIVE", "true"); monkeypatch.delenv("FACTORY_IG_TOKEN")
+    # ...and it is switched on by a commit that adds the file .github/live
+    (tmp_path / "live").write_text("on\n")
+    assert publisher.switched_on() and not any("switched off" in g for g in publisher.gates(cfg))
+    monkeypatch.delenv("FACTORY_IG_TOKEN")
     assert any("no Instagram token" in g for g in publisher.gates(cfg)) and publisher.tick(cfg)["did"] == "nothing" and not m.posts
 
 

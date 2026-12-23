@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import content, db, instagram, secrets
+from . import config, content, db, instagram, secrets
 from .instagram import ApiError, Client, Processing, Unknown
 
 MAX_TRIES, SETTLE_S = 3, 600
@@ -31,13 +31,25 @@ def _dt(s: str) -> datetime:
     return datetime.fromisoformat(s)
 
 
+LIVE_FILE = config.CODE / ".github" / "live"
+
+
+def switched_on() -> bool:
+    """Whether this copy of the factory may post at all.
+
+    A copy started with FACTORY_LIVE=false stays silent, unless the file .github/live exists in
+    the repository. Adding that file switches the copy on with a commit; removing it switches the
+    copy off again. Only one copy may be switched on at a time, or the same story is posted twice."""
+    return os.environ.get("FACTORY_LIVE") != "false" or LIVE_FILE.exists()
+
+
 def gates(cfg: dict) -> list[str]:
     """Reasons live publishing is not allowed right now."""
     g = []
     if db.get("paused", False):
         g.append("paused by you")
-    if os.environ.get("FACTORY_LIVE") == "false":
-        g.append("posting is switched off for this copy (FACTORY_LIVE=false)")
+    if not switched_on():
+        g.append("posting is switched off for this copy (no .github/live file)")
     if not secrets.get("ig_token"):
         g.append("no Instagram token on this machine")
     if not db.get("live", False):

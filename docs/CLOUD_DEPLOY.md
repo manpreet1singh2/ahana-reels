@@ -70,8 +70,10 @@ solves both inside GitHub:
   15 minutes, then 45, then every 75, so a standing problem costs a run every hour and a quarter and no more.
 - **Catching up**: a slot stays open for five hours. If the clock stood still for a while, the missed slots are posted
   one hour apart until the day is back on time, so the day still ends with thirteen.
-- **Switch**: this copy posts nothing while `FACTORY_LIVE` is `false` (the default here) or while the `FACTORY_IG_TOKEN`
-  secret is missing. Only one copy of the factory may be live at a time: switch the other one off first, copy its
-  `state/factory.db` here, then set the repository variable `FACTORY_LIVE` to `true`.
+- **Switch**: this copy posts nothing until the file `.github/live` exists in the repository and the `FACTORY_IG_TOKEN`
+  secret is set. Only one copy of the factory may be live at a time: switch the other one off first, copy its
+  `state/factory.db` here, then add `.github/live` in the same commit. Deleting that file switches this copy off again.
+- **Newest state, always**: a run works on the newest commit of `main`, not on the commit it was started from, because a
+  run that waited in a timer was started hours earlier.
 - **Accounts that must never be used** are listed in `config/config.yaml` by the SHA-256 of their username, so the names
   themselves are not in this repository.
