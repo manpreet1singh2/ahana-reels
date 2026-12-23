@@ -1,11 +1,11 @@
 # Reels Factory status
 
-Updated 2026-12-23T20:38:15+00:00 UTC
+Updated 2026-12-23T20:50:30+00:00 UTC
 
-- **Posting:** not posting: posting is switched off for this copy (FACTORY_LIVE=false); no Instagram token on this machine
+- **Posting:** not posting: posting is switched off for this copy (no .github/live file); no Instagram token on this machine
 - **Next slot:** 2026-12-24T05:30+05:30
 - **Published:** 3  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 26 (about 2 days at 13 a day)
+- **Stories left to post:** 39 (about 3 days at 13 a day)
 - **Story teasers:** 1 posted
 - **Paid expenditure:** Rs 0
 
