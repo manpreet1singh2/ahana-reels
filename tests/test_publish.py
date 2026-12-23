@@ -356,6 +356,7 @@ def test_full_days_from_the_real_config(rig, monkeypatch):
     real = yaml.safe_load((config.CODE / "config/config.yaml").read_text())
     cfg["schedule"], cfg["content"], cfg["llm"]["enabled"] = real["schedule"], real["content"], False
     db.run("DELETE FROM reels"); db.put("cloud_tests_ok:illustrated", True)
+    m.fail["quota"] = 0          # the fake counts every post ever made, not the last 24 hours; the quota has its own tests
     monkeypatch.setenv("FACTORY_LIVE", "true")
     monkeypatch.setattr(pipeline.identity, "check", lambda c: {"ok": True, "problems": []})
     def fake_render(c, rid):
