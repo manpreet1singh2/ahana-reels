@@ -1,11 +1,11 @@
 # Reels Factory status
 
-Updated 2026-12-23T15:31:24+00:00 UTC
+Updated 2026-12-23T19:44:07+00:00 UTC
 
-- **Posting:** LIVE
-- **Next slot:** 2026-12-24T08:30+05:30
-- **Published:** 3  |  **Queued:** 2  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 26 (about 5 days at 5 a day)
+- **Posting:** not posting: posting is switched off for this copy (FACTORY_LIVE=false); no Instagram token on this machine
+- **Next slot:** 2026-12-24T05:30+05:30
+- **Published:** 3  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 26 (about 2 days at 13 a day)
 - **Story teasers:** 1 posted
 - **Paid expenditure:** Rs 0
 
@@ -13,6 +13,7 @@ Updated 2026-12-23T15:31:24+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| दादी की आख़िरी चिट्ठी | scripted |  |  |
 | कमरा नंबर तेरह | published | 2026-12-23T15:30:52+00:00 | https://www.instagram.com/reel/DhS81XlBTHO/ |
 | रात की शिफ़्ट | scripted |  |  |
 | ऊपर वाला किरायेदार | scripted |  |  |
