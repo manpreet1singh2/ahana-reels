@@ -79,31 +79,44 @@ jobs:
         with:
           path: ~/debs
           key: debs-ffmpeg-${{ steps.img.outputs.v }}
+          restore-keys: debs-ffmpeg-
       - name: System packages
         run: |
-          # FFmpeg is not on the runner image. Ubuntu's package servers sometimes stop answering
-          # (a run once sat on this step for a quarter of an hour), so: first the copy an earlier
-          # run saved for this same image, which needs no network at all; otherwise the servers,
-          # with a time limit on every connection and on every command, three tries.
-          ready() { command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && [ -e /usr/lib/x86_64-linux-gnu/libEGL.so.1 ] && [ -e /usr/lib/x86_64-linux-gnu/libGL.so.1 ]; }
+          # FFmpeg is not on the runner image, and Ubuntu's package servers are sometimes so slow
+          # that this step alone took a quarter of an hour. So the packages are kept in the cache:
+          # a run installs the saved copy without any network, and only when there is none (or it
+          # no longer fits a new image) are the servers used, with a time limit on every try.
+          # A try that runs out of time is continued, not started again.
+          have_ff() { command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null; }
+          ready() { have_ff && [ -e /usr/lib/x86_64-linux-gnu/libEGL.so.1 ] && [ -e /usr/lib/x86_64-linux-gnu/libGL.so.1 ]; }
           if ready; then echo "already on the image"; exit 0; fi
+          want=""
+          have_ff || want="$want ffmpeg"
+          [ -e /usr/lib/x86_64-linux-gnu/libEGL.so.1 ] || want="$want libegl1"
+          [ -e /usr/lib/x86_64-linux-gnu/libGL.so.1 ] || want="$want libgl1"
+          echo "missing on this image:$want"
           if ls ~/debs/*.deb >/dev/null 2>&1; then
-            sudo timeout 300 dpkg -i ~/debs/*.deb >/dev/null 2>&1 || true
+            sudo timeout -k 10 300 dpkg -i ~/debs/*.deb >/dev/null 2>&1 || true
             if ready; then echo "installed from the saved copy ($(ls ~/debs | wc -l) packages, no network)"; exit 0; fi
-            echo "the saved copy did not install cleanly; using Ubuntu's servers"
-            sudo timeout 120 dpkg --configure -a >/dev/null 2>&1 || true
+            echo "the saved copy does not fit this image; using Ubuntu's servers"
+            sudo timeout -k 10 120 dpkg --configure -a >/dev/null 2>&1 || true
+            rm -f ~/debs/*.deb
           fi
-          APT="sudo timeout 200 apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o DPkg::Lock::Timeout=90 -o APT::Keep-Downloaded-Packages=true"
-          for i in 1 2 3; do
+          APT="sudo timeout -k 10 240 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o DPkg::Lock::Timeout=90 -o APT::Keep-Downloaded-Packages=true"
+          sudo rm -f /var/cache/apt/archives/*.deb
+          for i in 1 2 3 4; do
             $APT update -qq || echo "package lists: try $i did not finish in time"
-            sudo rm -f /var/cache/apt/archives/*.deb
-            if $APT install -y -qq ffmpeg libegl1 libgl1 fontconfig >/dev/null && ready; then
-              mkdir -p ~/debs && rm -f ~/debs/*.deb && cp /var/cache/apt/archives/*.deb ~/debs/ 2>/dev/null || true
+            if $APT install -y -qq $want >/dev/null && ready; then
+              mkdir -p ~/debs && cp /var/cache/apt/archives/*.deb ~/debs/ 2>/dev/null || true
               echo "installed from Ubuntu's servers on try $i; saved $(ls ~/debs 2>/dev/null | wc -l) packages for later runs"
               exit 0
             fi
-            sudo timeout 120 dpkg --configure -a >/dev/null 2>&1 || true
-            sleep 10
+            echo "try $i did not finish: $(ls /var/cache/apt/archives/*.deb 2>/dev/null | wc -l) packages fetched so far"
+            sudo timeout -k 10 120 dpkg --configure -a >/dev/null 2>&1 || true
+            if [ "$i" = 1 ]; then   # the nearby mirror is slow or silent: ask Ubuntu's main servers instead
+              sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu/#http://archive.ubuntu.com/ubuntu/#' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            fi
+            sleep 5
           done
           echo "::error::FFmpeg could not be installed"; exit 1
       - name: Python packages
@@ -129,6 +142,8 @@ jobs:
       - name: Save state
         if: always()
         run: |
+          # Nothing to save if the run stopped before it could open its state (a failed setup).
+          [ -f data/factory.db ] || { echo "No state was opened in this run; nothing to save." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
           python - <<'P'
           import sqlite3
           c = sqlite3.connect("data/factory.db"); c.execute("PRAGMA wal_checkpoint(TRUNCATE)"); c.close()
