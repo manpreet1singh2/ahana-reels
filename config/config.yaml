@@ -58,7 +58,8 @@ schedule:
   slots: ["05:30", "07:00", "08:30", "10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30", "22:00", "23:30"]   # thirteen a day, every 90 minutes
   max_per_day: 13
   min_gap_minutes: 60
-  slot_grace_minutes: 150      # if the Mac was asleep, still post a slot missed by up to this long
+  slot_grace_minutes: 300      # a slot missed by up to this long is still posted, an hour apart, so a day that
+                               # lost a few hours still ends with all thirteen (less than the night gap on purpose)
   flexible_hours: ["05:30", "23:59"]   # GitHub Actions only: a run GitHub starts by itself may post at any time inside these hours
   engine: n8n                  # n8n | builtin (builtin needs no n8n; do not run both)
 

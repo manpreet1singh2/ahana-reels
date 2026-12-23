@@ -1,0 +1,35 @@
+name: Clock check
+
+# The factory keeps its own time by a chain of runs (see factory.yml). If that chain ever stops,
+# for example because a runner died before it could start the next run, this restarts it.
+# GitHub starts scheduled workflows on this account only a few times a day and when it chooses,
+# which is enough for a check like this one. It takes a few seconds and posts nothing itself.
+#
+# GitHub starts scheduled runs on behalf of the person who last changed the cron line, so a
+# commit that touches it must be authored by the repository owner's own GitHub identity.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Restart the chain if no run is waiting or working
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          alive=$(gh run list --workflow factory.yml --limit 40 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$alive" = "0" ]; then
+            gh workflow run factory.yml --ref main
+            echo "The chain had stopped. Started a run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The chain is alive: $alive run(s) waiting or working." >> "$GITHUB_STEP_SUMMARY"
+          fi

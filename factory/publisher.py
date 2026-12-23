@@ -116,10 +116,10 @@ def due_slot(cfg: dict, at: datetime | None = None) -> str | None:
 TIMERS = (330, 75, 45, 15)     # minutes; each is a GitHub environment named wait-<minutes> with that wait timer
 
 
-def next_post_time(cfg: dict, at: datetime | None = None) -> datetime:
-    """The earliest moment a post could go out: the next slot that is still open,
-    and not before the minimum gap since the last post has passed."""
-    s = cfg["schedule"]; at = at or datetime.now(timezone.utc)
+def _ideal(cfg: dict, at: datetime) -> datetime:
+    """When the next post should go out: the earliest slot that is still open, and not before
+    the minimum gap since the last post. Lies in the past while a post is overdue."""
+    s = cfg["schedule"]
     local = at.astimezone(ZoneInfo(s["timezone"]))
     midnight = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).isoformat(timespec="seconds")
     done = db.q("SELECT slot,published_at,publish_sent_at FROM reels WHERE COALESCE(published_at,publish_sent_at) IS NOT NULL")
@@ -131,16 +131,28 @@ def next_post_time(cfg: dict, at: datetime | None = None) -> datetime:
         for x in slots(cfg, d):
             if x.isoformat(timespec="minutes") in used or at - x > timedelta(minutes=s["slot_grace_minutes"]):
                 continue
-            t = max(x, _dt(max(times)) + timedelta(minutes=s["min_gap_minutes"])) if times else x
-            return max(t, at)
+            return max(x, _dt(max(times)) + timedelta(minutes=s["min_gap_minutes"])) if times else x
     return at + timedelta(hours=6)
 
 
-def next_wait(cfg: dict, at: datetime | None = None) -> str:
-    """Which timer the next chained run should wait in. Never less than the shortest one,
-    so a run that could not post (no stories, a refusal) cannot restart itself in a tight loop."""
+def next_post_time(cfg: dict, at: datetime | None = None) -> datetime:
+    """The earliest moment from now on at which a post could go out."""
     at = at or datetime.now(timezone.utc)
-    mins = (next_post_time(cfg, at) - at).total_seconds() / 60 + 1
+    return max(_ideal(cfg, at), at)
+
+
+def next_wait(cfg: dict, at: datetime | None = None) -> str:
+    """Which timer the next chained run should wait in, so that it wakes a little before the next post.
+
+    If a post is already overdue when this is asked, the run that is ending could not post
+    (switched off, no token, nothing left to post, Instagram refused). It is tried again soon,
+    then less and less often, and never sooner than the shortest timer, so a standing problem
+    cannot turn into a run every few minutes."""
+    at = at or datetime.now(timezone.utc)
+    mins = (_ideal(cfg, at) - at).total_seconds() / 60 + 1
+    if mins <= 1:
+        late = 1 - mins
+        return "wait-15" if late < 20 else "wait-45" if late < 70 else "wait-75"
     return f"wait-{next(t for t in TIMERS if t <= max(mins, TIMERS[-1]))}"
 
 

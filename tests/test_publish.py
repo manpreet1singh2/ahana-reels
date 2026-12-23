@@ -378,8 +378,12 @@ def test_the_next_run_waits_until_the_next_open_slot(rig, monkeypatch):
     cfg["schedule"] = yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"]
     at = lambda h, mi, d=24: datetime(2026, 12, d, h, mi, tzinfo=timezone.utc)
     db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
-    assert publisher.next_post_time(cfg, at(3, 10)) == at(3, 10)            # 08:40 IST: the 08:30 slot is open, post now
-    assert publisher.next_wait(cfg, at(3, 10)) == "wait-15"                 # ...but never restart sooner than the shortest timer
+    assert publisher.next_post_time(cfg, at(3, 10)) == at(3, 10)            # 08:40 IST: slots are open, post now
+    # A run that ends while a post is overdue could not post. It is tried again soon, then less and less often,
+    # and never sooner than the shortest timer.
+    assert publisher.next_wait(cfg, at(0, 5)) == "wait-15"                  # 05:35 IST, five minutes late
+    assert publisher.next_wait(cfg, at(0, 30)) == "wait-45"                 # half an hour late
+    assert publisher.next_wait(cfg, at(3, 10)) == "wait-75"                 # hours late: a standing problem
     rid = db.one("SELECT id FROM reels WHERE is_test=0 LIMIT 1")["id"]
     for slot in ("05:30", "07:00", "08:30"):
         db.run("INSERT INTO reels (id,title,script,source,state,slot,published_at,created_at,updated_at) SELECT ?,title,script,source,'published',?,?,created_at,updated_at FROM reels WHERE id=?",
@@ -393,3 +397,35 @@ def test_the_next_run_waits_until_the_next_open_slot(rig, monkeypatch):
                f"y{slot}", f"2026-12-24T{slot}+05:30", at(18, 9).isoformat(timespec="seconds"), rid)
     assert publisher.next_post_time(cfg, at(18, 12)) == at(0, 0, 25)        # the day is full: tomorrow 05:30 IST
     assert publisher.next_wait(cfg, at(18, 12)) == "wait-330"
+
+
+
+def test_a_day_that_lost_four_hours_still_ends_with_thirteen_posts(rig, monkeypatch):
+    """Missed slots stay open for a while and are posted an hour apart until the day is back on time."""
+    import yaml
+    from zoneinfo import ZoneInfo
+    m, cfg = rig; live(cfg)
+    cfg["schedule"] = yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"]
+    monkeypatch.delenv("FACTORY_FLEXIBLE", raising=False); monkeypatch.delenv("FACTORY_POST_NOW", raising=False)
+    ist = lambda h, mi: datetime(2026, 12, 24, h, mi, tzinfo=ZoneInfo("Asia/Kolkata")).astimezone(timezone.utc)
+    db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
+    rid = db.one("SELECT id FROM reels WHERE is_test=0 LIMIT 1")["id"]
+    posted = []
+
+    def post(slot, when):
+        posted.append((slot, when))
+        db.run("INSERT INTO reels (id,title,script,source,state,slot,published_at,created_at,updated_at) SELECT ?,title,script,source,'published',?,?,created_at,updated_at FROM reels WHERE id=?",
+               f"z{len(posted)}", slot, when.isoformat(timespec="seconds"), rid)
+
+    for h, mi in ((5, 30), (7, 0), (8, 30)):                                # the morning went as planned
+        post(f"2026-12-24T{h:02d}:{mi:02d}+05:30", ist(h, mi) + timedelta(minutes=7))
+    t = ist(13, 10)                                                         # then nothing ran until 13:10
+    while t < ist(23, 59):
+        slot = publisher.due_slot(cfg, t)
+        if slot:
+            post(slot, t + timedelta(minutes=7)); t += timedelta(minutes=8)   # a run takes about eight minutes
+        t = max(publisher.next_post_time(cfg, t), t + timedelta(minutes=1))
+    assert len(posted) == 13 and len({s for s, _ in posted}) == 13
+    gaps = [(b[1] - a[1]).total_seconds() / 60 for a, b in zip(posted, posted[1:])]
+    assert min(gaps) >= 60                                                  # never closer together than the minimum gap
+    assert posted[-1][0] == "2026-12-24T23:30+05:30" and posted[-1][1] < ist(23, 45)   # back on time by the last slot

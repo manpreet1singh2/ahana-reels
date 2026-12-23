@@ -9,8 +9,9 @@ name: Reels factory
 # feature of public repositories; the waiting is not billed), so the next run begins
 # shortly before the next posting slot. One run is waiting at any moment, never two.
 #
-# The chain restarts itself whenever any run happens: the cron lines below (whenever GitHub
-# does start them), "Run workflow" in the Actions tab, or a push that changes .github/run-now.
+# The chain restarts itself whenever any run happens: the cron lines below and the separate
+# "Clock check" workflow (whenever GitHub does start them), "Run workflow" in the Actions tab,
+# or a push that changes .github/run-now.
 #
 # Environments needed (Settings > Environments), each with its wait timer in minutes:
 #   wait-15, wait-45, wait-75, wait-330.   "now" has no timer and is created by itself.
@@ -63,7 +64,7 @@ jobs:
       # has been switched off, so that two copies can never post the same story.
       FACTORY_LIVE: ${{ vars.FACTORY_LIVE || 'false' }}
       FACTORY_POST_TESTS: 'false'
-      FACTORY_FLEXIBLE: ${{ github.event_name == 'schedule' }}
+      FACTORY_FLEXIBLE: 'false'     # this copy keeps its own time, so nothing is posted off the slots
       FACTORY_POST_NOW: ${{ inputs.post_now == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[post-now]')) }}
     steps:
       - uses: actions/checkout@v4
@@ -71,10 +72,47 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Runner image
+        id: img
+        run: echo "v=${ImageOS:-linux}-${ImageVersion:-0}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/debs
+          key: debs-ffmpeg-${{ steps.img.outputs.v }}
       - name: System packages
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libegl1 libgl1 fontconfig
+        run: |
+          # FFmpeg is not on the runner image. Ubuntu's package servers sometimes stop answering
+          # (a run once sat on this step for a quarter of an hour), so: first the copy an earlier
+          # run saved for this same image, which needs no network at all; otherwise the servers,
+          # with a time limit on every connection and on every command, three tries.
+          ready() { command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && [ -e /usr/lib/x86_64-linux-gnu/libEGL.so.1 ] && [ -e /usr/lib/x86_64-linux-gnu/libGL.so.1 ]; }
+          if ready; then echo "already on the image"; exit 0; fi
+          if ls ~/debs/*.deb >/dev/null 2>&1; then
+            sudo timeout 300 dpkg -i ~/debs/*.deb >/dev/null 2>&1 || true
+            if ready; then echo "installed from the saved copy ($(ls ~/debs | wc -l) packages, no network)"; exit 0; fi
+            echo "the saved copy did not install cleanly; using Ubuntu's servers"
+            sudo timeout 120 dpkg --configure -a >/dev/null 2>&1 || true
+          fi
+          APT="sudo timeout 200 apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o DPkg::Lock::Timeout=90 -o APT::Keep-Downloaded-Packages=true"
+          for i in 1 2 3; do
+            $APT update -qq || echo "package lists: try $i did not finish in time"
+            sudo rm -f /var/cache/apt/archives/*.deb
+            if $APT install -y -qq ffmpeg libegl1 libgl1 fontconfig >/dev/null && ready; then
+              mkdir -p ~/debs && rm -f ~/debs/*.deb && cp /var/cache/apt/archives/*.deb ~/debs/ 2>/dev/null || true
+              echo "installed from Ubuntu's servers on try $i; saved $(ls ~/debs 2>/dev/null | wc -l) packages for later runs"
+              exit 0
+            fi
+            sudo timeout 120 dpkg --configure -a >/dev/null 2>&1 || true
+            sleep 10
+          done
+          echo "::error::FFmpeg could not be installed"; exit 1
       - name: Python packages
-        run: pip install -q -r requirements.txt
+        run: |
+          for i in 1 2 3; do
+            timeout 300 pip install -q --retries 2 --timeout 20 -r requirements.txt && exit 0
+            sleep 10
+          done
+          exit 1
       - uses: actions/cache@v4
         with:
           path: models
@@ -118,20 +156,33 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           # Exactly one run may be waiting for its turn. If one already is, this run adds none.
-          others=$(gh run list --workflow factory.yml --limit 40 --json databaseId,status \
-            --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID and (.status == \"waiting\" or .status == \"queued\" or .status == \"pending\" or .status == \"requested\"))] | length")
-          if [ "$others" = "0" ]; then
-            next=$(./factoryctl next-wait 2>/dev/null | tail -1)
-            case "$next" in wait-*) ;; *) next=wait-45 ;; esac
-            # Never chain into an environment without a timer: the next run would start at once,
-            # and so would the one after it.
-            timer=$(gh api "repos/$GH_REPO/environments/$next" --jq '[.protection_rules[]? | select(.type == "wait_timer") | .wait_timer] | first // 0' 2>/dev/null || echo 0)
-            if [ "${timer:-0}" -ge 10 ]; then
-              gh workflow run factory.yml --ref main -f wait="$next"
-              echo "Next run waits in: $next ($timer minutes)" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "Environment $next has no wait timer yet, so no next run was started." >> "$GITHUB_STEP_SUMMARY"
-            fi
-          else
+          # If GitHub cannot say (an API hiccup), a run is added anyway: a spare chain ends by
+          # itself at its next run, a missing one would stop the posting.
+          others=""
+          for i in 1 2 3; do
+            others=$(gh run list --workflow factory.yml --limit 40 --json databaseId,status \
+              --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID and (.status == \"waiting\" or .status == \"queued\" or .status == \"pending\" or .status == \"requested\"))] | length") && break
+            others=""; sleep 5
+          done
+          if [ -n "$others" ] && [ "$others" != "0" ]; then
             echo "A run is already waiting; none added." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          next=$(./factoryctl next-wait 2>/dev/null | tail -1) || next=""
+          case "$next" in wait-*) ;; *) next=wait-45 ;; esac
+          # Never chain into an environment without a timer: the next run would start at once,
+          # and so would the one after it.
+          timer=$(gh api "repos/$GH_REPO/environments/$next" --jq '[.protection_rules[]? | select(.type == "wait_timer") | .wait_timer] | first // 0' 2>/dev/null || echo 0)
+          if [ "${timer:-0}" -lt 10 ]; then
+            echo "Environment $next has no wait timer, so no next run was started." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          for i in 1 2 3 4; do
+            if gh workflow run factory.yml --ref main -f wait="$next"; then
+              echo "Next run waits in: $next ($timer minutes)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep $((i * 10))
+          done
+          echo "Could not start the next run; the clock check will restart the chain." >> "$GITHUB_STEP_SUMMARY"
+          exit 1

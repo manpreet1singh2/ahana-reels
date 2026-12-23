@@ -64,7 +64,12 @@ solves both inside GitHub:
 - **Clock**: every run starts the next one and tells it which `wait-<minutes>` environment to wait in
   (Settings > Environments: `wait-15`, `wait-45`, `wait-75`, `wait-330`, each with a wait timer of that many minutes).
   Wait timers exist only for public repositories on the free plan, and waiting is not billed. Exactly one run is waiting at
-  any time; any other run (a cron start, "Run workflow", a push to `.github/run-now`) restarts the chain if it broke.
+  any time; any other run (a cron start, "Run workflow", a push to `.github/run-now`) restarts the chain if it broke, and
+  so does the small "Clock check" workflow whenever GitHub starts it.
+- **When a post cannot go out** (switched off, no token, no stories left, Instagram refuses), the next try comes after
+  15 minutes, then 45, then every 75, so a standing problem costs a run every hour and a quarter and no more.
+- **Catching up**: a slot stays open for five hours. If the clock stood still for a while, the missed slots are posted
+  one hour apart until the day is back on time, so the day still ends with thirteen.
 - **Switch**: this copy posts nothing while `FACTORY_LIVE` is `false` (the default here) or while the `FACTORY_IG_TOKEN`
   secret is missing. Only one copy of the factory may be live at a time: switch the other one off first, copy its
   `state/factory.db` here, then set the repository variable `FACTORY_LIVE` to `true`.
