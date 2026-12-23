@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-23T20:29:44+00:00 UTC
+Updated 2026-12-23T20:36:03+00:00 UTC
 
 - **Posting:** not posting: posting is switched off for this copy (FACTORY_LIVE=false); no Instagram token on this machine
 - **Next slot:** 2026-12-24T05:30+05:30
