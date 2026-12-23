@@ -102,9 +102,11 @@ jobs:
             sudo timeout -k 10 120 dpkg --configure -a >/dev/null 2>&1 || true
             rm -f ~/debs/*.deb
           fi
-          APT="sudo timeout -k 10 240 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o DPkg::Lock::Timeout=90 -o APT::Keep-Downloaded-Packages=true"
           sudo rm -f /var/cache/apt/archives/*.deb
-          for i in 1 2 3 4; do
+          i=0
+          for limit in 75 240 240 240; do   # the nearby mirror gets 75 seconds; it is either quick or very slow
+            i=$((i + 1))
+            APT="sudo timeout -k 10 $limit apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o DPkg::Lock::Timeout=90 -o APT::Keep-Downloaded-Packages=true"
             $APT update -qq || echo "package lists: try $i did not finish in time"
             if $APT install -y -qq $want >/dev/null && ready; then
               mkdir -p ~/debs && cp /var/cache/apt/archives/*.deb ~/debs/ 2>/dev/null || true
