@@ -312,6 +312,9 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
         # quicker on shorter files, so a long story is played slightly faster, pitch unchanged.
         a, caps, spans = fit(a, caps, spans, work)
     speakers = [None] + list(script.get("cast", {}))
+    # The small line on the picture that says this is an AI story. When it is off, the post still
+    # says so twice: Instagram's own AI label, and the caption's sentence that the story is fiction.
+    screen_label = cfg["content"].get("screen_label", True)
     who_at = lambda t: next((s.get("who") for s, sp in zip(scenes, spans) if sp["t0"] <= t < sp["t1"]), None)
     said = caps[-1]["t1"]            # the story's last word; the closing card follows it
     n = int(np.ceil(len(a) / voice.SR * FPS)); seed = int(rid[-7:], 16)
@@ -354,8 +357,9 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
                 sh = show_img(script["scenes"][k]["show"], story)
                 a_sh = a_in if not (story and k == 0) else min(1.0, (t - HOOK_S) / .3)
                 paste(f, sh, 0, SHOW_Y + int(26 * (1 - a_sh) ** 2), a_sh)
-            bd = badge_img("AI कहानी · काल्पनिक" if story else "AI character")
-            paste(f, bd, (W - bd.shape[1]) // 2, 188)
+            if screen_label:
+                bd = badge_img("AI कहानी · काल्पनिक" if story else "AI character")
+                paste(f, bd, (W - bd.shape[1]) // 2, 188)
             for c in caps:
                 if c["t0"] - .03 <= t < c["t1"] + .06 and not any(c is not o and o["t0"] - .03 <= t and o["t0"] > c["t0"] for o in caps):
                     w = who_at(c["t0"]) if story else None

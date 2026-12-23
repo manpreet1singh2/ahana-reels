@@ -195,9 +195,33 @@ def test_expired_token_stops_everything(rig, monkeypatch):
 
 
 def test_quota_and_pause(rig, monkeypatch):
-    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["quota"] = 45
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["quota"] = 49          # Instagram allows 50 in 24 hours unless it says otherwise
     assert publisher.tick(cfg)["did"] == "nothing" and st("ready") == 4
     db.put("paused", True); assert "paused" in publisher.tick(cfg)["why"] and not m.posts
+
+
+def test_the_daily_quota_is_kept_for_reels_first(rig, monkeypatch):
+    """With a Reel every hour and a Story teaser after each, the 24-hour allowance gets tight: the teaser gives way."""
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail["quota"] = 45
+    first = db.one("SELECT id FROM reels WHERE state='ready' AND is_test=0 ORDER BY created_at, rowid LIMIT 1")["id"]; _with_teaser(first)
+    out = publisher.tick(cfg)
+    assert out["did"] == "published" and out["story"]["did"] == "failed" and "kept for Reels" in out["story"]["why"] and not m.stories
+    # An account that Instagram allows 100 has room for both.
+    m.fail["quota_total"] = 100; m.fail["quota"] = 60; rig_now[0] += timedelta(hours=3)
+    second = db.one("SELECT id FROM reels WHERE state='ready' AND is_test=0 ORDER BY created_at, rowid LIMIT 1")["id"]; _with_teaser(second)
+    out = publisher.tick(cfg)
+    assert out["did"] == "published" and out["story"]["did"] == "published" and len(m.stories) == 1
+
+
+def test_a_story_asks_for_the_ai_label_and_goes_without_it_only_if_refused(rig, monkeypatch):
+    m, cfg = rig; live(cfg); due(monkeypatch)
+    first = db.one("SELECT id FROM reels WHERE state='ready' AND is_test=0 ORDER BY created_at, rowid LIMIT 1")["id"]; _with_teaser(first)
+    assert publisher.tick(cfg)["story"]["did"] == "published"
+    assert [c["ai"] for c in m.containers.values() if c.get("story")] == ["true"] and not db.get("story_no_ai_label")
+    m.fail["story_no_ai"] = True; rig_now[0] += timedelta(hours=3)
+    second = db.one("SELECT id FROM reels WHERE state='ready' AND is_test=0 ORDER BY created_at, rowid LIMIT 1")["id"]; _with_teaser(second)
+    assert publisher.tick(cfg)["story"]["did"] == "published" and len(m.stories) == 2 and db.get("story_no_ai_label")
+    assert [c["ai"] for c in m.containers.values() if c.get("story")] == ["true", None]
 
 
 def test_parallel_ticks_post_once(rig, monkeypatch):
@@ -342,13 +366,16 @@ def test_full_days_from_the_real_config(rig, monkeypatch):
     monkeypatch.setattr(publisher, "due_slot", lambda c, a=None: real_due(c, at[0]))
     monkeypatch.setattr(publisher, "tick", lambda c, a=None, client=None: real_tick(c, at[0]))
     posted, per, total = [], real["schedule"]["max_per_day"], len(json.loads((config.CODE / "content" / real["content"]["bank"]).read_text()))
-    assert per == len(real["schedule"]["slots"]) == 13
+    assert per == len(real["schedule"]["slots"])
     for day in (24, 25, 26):
         for x in publisher.slots(cfg, datetime(2026, 12, day)):
             at[0] = (x + timedelta(minutes=12)).astimezone(timezone.utc); rig_now[0] = at[0]   # a run that starts a little late
             if pipeline.cloud_run(cfg)["publish"]["did"] == "published": posted.append(day)
-    want = [24] * min(per, total) + [25] * min(per, max(0, total - per)) + [26] * min(per, max(0, total - 2 * per))
-    assert posted == want and len(posted) == min(total, 3 * per)
+    want, left = [], total
+    for day in (24, 25, 26):      # slots from before the schedule came into use do not count
+        n = min(left, per, sum(x >= publisher._dt(real["schedule"]["starts"]) for x in publisher.slots(cfg, datetime(2026, 12, day))))
+        want += [day] * n; left -= n
+    assert posted == want and len(posted) == total - left
     caps = [p["caption"] for p in m.posts]
     assert len(set(caps)) == len(posted) and all("kaalpanik" in c and not re.search("[\u0900-\u097F]", c) for c in caps)   # captions are Hindi in Latin letters
 
@@ -375,11 +402,15 @@ def test_blocked_accounts_can_be_listed_without_their_names(rig):
         instagram.verify(cfg, "private_person")
 
 
+THIRTEEN = {"timezone": "Asia/Kolkata", "max_per_day": 13, "min_gap_minutes": 60, "slot_grace_minutes": 300, "night_cutoff": "01:00", "engine": "builtin",
+            "slots": ["05:30", "07:00", "08:30", "10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30", "22:00", "23:30"]}
+
+
 def test_the_next_run_waits_until_the_next_open_slot(rig, monkeypatch):
     """Which timer a finished run hands to the next one."""
     import yaml
     m, cfg = rig; live(cfg)
-    cfg["schedule"] = yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"]
+    cfg["schedule"] = dict(THIRTEEN)
     at = lambda h, mi, d=24: datetime(2026, 12, d, h, mi, tzinfo=timezone.utc)
     db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
     assert publisher.next_post_time(cfg, at(3, 10)) == at(3, 10)            # 08:40 IST: slots are open, post now
@@ -411,7 +442,7 @@ def test_a_day_that_lost_four_hours_still_ends_with_thirteen_posts(rig, monkeypa
     import yaml
     from zoneinfo import ZoneInfo
     m, cfg = rig; live(cfg)
-    cfg["schedule"] = yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"]
+    cfg["schedule"] = dict(THIRTEEN)
     monkeypatch.delenv("FACTORY_FLEXIBLE", raising=False); monkeypatch.delenv("FACTORY_POST_NOW", raising=False)
     ist = lambda h, mi: datetime(2026, 12, 24, h, mi, tzinfo=ZoneInfo("Asia/Kolkata")).astimezone(timezone.utc)
     db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
@@ -442,7 +473,7 @@ def test_nothing_is_caught_up_in_the_middle_of_the_night(rig, monkeypatch):
     import yaml
     from zoneinfo import ZoneInfo
     m, cfg = rig; live(cfg)
-    cfg["schedule"] = yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"]
+    cfg["schedule"] = dict(THIRTEEN)
     monkeypatch.delenv("FACTORY_FLEXIBLE", raising=False); monkeypatch.delenv("FACTORY_POST_NOW", raising=False)
     ist = lambda d, h, mi: datetime(2026, 12, d, h, mi, tzinfo=ZoneInfo("Asia/Kolkata")).astimezone(timezone.utc)
     db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
@@ -458,4 +489,38 @@ def test_nothing_is_caught_up_in_the_middle_of_the_night(rig, monkeypatch):
     # The owner can still ask for one post right now.
     monkeypatch.setenv("FACTORY_POST_NOW", "true")
     assert publisher.due_slot(cfg, ist(24, 2, 40)).startswith("manual-")
+
+
+def test_one_reel_every_hour_with_the_shipped_schedule(rig, monkeypatch):
+    """The chain of runs as it really goes: wake before the hour, post, hand over to a 45-minute timer."""
+    import yaml
+    from zoneinfo import ZoneInfo
+    m, cfg = rig; live(cfg)
+    cfg["schedule"] = yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"]
+    assert len(cfg["schedule"]["slots"]) == cfg["schedule"]["max_per_day"] == 24 and cfg["schedule"]["min_gap_minutes"] < 60
+    monkeypatch.delenv("FACTORY_FLEXIBLE", raising=False); monkeypatch.delenv("FACTORY_POST_NOW", raising=False)
+    IST = ZoneInfo("Asia/Kolkata")
+    ist = lambda d, h, mi: datetime(2026, 12, d, h, mi, tzinfo=IST).astimezone(timezone.utc)
+    db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
+    rid = db.one("SELECT id FROM reels WHERE is_test=0 LIMIT 1")["id"]
+    posted = []
+
+    def post(slot, when):
+        posted.append((slot, when))
+        db.run("INSERT INTO reels (id,title,script,source,state,slot,published_at,created_at,updated_at) SELECT ?,title,script,source,'published',?,?,created_at,updated_at FROM reels WHERE id=?",
+               f"h{len(posted)}", slot, when.astimezone(timezone.utc).isoformat(timespec="seconds"), rid)   # the database keeps UTC
+
+    post("manual-2026-12-23T21:07+00:00", ist(24, 2, 46))                    # the one post made by hand that night
+    t = ist(24, 3, 57)                                                       # a run wakes three minutes before the hour
+    while t < ist(26, 0, 0):
+        t = publisher.next_post_time(cfg, t)                                 # ...and sleeps until the slot
+        slot = publisher.due_slot(cfg, t)
+        assert slot and slot.endswith(":00+05:30"), (t, slot)
+        post(slot, t + timedelta(minutes=8, seconds=30))
+        end = t + timedelta(minutes=9, seconds=30)
+        assert publisher.next_wait(cfg, end) == "wait-45"                    # 50 minutes to go: the 45-minute timer
+        t = end + timedelta(minutes=46, seconds=30)                          # timer, then about a minute to set up
+    day = lambda d: [w for s, w in posted if w.astimezone(IST).day == d]
+    assert len(day(24)) == 21 and len(day(25)) == 24                         # 04:00 to 23:00 plus the one by hand; then a full day
+    assert all(w.astimezone(IST).minute == 8 for s, w in posted[1:])         # every one of them about eight minutes past the hour
 

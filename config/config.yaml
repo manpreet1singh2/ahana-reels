@@ -12,6 +12,8 @@ content:
   kind: story                  # story = Hindi suspense stories with several characters | reel = short tips from the host
   bank: stories_hi.json        # where finished scripts come from when no local AI model writes them
   stories_ahead: 3             # keep this many stories written and waiting, so a writer outage never empties a slot
+  screen_label: false          # the small line on the picture ("AI कहानी · काल्पनिक"). Off at the owner's request;
+                               # Instagram's AI label and the caption's fiction sentence stay.
   reels_per_day: 2             # how many to produce per day
   buffer_target: 6             # stop producing while this many finished Reels are waiting
   research: true               # read public Hacker News headlines for topic ideas
@@ -55,11 +57,16 @@ comfyui:
 
 schedule:
   timezone: Asia/Kolkata
-  slots: ["05:30", "07:00", "08:30", "10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30", "22:00", "23:30"]   # thirteen a day, every 90 minutes
-  max_per_day: 13
-  min_gap_minutes: 60
-  slot_grace_minutes: 300      # a slot missed by up to this long is still posted, an hour apart, so a day that
-                               # lost a few hours still ends with all thirteen (less than the night gap on purpose)
+  # One Reel every hour, day and night (the owner's choice, 24 December 2026). A run wakes a few
+  # minutes before the hour, makes the video and publishes it about eight minutes past.
+  slots: ["00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00",
+          "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"]
+  starts: "2026-12-24T03:45+05:30"   # when this schedule came into use: earlier slots are not treated as missed.
+                               # Set it to the time of the change whenever the slots are changed.
+  max_per_day: 24
+  min_gap_minutes: 40          # less than the hour between slots, so a post a few minutes late does not push the next one
+  slot_grace_minutes: 300      # a slot missed by up to this long is still posted, so a day that lost a few hours
+                               # catches up, one post every 40 minutes, until it is back on time
   night_cutoff: "01:00"        # a slot missed the day before is not caught up after this time of night
   flexible_hours: ["05:30", "23:59"]   # GitHub Actions only: a run GitHub starts by itself may post at any time inside these hours
   engine: n8n                  # n8n | builtin (builtin needs no n8n; do not run both)

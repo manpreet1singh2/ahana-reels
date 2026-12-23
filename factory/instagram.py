@@ -84,9 +84,13 @@ class Client:
         return self.call("POST", f"{db.get('ig_account')['id']}/media", media_type="REELS", upload_type="resumable", caption=caption, thumb_offset=cover_ms,
                          share_to_feed=str(self.c["share_to_feed"]).lower(), is_ai_generated=str(self.c["is_ai_generated"]).lower())["id"]
 
-    def create_story(self) -> str:
-        """A video Story. Stories take no caption, link or sticker through the API."""
-        return self.call("POST", f"{db.get('ig_account')['id']}/media", media_type="STORIES", upload_type="resumable")["id"]
+    def create_story(self, ai_label: bool = True) -> str:
+        """A video Story. Stories take no caption, link or sticker through the API; Instagram's
+        AI label is asked for like on a Reel."""
+        kw = {"media_type": "STORIES", "upload_type": "resumable"}
+        if ai_label and self.c["is_ai_generated"]:
+            kw["is_ai_generated"] = "true"
+        return self.call("POST", f"{db.get('ig_account')['id']}/media", **kw)["id"]
 
     def upload(self, container: str, path: Path) -> None:
         with open(path, "rb") as f:
@@ -112,9 +116,21 @@ class Client:
     def publish(self, container: str) -> str:
         return self.call("POST", f"{db.get('ig_account')['id']}/media_publish", creation_id=container)["id"]
 
+    def quota(self) -> tuple[int | None, int]:
+        """API posts in the last 24 hours, and how many Instagram allows this account. Meta's own
+        pages give both 50 and 100 for the allowance, so the account's figure is read when it is
+        there and 50 is assumed when it is not. (None, 50) when Instagram does not say."""
+        try:
+            d = self.call("GET", f"{db.get('ig_account')['id']}/content_publishing_limit", fields="quota_usage,config").get("data", [])
+        except (ApiError, Unknown):
+            return None, 50
+        if not d:
+            return None, 50
+        total = (d[0].get("config") or {}).get("quota_total")
+        return d[0].get("quota_usage"), total if isinstance(total, int) and total > 0 else 50
+
     def used_today(self) -> int | None:
-        d = self.call("GET", f"{db.get('ig_account')['id']}/content_publishing_limit", fields="quota_usage,config").get("data", [])
-        return d[0].get("quota_usage") if d else None
+        return self.quota()[0]
 
     def recent(self) -> list[dict]:
         return self.call("GET", f"{db.get('ig_account')['id']}/media", fields="id,caption,permalink,timestamp", limit=25).get("data", [])

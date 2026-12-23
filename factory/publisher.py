@@ -100,8 +100,11 @@ def slots(cfg: dict, day) -> list[datetime]:
 def _open(s: dict, x: datetime, at: datetime) -> bool:
     """Whether slot x can still be used at `at`. A missed slot stays open for the grace period,
     so a day that lost some hours is caught up. A slot of the day before closes at `night_cutoff`
-    (01:00 unless set): nothing is caught up in the middle of the night, when nobody watches."""
+    (01:00 unless set): nothing is caught up in the middle of the night, when nobody watches.
+    Slots before `starts`, the moment the schedule was last changed, were never missed at all."""
     if at - x > timedelta(minutes=s["slot_grace_minutes"]):
+        return False
+    if s.get("starts") and x < _dt(s["starts"]):       # before this schedule existed: nothing was missed
         return False
     local = at.astimezone(x.tzinfo)
     if x.date() < local.date():
@@ -137,6 +140,7 @@ def due_slot(cfg: dict, at: datetime | None = None) -> str | None:
     return None
 
 
+TEASER_RESERVE = 6             # API posts of the 24-hour allowance that Story teasers leave free for Reels
 TIMERS = (330, 75, 45, 15)     # minutes; each is a GitHub environment named wait-<minutes> with that wait timer
 
 
@@ -224,10 +228,20 @@ def story(cfg: dict, c: Client, rid: str) -> dict:
         return {"did": "nothing", "why": "no teaser file"}
     db.put(key, {"state": "started", "at": db.now()})
     try:
-        used = c.used_today()
-        if used is not None and used >= 45:
-            raise RuntimeError(f"Instagram reports {used} API posts in 24 h")
-        cid = c.create_story()
+        used, total = c.quota()
+        if used is not None and used >= total - TEASER_RESERVE:   # the 24-hour allowance is kept for Reels first
+            raise RuntimeError(f"Instagram reports {used} of {total} API posts in 24 h; the rest is kept for Reels")
+        if db.get("story_no_ai_label"):
+            cid = c.create_story(ai_label=False)
+        else:
+            try:
+                cid = c.create_story()
+            except ApiError as e:
+                # If Instagram will not take its AI label on a Story, the teaser goes out without
+                # it from now on; the Reel it points to carries the label. Any other problem
+                # fails the second request too, and is handled below.
+                cid = c.create_story(ai_label=False)
+                db.put("story_no_ai_label", {"at": db.now(), "why": str(e)[:200]})
         code, detail = _stage(c, r, cid, p, mark=False)
         if code != "FINISHED":
             raise RuntimeError(f"Instagram did not accept the teaser: {code} {detail}")
@@ -341,10 +355,12 @@ def _publish(cfg: dict, c: Client, r: dict) -> dict:
                 db.update_reel(r["id"], state="failed" if n >= MAX_TRIES else "scripted", slot=None, publish_step=None, container_id=None,
                                publish_attempts=n, error="video file is missing")
                 return {"did": "failed" if n >= MAX_TRIES else "will retry", "reel": r["id"], "why": "video file is missing"}
-            used = c.used_today()
-            if used is not None and used >= 45:  # Meta's page gives both 50 and 100; stay under the lower one
+            used, total = c.quota()
+            if used is not None:
+                db.log("instagram", f"{used} of {total} API posts used in the last 24 hours", reel_id=r["id"])
+            if used is not None and used >= total - 1:   # one is kept spare; a refused publish would cost the slot
                 db.update_reel(r["id"], state="ready", slot=None, publish_step=None)
-                return {"did": "nothing", "why": f"Instagram reports {used} API posts in 24 h"}
+                return {"did": "nothing", "why": f"Instagram reports {used} of {total} API posts in 24 h"}
             for attempt in (1, 2, 3):                      # staging only: safe to repeat within one run
                 cid = c.create(content.caption(s), (json.loads(r["qa"]) if r["qa"] else {}).get("cover_ms", 1200))
                 db.update_reel(r["id"], container_id=cid, publish_step="created")

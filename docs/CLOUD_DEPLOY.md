@@ -71,6 +71,13 @@ solves both inside GitHub:
 - **Catching up**: a slot stays open for five hours. If the clock stood still for a while, the missed slots are posted
   one hour apart until the day is back on time, so the day still ends with thirteen. Slots of the day before are not
   caught up after 01:00 at night (`schedule.night_cutoff`).
+- **Schedule**: one Reel every hour, day and night (`schedule.slots`, 24 a day, since 24 December 2026). A run wakes a
+  few minutes before the hour and the Reel is public about eight minutes past. When the slots are changed, set
+  `schedule.starts` to the time of the change, or the hours before it are caught up as if they had been missed.
+- **Instagram's daily allowance**: the account's own figure is read before every post (Meta's pages give both 50 and 100
+  in 24 hours). Reels come first; a Story teaser is skipped when fewer than six posts of the allowance are left.
+- **No line on the picture**: `content.screen_label: false` leaves the small "AI story, fiction" line off the video. The
+  post still carries Instagram's AI label (asked for on Stories too) and the caption still says the story is fiction.
 - **One post right now**: a commit that changes `.github/run-now` and has `[post-now]` in its message, or "Run workflow"
   with "post_now" ticked, posts the next story at once. The daily limit and the minimum gap still apply.
 - **Since 24 December 2026 this copy is the live one.** The private copy has no trigger left except its manual button;

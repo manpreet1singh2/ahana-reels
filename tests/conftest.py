@@ -14,7 +14,7 @@ def home(tmp_path, monkeypatch):
     from factory import config
     shutil.copytree(ROOT / "config", tmp_path / "config"); (tmp_path / "config/local.yaml").write_text(
         "content: {kind: reel, bank: starter_scripts.json}\nvoice: {voice: af_heart, speed: 1.0, lang: en-us}\n"
-        "schedule: {slots: ['12:30', '19:30'], max_per_day: 2, min_gap_minutes: 120, slot_grace_minutes: 180}\n")
+        "schedule: {slots: ['12:30', '19:30'], max_per_day: 2, min_gap_minutes: 120, slot_grace_minutes: 180, starts: null}\n")
     (tmp_path / "identity").mkdir(); shutil.copy(ROOT / "identity/profile.json", tmp_path / "identity")
     d = tmp_path / "data"
     for k, v in {"ROOT": tmp_path, "DATA": d, "OUT": d / "reels", "LOGS": d / "logs", "WORK": d / "work", "IDENTITY": tmp_path / "identity"}.items():

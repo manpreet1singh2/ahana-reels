@@ -39,14 +39,18 @@ class Meta:
                 path = "/".join(parts[1:])
                 if path == "debug_token": return self.out(200, {"data": m.token})
                 if path == "me/accounts": return self.out(200, {"data": [{"name": a, "id": "p" + b, "instagram_business_account": {"id": b, "username": c}} for a, b, c in m.accounts]})
-                if path.endswith("/content_publishing_limit"): return self.out(200, {"data": [{"quota_usage": m.fail.get("quota", len(m.posts))}]})
+                if path.endswith("/content_publishing_limit"):
+                    row = {"quota_usage": m.fail.get("quota", len(m.posts))}
+                    if m.fail.get("quota_total"): row["config"] = {"quota_total": m.fail["quota_total"], "quota_duration": 86400}
+                    return self.out(200, {"data": [row]})
                 if path.endswith("/media") and method == "POST":
                     m.calls.append("create")
                     if m.fail.get("auth"): return self.err("token expired", 190, 401)
                     if p.get("media_type") == "STORIES":
                         if m.fail.get("no_stories"): return self.err("Stories cannot be published for this account type", 10)
                         if p.get("upload_type") != "resumable" or "caption" in p: return self.err("bad story container")
-                        m.n += 1; m.containers[f"c{m.n}"] = {"status": "IN_PROGRESS", "story": True, "bytes": 0}; return self.out(200, {"id": f"c{m.n}"})
+                        if m.fail.get("story_no_ai") and "is_ai_generated" in p: return self.err("is_ai_generated is not supported for this media type", 100)
+                        m.n += 1; m.containers[f"c{m.n}"] = {"status": "IN_PROGRESS", "story": True, "ai": p.get("is_ai_generated"), "bytes": 0}; return self.out(200, {"id": f"c{m.n}"})
                     if p.get("media_type") != "REELS" or p.get("upload_type") != "resumable" or p.get("is_ai_generated") != "true": return self.err("bad container")
                     m.n += 1; m.containers[f"c{m.n}"] = {"status": "IN_PROGRESS", "caption": p["caption"], "bytes": 0}; return self.out(200, {"id": f"c{m.n}"})
                 if path.endswith("/media"): return self.out(200, {"data": m.posts[::-1]})
