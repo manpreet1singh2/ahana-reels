@@ -665,6 +665,18 @@ def status_markdown(cfg: dict) -> str:
     ev = db.q("SELECT at,level,area,message FROM events ORDER BY id DESC LIMIT 25")
     spent = db.one("SELECT COALESCE(SUM(amount_inr),0) s FROM ledger")["s"]
     left = None
+    writer = ""
+    w = cfg.get("writer") or {}
+    if w.get("enabled") and w.get("provider") == "groq":
+        from . import llm
+        wrote = db.one("SELECT COUNT(*) n FROM reels WHERE is_test=0 AND source LIKE 'written by%'")["n"]
+        held = db.one("SELECT COUNT(*) n FROM events WHERE message LIKE 'draft %dropped:%' AND at >= ?", db.now()[:10])["n"]
+        plots = int((db.get("plots") or {}).get("i", 0))
+        asked, tokens = llm.groq_used()
+        aside = [llm.key_label(k) for k, v in ((db.get("groq_state") or {}).get("keys") or {}).items() if v.get("until", "") > db.now()]
+        writer = (f"- **Story writer (Groq, Free plan):** {wrote} stories written so far; today {asked} requests and {tokens} tokens, {held} drafts held back; "
+                  f"next plot {plots + 1}; takes over when {w.get('bank_reserve', 0)} bundled stories are left"
+                  + (f"; **set aside: {', '.join(aside)}**" if aside else ""))
     if cfg["content"].get("kind") == "story":
         seen = {r["title"] for r in db.q("SELECT title FROM reels WHERE is_test=0 AND state!='rejected'")}
         bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
@@ -678,6 +690,7 @@ def status_markdown(cfg: dict) -> str:
         f"- **Next slot:** {publisher.next_slot(cfg)}",
         f"- **Published:** {n.get('published', 0)}  |  **Queued:** {n.get('scripted', 0) + n.get('ready', 0)}  |  **Failed:** {n.get('failed', 0) + n.get('rejected', 0)}  |  **Checking with Instagram:** {n.get('uncertain', 0)}",
         *([f"- **Stories left to post:** {left} (about {left / max(1, cfg['schedule']['max_per_day']):.0f} days at {cfg['schedule']['max_per_day']} a day)"] if left is not None else []),
+        *([writer] if writer else []),
         f"- **Story teasers:** {st.get('published', 0)} posted" + (f", {st.get('failed', 0) + st.get('unknown', 0)} not posted" if st.get('failed') or st.get('unknown') else ""),
         f"- **Paid expenditure:** Rs {spent:g}", "", "## Reels", "", "| Title | State | Published (UTC) | Link / error |", "|---|---|---|---|",
         *[f"| {r['title']} | {r['state']} | {r['published_at'] or ''} | {r['permalink'] or (r['error'] or '')[:80]} |" for r in rows],

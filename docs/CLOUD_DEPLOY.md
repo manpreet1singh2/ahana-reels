@@ -36,7 +36,7 @@ The run commits `state/factory.db` after every cycle. That file is what prevents
 ## What a run does now (Hindi stories)
 
 - **A Reel every hour** (see "The public copy and its own clock" below for the schedule and how it keeps time).
-- **Stories**: the bundled ones in `content/stories_hi.json` (54 on 24 Dec 2026), posted in order, three always kept ready
+- **Stories**: the bundled ones in `content/stories_hi.json` (62 on 24 Dec 2026), posted in order, three always kept ready
   ahead of their slot; `state/STATUS.md` shows how many are left. A cloud writer adds new ones: see "The story writer" at
   the end. Two other free services were tried on 23 Dec 2026 and dropped: GitHub Models answered every request with a
   bare `OK`, and the anonymous Pollinations text model wrote repetitive stories without a twist.
@@ -111,15 +111,25 @@ queues nothing and writes what it found, with full sample stories, to `state/wri
   requests and 180,000 tokens a day, under what one Free account allows; the factory needs about 24 stories a day.
 - *The minute's tokens.* Groq sets the instructions plus the whole of `max_completion_tokens` against the 8,000 tokens
   a minute before it answers, and thinking counts like the answer. So one story is asked for in a request, with the
-  shorter instructions (`lean_prompt`), little or no thinking, and a pause between requests. `qwen/qwen3.8-27b` also has
-  1,000 output tokens a minute; a story is about 1,150, so it is left alone for 90 seconds after an answer.
-- *The models.* `qwen/qwen3.8-27b` without thinking, then `openai/gpt-oss-120b` with little thinking. Left to invent a
-  story, both wrote muddled ones that still passed the automatic checks, gpt-oss the worse of the two. So the writer is
-  given a ready-made plot (the hook, a clue and the ending) from `content/plots_en.json` and tells it in Hindi; a plot is
-  used once. When the plots are used up it invents from a premise again: add plots before that happens
-  (`state/STATUS.md` shows the story queue; the kv value `plots` in the database holds the number of the next plot).
+  shorter instructions (`lean_prompt`), no thinking for the writer, and a pause between requests.
+- *The writer: `qwen/qwen3.8-27b`.* Left to invent a story, the free models wrote muddled ones that still passed the
+  automatic checks. So the writer is given a ready-made plot (the hook, a clue and the ending) from
+  `content/plots_en.json` and tells it in Hindi; a plot is used once, and one that twice gives no usable story is passed
+  over. When the plots are used up the writer invents from a premise again: add plots before that happens. Qwen tells a
+  plot fairly well but misspells a word here and there, and on the Free plan it has only 1,000 output tokens a minute,
+  about one short story: Groq refuses some of its requests ("Request too large ... OTPM"). `openai/gpt-oss-120b` is not
+  used as a writer: even from a plot, and with more thinking, its stories had wrong speakers and lines that made no sense.
+- *The editor: `openai/gpt-oss-120b`.* Every story that passes the automatic checks is read by a second model with a
+  strict brief (`content.JUDGE_SYSTEM`): a garbled or misspelled word, a line in the wrong mouth, a name that changes or an
+  ending that does not follow the plot, and the story is held back. In the test of 24 Dec 2026 it held back all three
+  stories it read, each for faults that were really there. With `writer.judge: true` nothing goes out unread; when the
+  editor cannot be reached, nothing written goes out at all.
+- *What to expect.* Few written stories get through: this is a top-up and a safety net, not the main source. The reels
+  keep their quality because the bundled stories come first; `state/STATUS.md` has a line for the writer (stories
+  written, drafts held back, the next plot). **Keep adding bundled stories** to `content/stories_hi.json`; they are what
+  keeps a Reel going out every hour.
 - *Which stories go out.* The bundled stories first. The writer takes over when `bank_reserve` (12) of them are left;
-  those are kept for the hours in which Groq cannot be reached, so that a Reel still goes out. A slot that finds the
+  those are kept for the hours in which the writer gives nothing, so that a Reel still goes out. A slot that finds the
   queue empty takes a bundled story at once and does not wait for the writer.
 
 **Gemini (tested, not used).** With the owner's key in `FACTORY_GEMINI_KEY`: `gemini-4-hydrogen`, `gemini-helium` and

@@ -6262,5 +6262,917 @@
   ],
   "caption_roman": "Chaalees saal se sookhe kuen ki charkhi har raat ghoomti thi. Kishan ne tay kiya, aaj wo khud dekhega ki paani kaun bharta hai.",
   "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "तीन हॉर्न",
+  "hook": "भोला उस्ताद का ट्रक उस मोड़ पर हर रात तीन बार हॉर्न बजाता था। आज पहली बार, वो वहाँ रुक गया।",
+  "cast": {
+   "bhola": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "भोला उस्ताद"
+   },
+   "raju": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "राजू"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "भोला उस्ताद का ट्रक उस मोड़ पर हर रात तीन बार हॉर्न बजाता था। आज पहली बार, वो वहाँ रुक गया।",
+    "show": "तीन हॉर्न",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "raju",
+    "say": "उस्ताद, यहाँ तो कुछ है ही नहीं। हॉर्न किसके लिए बजाते हो?",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "bhola",
+    "say": "यहाँ एक बूढ़ी औरत खड़ी रहती थी। हाथ में लालटेन लिए।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "bhola",
+    "say": "आगे की दीवार टूटी थी। वो लालटेन हिलाकर हर गाड़ी को धीमा करवाती थी।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "bhola",
+    "say": "मैं हॉर्न बजाकर शुक्रिया कह देता था। आज लालटेन नहीं दिखी, तो रुक गया।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "दोनों उतरे। टूटी दीवार की जगह नई दीवार खड़ी थी। उस पर एक छोटी सी तख़्ती लगी थी।",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "bhola",
+    "say": "पढ़ तो, क्या लिखा है। मेरी आँखें अब साथ नहीं देतीं।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "राजू ने टॉर्च जलाई। नाम पढ़ा। और उसकी आवाज़ गले में अटक गई।",
+    "show": "",
+    "setting": "road",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "raju",
+    "say": "उस्ताद, ये मेरी दादी का नाम है। इसीलिए मैंने यही रूट माँगा था।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात ट्रक से तीन नहीं, चार हॉर्न बजे। चौथा, पोते की तरफ़ से था।",
+    "show": "चौथा हॉर्न",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "एक ट्रक वाला हर रात एक सुनसान मोड़ पर तीन बार हॉर्न बजाता था। जिस रात वो वहाँ रुका, उसके नए हेल्पर की आवाज़ बंद हो गई।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Ek truck wala har raat ek sunsaan mod par teen baar horn bajata tha. Jis raat wo wahan ruka, uske naye helper ki awaaz band ho gayi.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "दस साल पुराना दस्तख़त",
+  "hook": "अर्जुन लॉज के रजिस्टर में नाम लिखने लगा। आज की तारीख़ के आगे, उसका नाम पहले से लिखा था।",
+  "cast": {
+   "arjun": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "अर्जुन"
+   },
+   "kaka": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "लॉज वाले काका"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "अर्जुन लॉज के रजिस्टर में नाम लिखने लगा। आज की तारीख़ के आगे, उसका नाम पहले से लिखा था।",
+    "show": "पहले से लिखा नाम",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "दस्तख़त भी उसी के थे। पर स्याही बरसों पुरानी थी, पीली पड़ चुकी थी।",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "arjun",
+    "say": "काका, ये किसने लिखा? मैं तो यहाँ पहली बार आया हूँ।",
+    "show": "",
+    "setting": "desk",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "kaka",
+    "say": "पहली बार नहीं, साहब। बग़ल में पढ़िए। कमरा नंबर चार, हमेशा की तरह।",
+    "show": "",
+    "setting": "desk",
+    "mood": "wry",
+    "shot": "close"
+   },
+   {
+    "who": "kaka",
+    "say": "दस साल पहले एक घबराया हुआ लड़का यहाँ रुका था। अगले दिन उसका इंटरव्यू था।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "kaka",
+    "say": "जाते हुए उसने दस साल आगे की तारीख़ पर दस्तख़त कर दिए। बोला, अफ़सर बनकर लौटूँगा।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "अर्जुन को सब याद आ गया। वो जागती रात। वो काँपते हाथ। वो वादा, जो वो ख़ुद भूल चुका था।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "arjun",
+    "say": "और आपने दस साल ये पन्ना सँभालकर रखा?",
+    "show": "",
+    "setting": "corridor",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "kaka",
+    "say": "पन्ना ही नहीं, साहब। कमरा नंबर चार भी। आज तक किसी और को नहीं दिया।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "चाबी पर धूल का एक कण नहीं था। कोई उसे दस साल से, रोज़ पोंछ रहा था।",
+    "show": "कमरा नंबर चार",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "लॉज के रजिस्टर में आज की तारीख़ के आगे उसका नाम पहले से लिखा था, दस साल पुरानी स्याही में। लॉज वाले काका इसी दिन का इंतज़ार कर रहे थे।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Lodge ke register mein aaj ki tareekh ke aage uska naam pehle se likha tha, das saal purani syahi mein. Lodge wale kaka isi din ka intezaar kar rahe the.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "खाना खाया?",
+  "hook": "ऑफ़िस की ख़ाली मंज़िल पर, हर रात ठीक तीन बजकर तैंतीस मिनट पर प्रिंटर अपने आप चल पड़ता था।",
+  "cast": {
+   "sameer": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "समीर"
+   },
+   "amma": {
+    "look": "woman_old",
+    "voice": "hf_alpha",
+    "speed": 0.86,
+    "name": "शांता अम्मा"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "ऑफ़िस की ख़ाली मंज़िल पर, हर रात ठीक तीन बजकर तैंतीस मिनट पर प्रिंटर अपने आप चल पड़ता था।",
+    "show": "रात 3:33",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "एक ही पन्ना निकलता। उस पर बस एक लाइन छपी होती। खाना खाया?",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "नाइट शिफ़्ट में समीर अकेला होता था। सुबह तक ट्रे ख़ाली मिलती।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात वो अँधेरे में बैठा रहा। प्रिंटर चला। और सफ़ाई वाली शांता अम्मा ने चुपचाप पन्ना उठा लिया।",
+    "show": "",
+    "setting": "desk",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "sameer",
+    "say": "अम्मा, ये पन्ना आप ले जाती हैं? इसे छापता कौन है?",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "amma",
+    "say": "मेरा बेटा, बाबू। पहले इसी मंज़िल पर काम करता था। अब परदेस में है।",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "amma",
+    "say": "मुझे फ़ोन चलाना नहीं आता। तो जाने से पहले वो मशीन में ये लगा गया।",
+    "show": "",
+    "setting": "desk",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "amma",
+    "say": "बोला, माँ, रोज़ इसी वक़्त पूछूँगा। तू बस पन्ना उठा लेना, मैं समझ जाऊँगा।",
+    "show": "",
+    "setting": "desk",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उन्होंने अपना थैला खोला। अंदर सैकड़ों पन्ने थे। हर एक तह किया हुआ।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "हर पन्ने पर वही सवाल था। और हर पन्ने के पीछे, टेढ़े अक्षरों में, जवाब। हाँ, बेटा।",
+    "show": "हाँ, बेटा",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "ख़ाली ऑफ़िस में हर रात 3:33 पर प्रिंटर अपने आप एक पन्ना छापता था, जिस पर लिखा होता था, खाना खाया? सुबह तक वो पन्ना ग़ायब हो जाता था।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Khaali office mein har raat 3:33 par printer apne aap ek panna chhaapta tha, jis par likha hota tha, khana khaya? Subah tak wo panna gayab ho jata tha.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "लिफ़्ट की आवाज़",
+  "hook": "बिजली गई, और मीनल की लिफ़्ट दो मंज़िलों के बीच अटक गई। तभी इंटरकॉम से आवाज़ आई। घबराओ मत, बेटा।",
+  "cast": {
+   "meenal": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "मीनल"
+   },
+   "dada": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "चार-बी वाले दादा"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "बिजली गई, और मीनल की लिफ़्ट दो मंज़िलों के बीच अटक गई। तभी इंटरकॉम से आवाज़ आई। घबराओ मत, बेटा।",
+    "show": "अटकी हुई लिफ़्ट",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "आवाज़ बूढ़ी थी, और शांत। बोली, जनरेटर चलने में चार मिनट लगते हैं। तब तक मुझसे बातें करो।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "वो उससे उसका नाम पूछती रही। उसका दफ़्तर। उसकी माँ के हाथ की कढ़ी। फिर लिफ़्ट चल पड़ी।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "happy",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "नीचे गार्ड हँसा। मैडम, इंटरकॉम तो बरसों से बंद है। तार तक कटे पड़े हैं।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "मीनल के हाथ ठंडे पड़ गए। तभी सीढ़ियों से एक बुज़ुर्ग उतरते दिखे।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "dada",
+    "say": "ठीक हो, बेटा? कढ़ी वाली बात तो अधूरी ही रह गई।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "meenal",
+    "say": "वो आप थे? पर इंटरकॉम तो बंद है!",
+    "show": "",
+    "setting": "corridor",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "dada",
+    "say": "तीस साल मैंने यही लिफ़्ट चलाई है। चौथी मंज़िल की जाली से बोलो, तो आवाज़ सीधी नीचे जाती है।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "wry",
+    "shot": "close"
+   },
+   {
+    "who": "dada",
+    "say": "लिफ़्ट रुकने की आवाज़ सुनी, तो जाली के पास आकर बैठ गया।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "happy",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "अब जब भी बिजली जाती है, मीनल सीढ़ियाँ चढ़कर चौथी मंज़िल जाती है। कढ़ी लेकर।",
+    "show": "चार-बी",
+    "setting": "corridor",
+    "mood": "happy",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "अटकी हुई लिफ़्ट में इंटरकॉम से एक आवाज़ उसे चार मिनट तक हिम्मत देती रही। बाहर आकर पता चला, इंटरकॉम तो बरसों से बंद है।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Atki hui lift mein intercom se ek awaaz use chaar minute tak himmat deti rahi. Bahar aakar pata chala, intercom to barson se band hai.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "स्टेशन की आवाज़",
+  "hook": "काव्या की पहली नाइट ड्यूटी थी। उसने घोषणा की, और लाउडस्पीकर पर एक दूसरी आवाज़ ने उसे टोक दिया।",
+  "cast": {
+   "kavya": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "काव्या"
+   },
+   "master": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "स्टेशन मास्टर"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "काव्या की पहली नाइट ड्यूटी थी। उसने घोषणा की, और लाउडस्पीकर पर एक दूसरी आवाज़ ने उसे टोक दिया।",
+    "show": "दूसरी आवाज़",
+    "setting": "station",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "आवाज़ किसी बूढ़ी औरत की थी। बोली, गाड़ी बीस नहीं, चालीस मिनट लेट है।",
+    "show": "",
+    "setting": "station",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "दस मिनट बाद कंट्रोल रूम से ख़बर आई। गाड़ी सचमुच चालीस मिनट लेट थी।",
+    "show": "",
+    "setting": "station",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "kavya",
+    "say": "सर, माइक रूम में तो मैं अकेली थी। ये दूसरी आवाज़ किसकी है?",
+    "show": "",
+    "setting": "station",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "master",
+    "say": "तुमने भी सुन ली? वो गाड़ियों के पुराने नाम लेती है न? आओ, मिलवाता हूँ।",
+    "show": "",
+    "setting": "station",
+    "mood": "wry",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "स्टेशन के पीछे एक पुराना क्वार्टर था। अंदर एक बूढ़ी औरत वायरलेस से कान लगाए बैठी थी।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "master",
+    "say": "पैंतीस साल यही इस स्टेशन की आवाज़ थीं। रिटायर हो गईं, पर रात भर वायरलेस सुनती हैं।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "master",
+    "say": "कोई ग़लती सुनती हैं, तो हाथ अपने आप पुरानी लाइन का फ़ोन उठा लेता है।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "kavya",
+    "say": "तो उन्हें रोकते क्यों नहीं?",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "स्टेशन मास्टर मुस्कुराए। पैंतीस साल में उनकी एक भी घोषणा ग़लत नहीं हुई। रोकूँ किस मुँह से?",
+    "show": "स्टेशन की आवाज़",
+    "setting": "station",
+    "mood": "wry",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "पहली नाइट ड्यूटी पर लाउडस्पीकर से एक दूसरी आवाज़ ने उसकी घोषणा टोक दी। और वो आवाज़ कंट्रोल रूम से पहले जानती थी कि गाड़ी कितनी लेट है।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Pehli night duty par loudspeaker se ek doosri awaaz ne uski ghoshna tok di. Aur wo awaaz control room se pehle jaanti thi ki gaadi kitni late hai.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "बारह चिट्ठियाँ",
+  "hook": "दीनू डाकिये के थैले में हर महीने एक चिट्ठी उस घर के नाम आती थी, जो बरसों पहले जल चुका था।",
+  "cast": {
+   "dinu": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "दीनू डाकिया"
+   },
+   "maa": {
+    "look": "woman_old",
+    "voice": "hf_alpha",
+    "speed": 0.86,
+    "name": "माँ जी"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "दीनू डाकिये के थैले में हर महीने एक चिट्ठी उस घर के नाम आती थी, जो बरसों पहले जल चुका था।",
+    "show": "जले हुए घर की चिट्ठी",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "वो चिट्ठियाँ सँभालता गया। बारह हो गईं। सब पर एक ही लिखावट। सारे टिकट, एक ही दिन के।",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "पता करते-करते वो शहर के वृद्धाश्रम पहुँचा। गेट पर एक बूढ़ी औरत बैठी थी।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "dinu",
+    "say": "माँ जी, आप यहाँ रोज़ बैठती हैं?",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "maa",
+    "say": "रोज़ नहीं, बेटा। बस महीने की पहली तारीख़ को। मेरे बेटे की चिट्ठी आती है न।",
+    "show": "",
+    "setting": "road",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "दीनू ने बारह चिट्ठियाँ उनके हाथ में रख दीं। वो हर एक को माथे से लगाती रहीं।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "maa",
+    "say": "देखा? कहता था, माँ, बहुत दूर जा रहा हूँ। पर चिट्ठी हर महीने आएगी।",
+    "show": "",
+    "setting": "road",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "लौटते हुए दीनू ने डाकघर का पुराना रजिस्टर खुलवाया।",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "एक बीमार लड़के ने एक ही हफ़्ते में सारी चिट्ठियाँ लिखी थीं। और कहा था, हर महीने एक भेजना।",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "ताकि माँ के लिए, वो अभी बहुत दिनों तक, बस दूर गया हुआ रहे।",
+    "show": "बस दूर गया है",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "डाकिये के पास हर महीने एक चिट्ठी उस घर के नाम आती थी जो बरसों पहले जल चुका था। बारहवीं चिट्ठी के बाद उसने भेजने वाले को ढूँढ़ निकाला।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Daakiye ke paas har mahine ek chitthi us ghar ke naam aati thi jo barson pehle jal chuka tha. Barahvi chitthi ke baad usne bhejne wale ko dhoondh nikala.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "उधार की सवारी",
+  "hook": "सलीम के ऑटो की आख़िरी सवारी हर रात एक ही बुज़ुर्ग होते। और हर रात एक नई जगह का नाम लेते।",
+  "cast": {
+   "salim": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "सलीम"
+   },
+   "sawari": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "बुज़ुर्ग सवारी"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "सलीम के ऑटो की आख़िरी सवारी हर रात एक ही बुज़ुर्ग होते। और हर रात एक नई जगह का नाम लेते।",
+    "show": "आख़िरी सवारी",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "अजीब बात ये थी कि वहाँ हमेशा कोई खड़ा मिलता, जिसे ऑटो की सख़्त ज़रूरत होती।",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "कभी सीने के दर्द से बेहाल कोई आदमी। कभी अस्पताल पहुँचने को बेचैन कोई औरत।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "और बुज़ुर्ग? न कभी किराया देते, न कभी उतरते। बस पिछली सीट ख़ाली मिलती।",
+    "show": "",
+    "setting": "road",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "salim",
+    "say": "बाबा, आज सच बताइए। आप हैं कौन? आपको कैसे पता चलता है, कहाँ कौन फँसा है?",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "sawari",
+    "say": "पाँच साल पहले की वो बरसाती रात याद है? जब कोई गाड़ी नहीं रुक रही थी?",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "sawari",
+    "say": "तुम रुके थे। मुझे अस्पताल ले गए। और किराया नहीं लिया।",
+    "show": "",
+    "setting": "road",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "salim",
+    "say": "वो आप थे? पर डॉक्टर ने तो कहा था...",
+    "show": "",
+    "setting": "road",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "sawari",
+    "say": "हाँ। मैं उस रात नहीं बचा। पर तुम्हारा किराया मुझ पर उधार रह गया।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "सलीम ने पलटकर देखा। सीट ख़ाली थी। वो उधार आज भी चुक रहा है। रोज़ एक सवारी करके।",
+    "show": "एक-एक सवारी",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "ऑटो की आख़िरी सवारी हर रात एक नई जगह का नाम लेती थी, और वहाँ हमेशा कोई मुसीबत में खड़ा मिलता था। एक रात ड्राइवर ने पूछ ही लिया, आप हैं कौन?",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Auto ki aakhri sawari har raat ek nayi jagah ka naam leti thi, aur wahan hamesha koi museebat mein khada milta tha. Ek raat driver ne poochh hi liya, aap hain kaun?",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "तीस साल की देरी",
+  "hook": "इरफ़ान की टैक्सी का नक़्शा हर रात एक ही चौराहे पर बोलता, बाएँ मुड़िए। जबकि बाईं गली कहीं नहीं जाती थी।",
+  "cast": {
+   "irfan": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "इरफ़ान"
+   },
+   "musafir": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "मुसाफ़िर"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "इरफ़ान की टैक्सी का नक़्शा हर रात एक ही चौराहे पर बोलता, बाएँ मुड़िए। जबकि बाईं गली कहीं नहीं जाती थी।",
+    "show": "बाएँ मुड़िए",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "टैक्सी उसके अब्बा की थी। और उस बंद गली में, कभी अब्बा का टैक्सी स्टैंड हुआ करता था।",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "एक रात उसने गाड़ी बाएँ मोड़ ही दी। गली के आख़िर में एक बुज़ुर्ग सूटकेस लिए खड़े थे।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "musafir",
+    "say": "आ गए? तीस साल देर कर दी तुमने।",
+    "show": "",
+    "setting": "road",
+    "mood": "wry",
+    "shot": "close"
+   },
+   {
+    "who": "irfan",
+    "say": "बाबा, आपको ग़लतफ़हमी हुई है। मैं तो आपको जानता भी नहीं।",
+    "show": "",
+    "setting": "road",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "musafir",
+    "say": "तुम्हें नहीं, इस गाड़ी को जानता हूँ। इसी में तुम्हारे अब्बा मुझे स्टेशन छोड़ने गए थे।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "musafir",
+    "say": "मेरी जेब ख़ाली थी। बोले, कमाकर लौटो, तब दे देना। मैं आज लौटा हूँ।",
+    "show": "",
+    "setting": "road",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "irfan",
+    "say": "पर अब्बा तो अब रहे नहीं। और स्टैंड भी कब का उठ गया।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "musafir",
+    "say": "इसीलिए यहीं खड़ा था, बेटा। मुझे बस यही जगह मालूम थी।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उन्होंने तीस साल पुराना किराया इरफ़ान की हथेली पर रखा। नक़्शे ने फिर कभी बाएँ नहीं मोड़ा।",
+    "show": "किराया चुकता",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "टैक्सी का नक़्शा हर रात एक ही चौराहे पर एक बंद गली में मुड़ने को कहता था। जिस रात ड्राइवर मुड़ा, वहाँ कोई तीस साल से उसका इंतज़ार कर रहा था।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Taxi ka naqsha har raat ek hi chauraahe par ek band gali mein mudne ko kehta tha. Jis raat driver muda, wahan koi tees saal se uska intezaar kar raha tha.",
+  "cta_roman": "Agli kahani ke liye follow karein."
  }
 ]

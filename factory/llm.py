@@ -493,8 +493,9 @@ def groq_call(cfg: dict, key: str, model: str, system: str, user: str, shape: st
     # of the 8,000). So the room for the answer is what the Free plan's minute leaves after the
     # instructions, which are about 2.9 characters a token (2.6 is used, to be on the safe side).
     room = int(g.get("free_tokens_per_minute", 8000)) - 400 - int((len(system) + len(user)) / 2.6)
+    own = groq_model(cfg, model).get("max_tokens")       # a model's own figure is kept as it is; the general one never goes under 1,200
     body: dict = {"model": model, "messages": ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}],
-                  "max_completion_tokens": int(max_tokens or max(1200, min(int(groq_model(cfg, model).get("max_tokens") or g.get("max_completion_tokens", 5500)), room)))}
+                  "max_completion_tokens": int(max_tokens or (min(int(own), max(300, room)) if own else max(1200, min(int(g.get("max_completion_tokens", 5500)), room))))}
     if shape != "bare":
         body["temperature"] = temperature
         if as_json:

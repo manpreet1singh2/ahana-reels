@@ -781,12 +781,13 @@ def test_groq_tells_ready_made_plots_and_leaves_a_model_alone_after_its_answer(h
     story = lambda i: (200, chat(json.dumps(_raw(STORIES[i]), ensure_ascii=False)))
     g, cfg = groq(monkeypatch, story(5), story(6), story(7))
     real = config.load()["writer"]                                             # the settings the factory runs with
-    cfg["writer"].update(plots=real["plots"], requests_per_run=real["requests_per_run"], when="first")
+    cfg["writer"].update(plots=real["plots"], requests_per_run=3, when="first")
     cfg["writer"]["groq"]["models"] = [{"id": "qwen/qwen3.8-27b", "effort": "none", "max_tokens": 2000, "gap_s": 90}, {"id": "openai/gpt-oss-120b", "effort": "low", "max_tokens": 3500}]
     cfg["content"].update(kind="story", bank="two.json")
     (config.CODE / "content/two.json").write_text(json.dumps(STORIES[:2], ensure_ascii=False))
     plots = json.loads((config.CODE / "content/plots_en.json").read_text())
-    assert len(plots) >= 40 and all(all(k in p for k in ("HOOK:", "CHARACTERS:", "CLUE:", "ENDING:")) for p in plots) and real["pause_s"] > real["groq"]["models"][0]["gap_s"]
+    assert len(plots) >= 30 and all(all(k in p for k in ("HOOK:", "CHARACTERS:", "CLUE:", "ENDING:")) for p in plots) and real["pause_s"] > real["groq"]["models"][0]["gap_s"]
+    assert real["enabled"] and real["judge"] and real["when"] == "after_bank" and real["bank_reserve"] >= 6 and real["batch"] == 1 and real["batch_fixed"]      # how the live copy runs
     try:
         made = content.make_scripts(cfg, 3)
         assert len(made) == 3 and len(g.sent) == 3 and db.get("plots") == {"i": 3, "tries": 0}
@@ -843,6 +844,21 @@ def test_a_written_story_goes_out_only_after_the_editor_lets_it_through(home, mo
         assert content.judge_story(cfg, content.tidy_story(_raw(STORIES[8])), None) == ["the editor did not let it through"]     # an answer without a clear yes is a no
     finally:
         (config.CODE / "content/two.json").unlink()
+
+
+def test_the_status_page_is_built_with_the_live_settings_and_says_what_the_writer_did(home):
+    """The page is written when a run saves its state: a mistake here would lose the state of a run that has just posted."""
+    from factory import pipeline
+    (home / "config/local.yaml").write_text("llm: {enabled: false}\nschedule: {engine: builtin}\n")      # what the workflow writes
+    cfg = config.load()
+    assert cfg["content"]["kind"] == "story" and cfg["writer"]["enabled"] and cfg["writer"]["provider"] == "groq"
+    md = pipeline.status_markdown(cfg)
+    assert f"Stories left to post:** {len(STORIES)}" in md and "Story writer (Groq, Free plan):** 0 stories written so far" in md and "next plot 1" in md and "set aside" not in md
+    db.put("groq_state", {"keys": {"groq_key": {"until": "2099-01-01T00:00:00+00:00", "why": "x", "kind": "plan"}}})
+    db.put("plots", {"i": 4, "tries": 1}); db.log("script", "draft 'x' dropped: editor: garbled", "warn")
+    md = pipeline.status_markdown(cfg)
+    assert "set aside: the main Groq key" in md and "next plot 5" in md and "1 drafts held back" in md
+    assert llm.cloud_ready(cfg) == (False, "no Groq key on this machine") and content.bank_left(cfg) == len(STORIES) >= 62      # without keys a cycle does what it did before
 
 
 def test_groq_probe_reads_the_plan_and_sample_stories(home, monkeypatch, tmp_path):

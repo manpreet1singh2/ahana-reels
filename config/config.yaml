@@ -25,7 +25,8 @@ content:
     - everyday planning that survives a bad day
 
 writer:
-  enabled: false               # the cloud story writer. Off until stories it wrote have been read: ./factoryctl writer-probe
+  enabled: true                # the cloud story writer (switched on 24 Dec 2026 as a top-up and safety net, see docs/CLOUD_DEPLOY.md).
+                               # ./factoryctl writer-probe tests it without posting or queuing anything.
   provider: groq               # groq = Groq's Free plan (secrets FACTORY_GROQ_KEY and FACTORY_GROQ_KEY_2)
                                # gemini = Google's Gemini API (secret FACTORY_GEMINI_KEY); tested on 24 Dec 2026 and not used, see docs/CLOUD_DEPLOY.md
   when: after_bank             # after_bank = bundled stories first; first = writer first, bundled ones kept in reserve
@@ -33,7 +34,7 @@ writer:
                                # for the hours in which the writer cannot be reached, so that a Reel still goes out
   batch: 1                     # stories asked for in one request. Groq's Free plan counts 8,000 tokens a minute: one story fits, three do not
   batch_fixed: true            # never more than `batch` stories in one request
-  requests_per_run: 3          # at most this many requests in one hourly run ...
+  requests_per_run: 2          # at most this many stories asked for in one hourly run ...
   pause_s: 95                  # ... this far apart: a fresh minute for the token limit, and Qwen's pause
   plots: plots_en.json         # ready-made plots (hook, clue, ending) in content/: the model tells them in Hindi, one story each.
                                # Groq's free models write fluent enough Hindi but invent muddled stories (read on 24 Dec 2026).
@@ -46,11 +47,13 @@ writer:
     #   effort     how much the model thinks before it writes. Thinking is counted against the minute's tokens; with "medium"
     #              it often took everything and no story came back (24 Dec 2026).
     #   max_tokens room for thinking and answer together
-    #   gap_s      seconds to leave the model alone after an answer. Qwen has 1,000 output tokens a minute on the Free plan:
-    #              a request that may write more than that is refused, so its stories are kept short (max_tokens 1000).
-    # openai/gpt-oss-120b is not among them: its Hindi stories made no sense even from a given plot (read on 24 Dec 2026).
+    #   gap_s      seconds to leave the model alone after an answer. Qwen has 1,000 output tokens a minute on the Free plan
+    #              and a story is about that much: Groq refuses some requests for it ("Request too large ... OTPM"), more so
+    #              soon after an answer. The stories are asked for short, and a refusal just means no story this time.
+    # openai/gpt-oss-120b is not among them: its Hindi stories had wrong speakers and lines that made no sense, even from a
+    # given plot and with more thinking (read on 24 Dec 2026). It does well as the editor.
     models:
-      - {id: qwen/qwen3.8-27b, effort: none, max_tokens: 1000, gap_s: 90}
+      - {id: qwen/qwen3.8-27b, effort: none, max_tokens: 1200, gap_s: 90}
     temperature: 0.6               # lower than a story-teller's usual: at 0.95 Qwen garbled words (read on 24 Dec 2026)
     # The editor: a second model reads every story that passed the automatic checks and holds back one with garbled words,
     # lines that make no sense or an ending that does not follow the plot (writer.judge switches it on).
@@ -66,7 +69,7 @@ writer:
     # policy forbids going beyond the limits with several accounts.
     max_calls_per_day: 90
     max_tokens_per_day: 180000
-    probe_variants: [[qwen/qwen3.8-27b, none], [openai/gpt-oss-120b, medium], [qwen/qwen3.8-27b, none], [openai/gpt-oss-120b, medium]]   # what the writer test asks
+    probe_variants: [[qwen/qwen3.8-27b, none], [qwen/qwen3.8-27b, none]]   # what the writer test asks: [model, thinking] for each sample story
   # ---- Gemini, kept for another day ----
   models: [gemini-4-hydrogen, gemini-helium, gemini-3.8-flash]   # asked in this order; the next one only while the one before is busy,
                                # unknown or over its quota. Free tier: 5 requests a minute and 20 a day each (AI Studio > Rate limit, 24 Dec 2026).
