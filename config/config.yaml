@@ -36,6 +36,10 @@ writer:
   batch_fixed: true            # never more than `batch` stories in one request
   requests_per_run: 2          # at most this many stories asked for in one hourly run ...
   pause_s: 95                  # ... this far apart: a fresh minute for the token limit, and Qwen's pause
+  make_plots: true             # when the ready-made plots are used up, the editor model makes new ones from the day's headlines (themes only)
+  trend_feeds:                 # public RSS feeds, no key; only the themes of headlines are used
+    - https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi
+    - https://feeds.bbci.co.uk/hindi/rss.xml
   plots: plots_en.json         # ready-made plots (hook, clue, ending) in content/: the model tells them in Hindi, one story each.
                                # Groq's free models write fluent enough Hindi but invent muddled stories (read on 24 Dec 2026).
                                # When the plots are used up the writer goes back to inventing from a premise.

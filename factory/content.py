@@ -232,15 +232,53 @@ def judge_story(cfg: dict, story: dict, plot: str | None = None) -> list[str]:
     return problems or ["the editor did not let it through"]
 
 
+PLOT_MAKER = (
+    "You invent plots for very short Hindi suspense audio stories (one minute, 2-3 speakers). The plots are in English and every one has exactly these parts, "
+    "in one string: 'HOOK: ... CHARACTERS: ... CLUE: ... ENDING: ...'. HOOK = a strange, specific, everyday-real situation that makes a listener stop scrolling. "
+    "CHARACTERS = who (say man, woman, old man or old woman) and what they do. CLUE = one small detail that looks odd and that the ending explains. "
+    "ENDING = a twist that follows from the clue and that a listener understands at once; it may be chilling or moving, never a cheap dream or 'it was all a trick'. "
+    "Indian everyday settings (a flat, a bus, a village, a shop, a hostel, a station). Adults only. No gore, no real people, places, brands or events. "
+    "You may be inspired by the THEMES of the headlines you are given (a sound, a loss, a rumour, a technology), never by their facts. "
+    "Reply with ONE JSON object: {\"plots\": [string, ...]}.")
+
+
+def make_plots(cfg: dict, n: int = 4) -> list[str]:
+    """New plots from the editor-grade Groq model, seeded by today's headlines. [] when it cannot be asked."""
+    from . import trends
+    seen = [t[:60] for t in (db.get("plot_titles") or [])][-30:]
+    heads = trends.headlines(cfg)
+    user = (f"Write {n} new plots.\nHeadlines today (themes only): {json.dumps(heads, ensure_ascii=False)}\n"
+            f"Do not repeat these earlier plot openings: {json.dumps(seen, ensure_ascii=False)}")
+    try:
+        raw, _ = llm.ask_judge(cfg, PLOT_MAKER, user)
+    except llm.LLMUnavailable as e:
+        db.log("script", f"plot maker: {e}", "warn")
+        return []
+    out = [p.strip() for p in (raw.get("plots") or []) if isinstance(p, str) and all(k in p for k in ("HOOK:", "CHARACTERS:", "CLUE:", "ENDING:"))]
+    db.put("plot_titles", (db.get("plot_titles") or []) + [p[:60] for p in out])
+    return out[:n]
+
+
 def next_plot(cfg: dict) -> tuple[int, str] | None:
-    """The next ready-made plot (writer.plots names the file in content/), or None when there is
-    none left. A plot is used for one story; one that twice gives no usable story is passed over."""
-    name = (cfg.get("writer") or {}).get("plots")
+    """The next ready-made plot (writer.plots names the file in content/), then plots the model
+    made itself from the day's headlines (writer.make_plots), or None when there is none.
+    A plot is used for one story; one that twice gives no usable story is passed over."""
+    w = cfg.get("writer") or {}
+    name = w.get("plots")
     if not name:
         return None
     plots = json.loads((config.CODE / "content" / name).read_text())
     i = int((db.get("plots") or {}).get("i", 0))
-    return (i, plots[i]) if i < len(plots) else None
+    if i < len(plots):
+        return i, plots[i]
+    if not w.get("make_plots"):
+        return None
+    made = db.get("plots_made") or []
+    j = i - len(plots)
+    if j >= len(made):
+        made += make_plots(cfg)
+        db.put("plots_made", made)
+    return (i, made[j]) if j < len(made) else None
 
 
 def plot_done(i: int, ok: bool) -> None:

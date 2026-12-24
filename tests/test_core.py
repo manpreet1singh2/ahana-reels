@@ -1102,3 +1102,17 @@ def test_the_photo_workflow_is_a_plain_lcm_graph_with_free_local_nodes_only():
     assert "child" in g["6"]["inputs"]["text"] and "nude" in g["6"]["inputs"]["text"]      # what is never wanted is always in the negative prompt
     assert cfg["comfyui"]["base_url"].startswith("http://127.0.0.1")           # ComfyUI is only ever reached on this machine
     assert cfg["photo"]["review"] is True                                      # nothing goes into a post unseen
+
+
+def test_plot_maker_continues_after_the_ready_made_plots(home, monkeypatch):
+    from factory import content, llm, trends
+    cfg = config.load(); cfg["writer"].update(make_plots=True, plots="plots_en.json")
+    n = len(json.loads((config.CODE / "content/plots_en.json").read_text()))
+    db.put("plots", {"i": n, "tries": 0})
+    monkeypatch.setattr(trends, "headlines", lambda c, limit=12: ["बिजली गुल रही"])
+    good = "HOOK: a bell. CHARACTERS: a man. CLUE: a key. ENDING: it was his."
+    monkeypatch.setattr(llm, "ask_judge", lambda c, s, u: ({"plots": [good, "no parts", good + " 2"]}, "m"))
+    i, text = content.next_plot(cfg)
+    assert i == n and text == good
+    content.plot_done(i, True)
+    assert content.next_plot(cfg)[1].endswith("2")
