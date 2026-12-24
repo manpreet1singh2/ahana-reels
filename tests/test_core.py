@@ -667,7 +667,7 @@ def test_groq_sends_what_the_api_documents_and_counts_what_it_used(home, monkeyp
     assert llm.cloud_ready(cfg) == (True, "groq") and llm.groq_keys() == ["groq_key", "groq_key_2"]
     assert llm.ask_cloud(cfg, "SYSTEM says JSON", "USER") == ({"a": 1}, "openai/gpt-oss-120b (Groq)") and llm.ask_cloud(cfg, "S", "U")[0] == {"b": 2}
     b = g.sent[0]
-    assert b == {"model": "openai/gpt-oss-120b", "messages": [{"role": "system", "content": "SYSTEM says JSON"}, {"role": "user", "content": "USER"}], "max_completion_tokens": 4000,
+    assert b == {"model": "openai/gpt-oss-120b", "messages": [{"role": "system", "content": "SYSTEM says JSON"}, {"role": "user", "content": "USER"}], "max_completion_tokens": 5500,
                  "temperature": .95, "response_format": {"type": "json_object"}, "reasoning_effort": "medium", "include_reasoning": False, "key": "groq_key"}
     assert llm.groq_used() == (2, 8400) and db.get("groq_calls")["by"] == {"groq_key": 2} and not g.lists        # the main key did all of it
     assert llm.groq_plan(cfg, FREE) is True and llm.groq_plan(cfg, PAID) is False and llm.groq_plan(cfg, {}) is None
@@ -687,6 +687,13 @@ def test_groq_goes_to_the_next_model_and_to_a_plainer_request(home, monkeypatch)
     assert "reasoning_effort" in g.sent[0] and "reasoning_effort" not in g.sent[1] and "response_format" in g.sent[1] and "reasoning_effort" not in g.sent[2] and len(g.sent) == 3
     g.sent.clear(); g.plan = [(200, chat('{"cut": "off', finish="length")), (200, chat('{"whole": true}'))]
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"whole": True} and g.sent[1]["model"] == "qwen/qwen3.8-27b"   # an answer cut short is not a story
+    failed = (400, {"error": {"message": "Failed to validate JSON. Please adjust your prompt.", "code": "json_validate_failed", "failed_generation": ""}})
+    g.sent.clear(); g.plan = [failed, (200, chat('{"second": "model"}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"second": "model"} and [b["model"] for b in g.sent] == GROQ_MODELS       # not asked again in a plainer shape: straight to the next model
+    # The answer's room is what the Free plan's minute leaves after the instructions.
+    g.sent.clear(); g.plan = []
+    llm.groq_call(cfg, "groq_key", GROQ_MODELS[0], "s" * 2600, "u" * 7800)
+    assert g.sent[0]["max_completion_tokens"] == 8000 - 400 - 4000 and llm.groq_call(cfg, "groq_key", GROQ_MODELS[0], "s" * 26000, "u")["status"] == 200 and g.sent[1]["max_completion_tokens"] == 1200
 
 
 def test_the_spare_groq_key_takes_over_when_the_main_one_fails(home, monkeypatch):

@@ -460,8 +460,13 @@ def groq_call(cfg: dict, key: str, model: str, system: str, user: str, shape: st
     """One request to Groq's chat API with one key. Never raises for an HTTP error: returns
     {"status", "text", "usage", "model", "key", "shape", "seconds", "error", "headers", "finish"}."""
     g = groq_cfg(cfg)
+    # Groq sets the instructions plus the whole of max_completion_tokens against the tokens-a-minute
+    # limit before it answers (seen on 24 Dec 2026: a 78-token question with 300 allowed took 378
+    # of the 8,000). So the room for the answer is what the Free plan's minute leaves after the
+    # instructions, which are about 2.9 characters a token (2.6 is used, to be on the safe side).
+    room = int(g.get("free_tokens_per_minute", 8000)) - 400 - int((len(system) + len(user)) / 2.6)
     body: dict = {"model": model, "messages": ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}],
-                  "max_completion_tokens": int(max_tokens or g.get("max_completion_tokens", 4000))}
+                  "max_completion_tokens": int(max_tokens or max(1200, min(int(g.get("max_completion_tokens", 5500)), room)))}
     if shape != "bare":
         body["temperature"] = temperature
         if as_json:
@@ -555,8 +560,8 @@ def groq(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[d
                 if t_end - time.time() < 20:
                     break
                 r = groq_call(cfg, key, model, system, user, shape, temperature, timeout=int(min(120, t_end - time.time())))
-                if r["status"] != 400:
-                    break
+                if r["status"] != 400 or "json_validate_failed" in r["error"]:
+                    break                           # an answer that was not JSON (or ran out of room) is the model's failure, not the request's shape
                 db.log("script", f"{model} did not accept the '{shape}' request: {r['error'][:200]}", "warn")
             if r is None:
                 notes.append("out of time for this run")

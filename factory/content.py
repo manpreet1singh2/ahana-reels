@@ -163,6 +163,9 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
         "STORY: everyday Indian setting with invented names; eerie and atmospheric, never graphic. A real twist in the last scene that changes the meaning of what came before; "
         "plan the twist first, then write towards it, and plant one small clue early. The very first sentence must state the strange thing at once, so a scrolling viewer stays. "
         "Every line must move the story; never repeat a line or an idea. Warm or bittersweet endings are as welcome as frightening ones.\n"
+        "LANGUAGE: think in Hindi, do not translate from English. Everyday spoken Hindi, the way a friend tells a story aloud: short plain sentences and common words "
+        "(कमरा, दरवाज़ा, फ़ोन, चाबी, होटल, ड्यूटी). No bookish or Sanskritised words (स्थित, उद्धृत, अज्ञात, उजागर, प्रतीत, व्यक्ति). "
+        "The story is heard once: each line must be clear the first time, saying plainly who did or saw what; no vague hints, and nothing that needs explaining afterwards.\n"
         + ("Make the stories different from each other: different places, names, kinds of mystery and kinds of ending (not every ending may be 'the person had died long ago').\n" if many else "") +
         "NEVER: gore, blood, shown violence, weapons, children in danger, suicide or self-harm, sexual content, religion, caste, politics, real people, brands, real incidents, "
         "or any claim that the story is true.\n"

@@ -38,7 +38,7 @@ writer:
   groq:
     models: [openai/gpt-oss-120b, qwen/qwen3.8-27b]   # asked in this order with each key; the next one when the one before fails or is at its limit
     reasoning_effort: medium   # how much the model thinks before it writes (low | medium | high)
-    max_completion_tokens: 4000
+    max_completion_tokens: 5500    # thinking included; never more than the Free plan's minute leaves after the instructions
     # The Free plan's limits for these models (console.groq.com/docs/rate-limits, read 23 Dec 2026). Every answer carries
     # its key's limits in the headers; larger figures mean a paid plan, where requests are charged, and that key is set aside.
     free_requests_per_day: 100
