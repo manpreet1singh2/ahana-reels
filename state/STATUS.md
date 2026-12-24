@@ -1,11 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-24T10:38:32+00:00 UTC
+Updated 2026-12-24T10:41:31+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-24T17:00+05:30
 - **Published:** 17  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 38 (about 2 days at 24 a day)
+- **Stories left to post:** 46 (about 2 days at 24 a day)
+- **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
 - **Story teasers:** 15 posted
 - **Paid expenditure:** Rs 0
 
