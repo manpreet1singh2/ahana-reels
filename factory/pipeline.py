@@ -246,21 +246,25 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
 
     apis: dict[str, str] = {}               # the API each model answered through
 
-    def call(system, user, *, model, tries=1, timeout=60, **k):
+    def call(system, user, *, model, tries=1, timeout=60, until=None, **k):
+        """One request, tried again while the model is busy, within the test's time (and `until`, a share of it)."""
         k.setdefault("api", apis.get(model, "interactions"))
         r = {"status": 0, "text": "", "usage": {}, "model": model, "api": k["api"], "shape": k.get("shape", "full"), "seconds": 0.0, "error": "the test ran out of time before this request", "tries": 0, "extra": {}}
+        room = lambda: min(left(), until - time.time()) if until else left()
+        seen: list = []
         for n in range(tries):
-            if left() < 20:
+            if room() < 20:
                 break
             out["calls"] += 1
-            r = llm.gemini_call(cfg, system, user, model=model, tries=1, timeout=int(max(10, min(timeout, left() - 5))), **k)
-            r["tries"] = n + 1
+            r = llm.gemini_call(cfg, system, user, model=model, tries=1, timeout=int(max(10, min(timeout, room() - 5))), **k)
+            seen.append(f"{r['status'] or 'no answer'} in {r['seconds']} s")
+            r["tries"], r["each"] = n + 1, list(seen)
             if r["status"] == 200:
                 oks.setdefault(model, []).append(time.time())
             if r["status"] and r["status"] < 500:
                 break
             if n + 1 < tries:
-                time.sleep(max(0, min(llm.BUSY_WAIT, left() - 20)))
+                time.sleep(max(0, min(llm.BUSY_WAIT, room() - 20)))
         return r
 
     if not out["key"]:
@@ -394,12 +398,16 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
 
     # 3. Three stories with the real instructions from each kind of model that answered, and what
     #    the automatic checks say about each story.
-    md += ["", "## 3. Three stories written with the real instructions", ""]
+    w = cfg.get("writer") or {}
+    n_ask, lean = int(w.get("probe_stories", 3)), bool(w.get("lean_prompt"))
+    md += ["", f"## 3. Stories written with the real instructions ({n_ask} asked for in one request" + (", the shorter instructions" if lean else "") + ")", ""]
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
     others = bank + [json.loads(x["script"]) for x in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
-    system, user = content.story_prompt(cfg, n=3)
-    for m in order:
+    system, user = content.story_prompt(cfg, n=n_ask, lean=lean)
+    md += [f"The instructions are {len(system) + len(user)} characters long.", ""]
+    for i_track, m in enumerate(order):
         tr = out["tracks"][m] = {"shape": shapes.get(m), "status": None, "seconds": 0, "titles": [], "passed": 0}
+        share = time.time() + (left() - 15) / (len(order) - i_track)       # every model gets its part of the time that is left
         md += [f"### Written by `{m}`", ""]
         if not llm.never_billed(m) and not free:
             md += ["- Not asked: this model can be billed, and the key did not show the limits of the free tier.", ""]
@@ -417,12 +425,12 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         r = None
         for sh, th in dict.fromkeys([(shapes[m] or "bare", None), (shapes[m] or "bare", "low"), ("bare", None)]):
             # A model that cannot be billed is asked patiently: its "busy" answers cost nothing.
-            r = call(system, user, model=m, shape=sh, thinking=th, timeout=200 if llm.never_billed(m) else 120, tries=6 if llm.never_billed(m) else 2)
+            r = call(system, user, model=m, shape=sh, thinking=th, timeout=int(w.get("probe_timeout", 200 if llm.never_billed(m) else 120)), tries=6 if llm.never_billed(m) else 2, until=share)
             if r["status"] != 400:
                 break
             md.append(f"- Shape `{sh}`" + (f" with thinking {th}" if th else "") + f" was not accepted for the story request: {r['error'][:200]}")
         tr.update(status=r["status"], seconds=r["seconds"], usage=r["usage"], error=r["error"])
-        md.append(f"- HTTP {r['status'] or 'none'} in {r['seconds']} s after {r['tries']} tries, shape `{r['shape']}` through {r['api']}, tokens: {json.dumps(r['usage'])[:400]}")
+        md.append(f"- HTTP {r['status'] or 'none'} in {r['seconds']} s after {r['tries']} tries ({'; '.join(r.get('each') or [])}), shape `{r['shape']}` through {r['api']}, tokens: {json.dumps(r['usage'])[:400]}")
         stories = []
         if r["status"] == 200 and r["text"]:
             try:

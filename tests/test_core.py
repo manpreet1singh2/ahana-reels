@@ -520,7 +520,8 @@ def test_the_writer_test_asks_lighter_free_models_too_and_knows_which_can_never_
 def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, monkeypatch, tmp_path):
     from factory import pipeline
     monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0); monkeypatch.setattr(pipeline, "HELLO_PAUSE", 0)
-    cfg = config.load(); cfg["content"].update(kind="story", bank="five.json"); cfg["writer"].pop("probe_models", None)
+    cfg = config.load(); cfg["content"].update(kind="story", bank="five.json")
+    cfg["writer"].update(probe_models=None, probe_stories=3, lean_prompt=False, probe_timeout=120)      # the general case: every model the key lists, three stories each
     (config.CODE / "content/five.json").write_text(json.dumps(STORIES[:5], ensure_ascii=False))       # the stories below are new to this bank
     try:
         _probe_cases(cfg, monkeypatch, tmp_path, pipeline)
@@ -610,6 +611,15 @@ def _probe_cases(cfg, monkeypatch, tmp_path, pipeline):
     assert not out.get("skipped") and len(g.sent) == 7 and "Time allowed: 4.4 minutes" in md()      # one round only: too little time for a second
     monkeypatch.delenv("FACTORY_GEMINI_KEY")
     assert pipeline.writer_probe(cfg, tmp_path / "state")["key"] is False and "No key" in md()
+
+
+def test_the_shorter_instructions_keep_the_rules_and_the_example_but_not_the_premises(home):
+    cfg = config.load(); cfg["content"].update(kind="story", bank="stories_hi.json")
+    full, lean, short = (content.story_prompt(cfg, seed="a lift that stops at a floor that is not there", **k) for k in ({}, {"lean": True}, {"short": True}))
+    assert full[0] == lean[0] == short[0] and len(lean[1]) < len(full[1]) / 2 and len(short[1]) < len(lean[1])
+    assert STORIES[3]["title"] in lean[1] and STORIES[3]["caption"] not in lean[1] and STORIES[3]["caption"] in full[1]
+    assert "Shape example of one story" in lean[1] and "Shape example" not in short[1] and "a lift that stops" in lean[1]
+    assert "exactly 3 stories" in content.story_prompt(cfg, n=3, lean=True)[0]
 
 
 def test_written_story_checks():

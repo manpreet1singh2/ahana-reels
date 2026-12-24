@@ -38,7 +38,10 @@ writer:
   max_free_only_calls_per_day: 60   # its limit for models that cannot be billed (the free tier allows Gemma 14,400 a day)
   max_seconds: 360             # the most time one run spends on the writer; after that the bundled stories are used
   when: after_bank             # after_bank = bundled stories first; first = writer first, bundled ones kept in reserve
-  probe_models: [gemma-4-31b-it, gemma-4-26b-a4b-it]   # the writer test asks only these (they cannot be billed) until the key's tier is clear
+  lean_prompt: true            # shorter instructions: only the titles already used, not their premises
+  probe_models: [gemma-4-26b-a4b-it, gemma-4-31b-it]   # the writer test asks only these (they cannot be billed) until the key's tier is clear
+  probe_stories: 1             # stories the test asks for in one request
+  probe_timeout: 280           # seconds the test waits for them
 
 llm:
   enabled: true                # false = use only the bundled hand-written scripts

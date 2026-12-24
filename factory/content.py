@@ -143,9 +143,11 @@ def seeds(n: int) -> list[str]:
     return [f"{random.choice(SEED_WHO)} at {random.choice(SEED_WHERE)}; {random.choice(SEED_WHAT)}; one possible ending: {random.choice(SEED_END)}" for _ in range(n)]
 
 
-def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None = None, short: bool = False, n: int = 1) -> tuple[str, str]:
+def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None = None, short: bool = False, n: int = 1, lean: bool = False) -> tuple[str, str]:
     """The instructions for n new stories in one request (the free tier counts requests, so
-    several stories are asked for at once). short=True leaves out the long example."""
+    several stories are asked for at once). short=True leaves out the long example. lean=True
+    keeps the example but lists only the titles already used, not their premises: a third of the
+    size, for a model that is slow or often busy."""
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
     taken = [s["title"] + " - " + s["caption"] for s in bank] + [r["title"] for r in db.q("SELECT title FROM reels WHERE is_test=0 ORDER BY rowid DESC LIMIT 80")]
     ex = bank[1]
@@ -179,6 +181,10 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
                "Premises to build on, one per story (change them freely): " + json.dumps(start, ensure_ascii=False))
     if short:
         return system, f"{premise}\nDo not reuse these titles: {json.dumps([t.split(' - ')[0] for t in taken], ensure_ascii=False)}{fix}"
+    if lean:
+        return system, (f"{premise}\n"
+                        f"Do not reuse these titles or their ideas: {json.dumps(list(dict.fromkeys(t.split(' - ')[0] for t in taken)), ensure_ascii=False)}\n"
+                        f"Shape example of one story (never copy its content): {json.dumps(sample, ensure_ascii=False)}{fix}")
     return system, (f"{premise}\n"
                     f"Do not reuse these titles or premises: {json.dumps(taken, ensure_ascii=False)}\n"
                     f"Shape example of one story (never copy its content): {json.dumps(sample, ensure_ascii=False)}{fix}")
@@ -186,7 +192,7 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
 
 def write_stories(cfg: dict, n: int = 1, problems: list[str] | None = None, seed: str | None = None) -> tuple[list[dict], str]:
     """New suspense stories from the cloud writer in one request, shaped like the bundled ones."""
-    raw, model = llm.ask_cloud(cfg, *story_prompt(cfg, problems, seed, n=n))
+    raw, model = llm.ask_cloud(cfg, *story_prompt(cfg, problems, seed, n=n, lean=bool((cfg.get("writer") or {}).get("lean_prompt"))))
     items = raw.get("stories") if isinstance(raw.get("stories"), list) else [raw]
     return [tidy_story(x) for x in items if isinstance(x, dict)], model
 
