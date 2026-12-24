@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-24T16:01:06+00:00 UTC
+Updated 2026-12-24T16:09:58+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-24T22:00+05:30
@@ -32,6 +32,8 @@ Updated 2026-12-24T16:01:06+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-24T16:09:58+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-24T16:02:12+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T16:01:06+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
 - 2026-12-24T15:53:20+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T15:46:16+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
@@ -55,6 +57,4 @@ Updated 2026-12-24T16:01:06+00:00 UTC
 - 2026-12-24T13:35:37+00:00 info instagram: 35 of 100 API posts used in the last 24 hours
 - 2026-12-24T13:35:37+00:00 info qa: passed
 - 2026-12-24T13:30:21+00:00 info render: started 'छुट्टी की घंटी'
-- 2026-12-24T13:30:21+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T12:36:59+00:00 info story: teaser posted to Stories (18133289884636500)
 
