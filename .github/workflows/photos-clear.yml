@@ -1,0 +1,36 @@
+name: Photos, clear the store
+
+# Removes every stored photo set from the release "photo-stills". Used when sets turn out to be
+# unfit to keep (24 Dec 2026: the first sets held pictures with revealing clothing and worse, which
+# must not sit in a public place). Posts nothing and never writes the factory's state.
+# Started with "Run workflow" or by changing the file .github/photos-clear.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/photos-clear"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photo-stills-clear
+  cancel-in-progress: false
+
+jobs:
+  clear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Remove every stored set
+        run: |
+          n=0
+          for name in $(gh release view photo-stills --json assets --jq '.assets[].name' 2>/dev/null || true); do
+            gh release delete-asset photo-stills "$name" -y && n=$((n + 1))
+          done
+          left=$(gh release view photo-stills --json assets --jq '.assets | length' 2>/dev/null || echo 0)
+          echo "Removed $n stored sets; $left left." | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$left" = "0" ]
