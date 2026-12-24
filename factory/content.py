@@ -189,7 +189,9 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
     if plot and not many:
         premise = ("PLOT to tell. Keep its facts, its clue and its ending exactly as given, and add no other twist. The first sentence states the HOOK. "
                    "Give the two characters ordinary Indian names. Tell it so that somebody who hears it once understands the ending. "
-                   "Keep it short: 10 scenes, 115 to 135 spoken words in all, no line longer than 16 words.\n" + plot)
+                   "Keep it short; these numbers replace the ones above: 9 or 10 scenes, 105 to 125 spoken words in all, no line longer than 15 words, "
+                   "\"hook_text\" at most 9 words, \"caption\" two short sentences, \"twist\" one short sentence. "
+                   "To save space leave \"show\" out of every scene but the first and the last, and \"shot\" out unless it is \"close\".\n" + plot)
     if short:
         return system, f"{premise}\nDo not reuse these titles: {json.dumps([t.split(' - ')[0] for t in taken], ensure_ascii=False)}{fix}"
     if lean:
@@ -370,6 +372,7 @@ def _from_writer(cfg: dict, n: int) -> list[str]:
             except (KeyError, TypeError, IndexError) as e:
                 problems = [f"draft was missing {e}"]
             if not problems and w.get("judge"):     # a second model reads it as an editor before it may go out
+                time.sleep(float(w.get("judge_pause_s", 0) or 0))      # a fresh minute, when the editor is the same model as the writer
                 try:
                     problems = [f"editor: {p}" for p in judge_story(cfg, s, plot[1] if plot else None)]
                 except llm.LLMUnavailable as e:

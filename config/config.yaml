@@ -46,11 +46,11 @@ writer:
     #   effort     how much the model thinks before it writes. Thinking is counted against the minute's tokens; with "medium"
     #              it often took everything and no story came back (24 Dec 2026).
     #   max_tokens room for thinking and answer together
-    #   gap_s      seconds to leave the model alone after an answer. Qwen has 1,000 output tokens a minute on the Free plan
-    #              and a story is about 1,150, so two in a row are refused.
+    #   gap_s      seconds to leave the model alone after an answer. Qwen has 1,000 output tokens a minute on the Free plan:
+    #              a request that may write more than that is refused, so its stories are kept short (max_tokens 1000).
     # openai/gpt-oss-120b is not among them: its Hindi stories made no sense even from a given plot (read on 24 Dec 2026).
     models:
-      - {id: qwen/qwen3.8-27b, effort: none, max_tokens: 2000, gap_s: 90}
+      - {id: qwen/qwen3.8-27b, effort: none, max_tokens: 1000, gap_s: 90}
     temperature: 0.6               # lower than a story-teller's usual: at 0.95 Qwen garbled words (read on 24 Dec 2026)
     # The editor: a second model reads every story that passed the automatic checks and holds back one with garbled words,
     # lines that make no sense or an ending that does not follow the plot (writer.judge switches it on).
@@ -66,7 +66,7 @@ writer:
     # policy forbids going beyond the limits with several accounts.
     max_calls_per_day: 90
     max_tokens_per_day: 180000
-    probe_variants: [[qwen/qwen3.8-27b, none], [qwen/qwen3.8-27b, none], [qwen/qwen3.8-27b, none]]   # what the writer test asks
+    probe_variants: [[qwen/qwen3.8-27b, none], [openai/gpt-oss-120b, medium], [qwen/qwen3.8-27b, none], [openai/gpt-oss-120b, medium]]   # what the writer test asks
   # ---- Gemini, kept for another day ----
   models: [gemini-4-hydrogen, gemini-helium, gemini-3.8-flash]   # asked in this order; the next one only while the one before is busy,
                                # unknown or over its quota. Free tier: 5 requests a minute and 20 a day each (AI Studio > Rate limit, 24 Dec 2026).

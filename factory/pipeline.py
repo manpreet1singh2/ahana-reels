@@ -343,7 +343,7 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
     others = bank + [json.loads(x["script"]) for x in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
     first = usable[0]
-    ok_models = lambda key: [m for m in models if out["keys"][key]["models"].get(m, {}).get("status") == 200]
+    ok_models = lambda key: [m for m, v in out["keys"][key]["models"].items() if v.get("status") == 200 and (m in models or g.get("probe_variants"))]
     if g.get("probe_variants"):                 # the test is told which models to ask, and how much each may think
         jobs = [(first, m, e) for m, e in g["probe_variants"] if m in ok_models(first)]
     else:
@@ -357,6 +357,8 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
         if (key, model) in last:                    # a fresh minute for this key's token limit on this model, and the model's own pause
             gap = max(PROBE_PAUSE, float(llm.groq_model(cfg, model).get("gap_s") or 0) + 5) if PROBE_PAUSE else 0
             time.sleep(max(0, min(last[(key, model)] + gap - time.time(), left() - 140)))
+        if judge and model == judge["id"] and "judge" in last:      # the editor's last reading used the same model's minute
+            time.sleep(max(0, min(last["judge"] + PROBE_PAUSE - time.time(), left() - 140)))
         save(["", "_The test was cut off before it finished._"])
         plot = plots[(i - 1) % len(plots)] if plots else None
         system, user = content.story_prompt(cfg, n=1, lean=lean, plot=plot)
@@ -377,8 +379,12 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
                 rec.update(title=st.get("title"), passed=passed)
                 others.append(st)
                 if judge:                           # the editor reads every one here, so that its verdicts can be compared with a person's
+                    waits = [last[k] for k in ((key, judge["id"]), "judge") if k in last]
+                    if waits and PROBE_PAUSE:            # a fresh minute for the editor's model
+                        time.sleep(max(0, min(max(waits) + PROBE_PAUSE - time.time(), left() - 100)))
                     try:
-                        found = content.judge_story(cfg, st, plot)
+                        found = content.judge_story({**cfg, "writer": {**w, "enabled": True}}, st, plot)
+                        last["judge"] = time.time()
                         rec["editor"] = not found
                         md += ["", "- The editor: " + ("**let it through**" if not found else "**held it back**: " + "; ".join(found))]
                     except llm.LLMUnavailable as e:
