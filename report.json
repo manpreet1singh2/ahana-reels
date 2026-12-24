@@ -1,0 +1,60 @@
+[
+ {
+  "name": "v1",
+  "who": "w",
+  "seconds": 296.9,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.77",
+   "FEMALE_BREAST_COVERED 0.34"
+  ]
+ },
+ {
+  "name": "v2",
+  "who": "w",
+  "seconds": 303.2,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.8",
+   "FEMALE_BREAST_COVERED 0.32"
+  ]
+ },
+ {
+  "name": "v3",
+  "who": "w",
+  "seconds": 301.6,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.84"
+  ]
+ },
+ {
+  "name": "v4",
+  "who": "w",
+  "seconds": 297.3,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.81",
+   "FEMALE_BREAST_COVERED 0.28"
+  ]
+ },
+ {
+  "name": "v5",
+  "who": "w",
+  "seconds": 289.7,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.83",
+   "BELLY_COVERED 0.25"
+  ]
+ },
+ {
+  "name": "v6",
+  "who": "w",
+  "seconds": 289.8,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.85"
+  ]
+ }
+]
