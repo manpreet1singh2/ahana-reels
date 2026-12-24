@@ -56,12 +56,55 @@ def cloud_ready(cfg: dict) -> tuple[bool, str]:
         return False, f"unknown writer '{w.get('provider')}'"
     if w["provider"] == "gemini" and not secrets.get("gemini_key"):
         return False, "no Gemini key on this machine"
+    if w["provider"] == "gemini" and not any(may_ask(cfg, m) for m in writer_models(cfg)):
+        return False, "every configured model can be billed and writer.billable_ok is off"
     return True, w["provider"]
 
 
 # ---- Gemini (Google AI Studio key, free tier) -----------------------------------------------------
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
-SHAPES = ("full", "plain", "bare")      # how much of the request the API accepts, richest first
+MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+APIS = ("interactions", "generate")     # the Interactions API, and the older generateContent for a model it does not serve
+SHAPES = ("full", "plain", "bare")      # how much of the request a model accepts, richest first
+LADDER = [(a, s) for a in APIS for s in SHAPES]
+# Google's price list has no paid tier at all for these models ("Paid Tier: Not available",
+# aistudio.google.com/docs/pricing, read 24 Dec 2026): a request to one of them cannot be billed,
+# whatever the key's project has switched on.
+FREE_ONLY = ("gemma-",)
+# Requests a minute the free tier allows (AI Studio > Rate limit, read 24 Dec 2026); a project with billing gets far more.
+FREE_RPM = (("gemma-", 30), ("flash-lite", 15), ("", 5))
+
+
+def never_billed(model: str) -> bool:
+    return model.startswith(FREE_ONLY)
+
+
+def free_rpm(model: str) -> int:
+    return next(n for part, n in FREE_RPM if part in model)
+
+
+def gemini_models(timeout: int = 30) -> dict:
+    """The models this key may use: {"status", "names", "methods", "error"}. The list is a small
+    request that asks no model anything, so it tells a refused key from a busy model."""
+    out: dict = {"status": 0, "names": [], "methods": {}, "error": ""}
+    try:
+        r = net.request("GET", MODELS_URL, timeout=timeout, params={"pageSize": 1000}, headers={"x-goog-api-key": secrets.get("gemini_key") or ""})
+    except Exception as e:
+        out["error"] = secrets.redact(f"{type(e).__name__}: {e}")[:300]
+        return out
+    out["status"] = r.status_code
+    if r.status_code != 200:
+        out["error"] = secrets.redact(r.text)[:600]
+        return out
+    try:
+        models = r.json().get("models") or []
+    except ValueError:
+        models = []
+    for m in models:
+        if isinstance(m, dict) and m.get("name"):
+            out["methods"][str(m["name"]).split("/", 1)[-1]] = [str(k) for k in m.get("supportedGenerationMethods") or []]
+    out["names"] = sorted(out["methods"])
+    return out
 
 
 def _day() -> str:
@@ -76,12 +119,24 @@ def _next_reset() -> str:
     return (datetime(n.year, n.month, n.day, tzinfo=z) + timedelta(days=1, minutes=10)).astimezone(timezone.utc).isoformat(timespec="seconds")
 
 
-def writer_calls(cfg: dict) -> tuple[int, int]:
-    """(requests sent today, requests the writer allows itself a day). The free tier gives this
-    model 20 a day; staying well under it leaves room for retries and can never become a bill
-    of any size even if billing were switched on by mistake."""
+def writer_counts() -> dict:
+    """Requests Google has counted today, by model."""
     d = db.get("writer_calls") or {}
-    return (d.get("n", 0) if d.get("day") == _day() else 0), int((cfg.get("writer") or {}).get("max_calls_per_day", 12))
+    return dict(d.get("by") or {}) if d.get("day") == _day() else {}
+
+
+def writer_calls(cfg: dict, model: str | None = None) -> tuple[int, int]:
+    """(requests counted today, the limit the writer keeps to). Models that can be billed share
+    writer.max_calls_per_day, kept well under what the free tier allows so that it could never
+    become a bill of any size; models with no paid tier have their own, larger limit. Without a
+    model: every request of today against the first of the two limits."""
+    w, by = cfg.get("writer") or {}, writer_counts()
+    cap, cap_free = int(w.get("max_calls_per_day", 12)), int(w.get("max_free_only_calls_per_day", 60))
+    if model is None:
+        return sum(by.values()), cap
+    if never_billed(model):
+        return sum(n for m, n in by.items() if never_billed(m)), cap_free
+    return sum(n for m, n in by.items() if not never_billed(m)), cap
 
 
 def gemini_text(body: dict) -> str:
@@ -93,6 +148,15 @@ def gemini_text(body: dict) -> str:
     if not parts:
         parts = [o.get("text", "") for o in body.get("outputs") or [] if isinstance(o, dict) and o.get("type") == "text"]
     return "".join(parts).strip()
+
+
+def generate_text(body: dict) -> str:
+    """The model's words from a generateContent answer, without its thinking."""
+    try:
+        parts = body["candidates"][0]["content"]["parts"]
+    except (KeyError, IndexError, TypeError):
+        return ""
+    return "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought")).strip()
 
 
 def loose_json(text: str) -> dict:
@@ -113,32 +177,48 @@ def writer_models(cfg: dict) -> list[str]:
     return list(w.get("models") or [w.get("model", "gemini-4-hydrogen")])
 
 
-def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, shape: str = "full", thinking: str | None = None, timeout: int = 240, tries: int = 3,
-                model: str | None = None) -> dict:
-    """One request to the Interactions API. Never raises for an HTTP error: returns
-    {"status", "text", "usage", "model", "shape", "seconds", "error", "tries"}.
+def may_ask(cfg: dict, model: str) -> bool:
+    """A model that can be billed is asked only once the owner's key has been seen to be on the
+    free tier (writer.billable_ok); a model with no paid tier may always be asked."""
+    return never_billed(model) or bool((cfg.get("writer") or {}).get("billable_ok"))
 
-    On the free tier the model is often "experiencing high demand" (503). That answer comes
-    back at once and uses none of the day's requests, so it is tried again a few times, a
-    little apart; only an answer from the model itself, or a refusal for quota, is counted."""
+
+def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, shape: str = "full", thinking: str | None = None, timeout: int = 240, tries: int = 3,
+                model: str | None = None, api: str = "interactions") -> dict:
+    """One request to the Gemini API. Never raises for an HTTP error: returns
+    {"status", "text", "usage", "model", "api", "shape", "seconds", "error", "tries", "extra"}.
+
+    On the free tier a model is often "experiencing high demand" (503). That answer uses none of
+    the day's requests, so it is tried again a few times, a little apart; only an answer from the
+    model itself, or a refusal, is counted."""
     w = cfg.get("writer") or {}
     model = model or writer_models(cfg)[0]
-    body: dict = {"model": model, "input": user, "store": False}
-    if shape == "bare":
-        body["input"] = f"{system}\n\n{user}" if system else user
-    else:
-        if system:
-            body["system_instruction"] = system
-        body["generation_config"] = {"thinking_level": thinking or w.get("thinking_level", "high")}
+    out = {"status": 0, "text": "", "usage": {}, "model": model, "api": api, "shape": shape, "seconds": 0.0, "error": "", "tries": 0, "extra": {}}
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
+        return {**out, "error": "not a model name"}
+    whole = f"{system}\n\n{user}" if system else user
+    if api == "generate":
+        url = f"{MODELS_URL}/{model}:generateContent"
+        body: dict = {"contents": [{"role": "user", "parts": [{"text": whole if shape == "bare" else user}]}]}
+        if shape != "bare" and system:
+            body["systemInstruction"] = {"parts": [{"text": system}]}
         if shape == "full":
-            body["generation_config"]["temperature"] = temperature
-            body["response_format"] = {"type": "text", "mime_type": "application/json"}
+            body["generationConfig"] = {"temperature": temperature, "responseMimeType": "application/json"}
+    else:
+        url = GEMINI_URL
+        body = {"model": model, "input": whole if shape == "bare" else user, "store": False}
+        if shape != "bare":
+            if system:
+                body["system_instruction"] = system
+            body["generation_config"] = {"thinking_level": thinking or w.get("thinking_level", "high")}
+            if shape == "full":
+                body["generation_config"]["temperature"] = temperature
+                body["response_format"] = {"type": "text", "mime_type": "application/json"}
     t0 = time.time()
-    out = {"status": 0, "text": "", "usage": {}, "model": model, "shape": shape, "seconds": 0.0, "error": "", "tries": 0}
     for n in range(1, tries + 1):
         out.update(tries=n, status=0, error="")
         try:
-            r = net.request("POST", GEMINI_URL, timeout=timeout, json=body,
+            r = net.request("POST", url, timeout=timeout, json=body,
                             headers={"Content-Type": "application/json", "x-goog-api-key": secrets.get("gemini_key") or ""})
         except Exception as e:                      # a timeout or a dropped connection
             out["error"] = secrets.redact(f"{type(e).__name__}: {e}")[:300]
@@ -152,62 +232,88 @@ def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, sha
     out["seconds"] = round(time.time() - t0, 1)
     if not out["status"] or out["status"] >= 500:
         return out
-    d = db.get("writer_calls") or {}
-    db.put("writer_calls", {"day": _day(), "n": (d.get("n", 0) if d.get("day") == _day() else 0) + 1})
+    by = writer_counts()
+    db.put("writer_calls", {"day": _day(), "by": {**by, model: by.get(model, 0) + 1}})
     try:
         j = r.json()
     except ValueError:
         j = {}
-    if r.status_code == 200:
-        out.update(text=gemini_text(j), usage=j.get("usage") or {}, model=j.get("model") or model)
+    if r.status_code == 200 and isinstance(j, dict):
+        out.update(text=generate_text(j) if api == "generate" else gemini_text(j), usage=j.get("usageMetadata" if api == "generate" else "usage") or {},
+                   model=j.get("modelVersion" if api == "generate" else "model") or model,
+                   extra={k: v for k, v in j.items() if k != "id" and isinstance(v, (str, int, float, bool)) and len(str(v)) < 80})
         if not out["text"]:
-            out["error"] = secrets.redact(f"no text in the answer (status {j.get('status')}): {json.dumps(j)[:300]}")
+            out["error"] = secrets.redact(f"no text in the answer: {json.dumps(j)[:300]}")
     else:
         out["error"] = secrets.redact(r.text)[:900]
     return out
 
 
 def gemini(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[dict, str]:
-    """The writer used by ask_cloud(): one request for JSON, within the writer's own daily limit.
+    """The writer used by ask_cloud(): one answer in JSON from the first model that gives one.
 
-    A request the API calls malformed (400) is sent again in a plainer shape, and the shape that
-    worked is remembered. A refusal for quota (429) stops the writer until the limit resets, so
-    no run keeps knocking; the factory then takes stories from the bundled ones."""
+    Each model is asked in the way it was last seen to accept (which API, how rich a request); a
+    request it calls malformed (400) is sent again in a plainer way. A model that is busy, unknown
+    or over its quota passes the turn to the next one, and one over its quota is left alone until
+    the quota resets, so no run keeps knocking. Models that can be billed are not asked at all
+    unless writer.billable_ok is set. When no model gives an answer the factory takes a bundled
+    story instead."""
+    w = cfg.get("writer") or {}
     if not secrets.get("gemini_key"):
         raise LLMUnavailable("no Gemini key on this machine")
     blocked = db.get("writer_blocked") or {}
     if blocked.get("until", "") > db.now():
         raise LLMUnavailable(f"Gemini is resting until {blocked['until']}: {blocked.get('why', '')[:160]}")
-    start = db.get("writer_shape", SHAPES[0])
-    last = None
+    rest, ways = db.get("writer_rest") or {}, db.get("writer_ways") or {}
+    t_end = time.time() + int(w.get("max_seconds", 360))
+    notes: list[str] = []
     for model in writer_models(cfg):
-        for shape in SHAPES[SHAPES.index(start) if start in SHAPES else 0:]:
-            used, cap = writer_calls(cfg)
+        if not may_ask(cfg, model):
+            notes.append(f"{model} is not asked: it can be billed and writer.billable_ok is off")
+            continue
+        if (rest.get(model) or {}).get("until", "") > db.now():
+            notes.append(f"{model} is resting until {rest[model]['until']}")
+            continue
+        start = tuple(ways.get(model) or LADDER[0])
+        last = None
+        for api, shape in LADDER[LADDER.index(start) if start in LADDER else 0:]:
+            if last is not None and last["status"] == 404 and api == last["api"]:
+                continue                            # this API does not know the model: on to the other one
+            used, cap = writer_calls(cfg, model)
             if used >= cap:
-                raise LLMUnavailable(f"the writer's own limit of {cap} requests a day is used up")
-            last = gemini_call(cfg, system, user, temperature, shape, model=model, tries=2)
-            if last["status"] == 400:
-                db.log("script", f"Gemini did not accept the '{shape}' request shape: {last['error'][:200]}", "warn")
+                notes.append(f"the writer's own limit of {cap} requests a day is used up for {model}"); last = None
+                break
+            if t_end - time.time() < 40:
+                notes.append("out of time for this run"); last = None
+                break
+            last = gemini_call(cfg, system, user, temperature, shape, model=model, api=api, tries=2, timeout=int(min(240, t_end - time.time())))
+            if last["status"] not in (400, 404):
+                break
+            db.log("script", f"{model} did not accept the '{shape}' request through {api} ({last['status']}): {last['error'][:200]}", "warn")
+        if last is None:
+            continue
+        if last["status"] == 200 and last["text"]:
+            try:
+                data = loose_json(last["text"])
+            except ValueError as e:
+                notes.append(f"{model}'s answer was not JSON ({e})")
                 continue
-            break
-        if last["status"] and last["status"] < 500 and last["status"] != 404:
-            break                                   # an answer or a refusal; only a busy or unknown model passes the turn on
+            if ways.get(model) != [last["api"], last["shape"]]:
+                db.put("writer_ways", {**ways, model: [last["api"], last["shape"]]})
+            return data, last["model"]
+        if last["status"] == 429:
+            daily = bool(re.search(r"per[\s_-]*day|daily", last["error"], re.I))
+            until = _next_reset() if daily else (datetime.now(timezone.utc) + timedelta(seconds=90)).isoformat(timespec="seconds")
+            rest[model] = {"until": until, "why": last["error"][:300]}
+            db.put("writer_rest", rest)
+            notes.append(f"{model}'s {'daily' if daily else 'per-minute'} limit is reached: {last['error'][:160]}")
+            continue
+        if last["status"] in (401, 403):
+            db.put("writer_blocked", {"until": (datetime.now(timezone.utc) + timedelta(hours=6)).isoformat(timespec="seconds"), "why": last["error"][:300]})
+            raise LLMUnavailable(f"Gemini refused the key ({last['status']}): {last['error'][:200]}")
+        notes.append(f"{model} answered {last['status'] or 'nothing'} after {last['tries']} tries: {last['error'][:160]}")
         db.log("script", f"{model} is busy or not available ({last['status'] or 'no answer'}); trying the next model", "warn")
-    if last["status"] == 429:
-        daily = bool(re.search(r"per[\s_-]*day|daily", last["error"], re.I))
-        until = _next_reset() if daily else (datetime.now(timezone.utc) + timedelta(seconds=90)).isoformat(timespec="seconds")
-        db.put("writer_blocked", {"until": until, "why": last["error"][:300]})
-        raise LLMUnavailable(f"Gemini's {'daily' if daily else 'per-minute'} limit is reached: {last['error'][:200]}")
-    if last["status"] in (401, 403):
-        db.put("writer_blocked", {"until": (datetime.now(timezone.utc) + timedelta(hours=6)).isoformat(timespec="seconds"), "why": last["error"][:300]})
-        raise LLMUnavailable(f"Gemini refused the key ({last['status']}): {last['error'][:200]}")
-    if last["status"] != 200 or not last["text"]:
-        raise LLMUnavailable(f"Gemini answered {last['status'] or 'nothing'} after {last['tries']} tries: {last['error'][:200]}")
-    db.put("writer_shape", last["shape"])
-    try:
-        return loose_json(last["text"]), last["model"]
-    except ValueError as e:
-        raise LLMUnavailable(f"Gemini's answer was not JSON: {e}")
+    raise LLMUnavailable("; ".join(notes) or "no model is configured")
 
 
 PROVIDERS: dict = {"gemini": gemini}      # name -> function(cfg, system, user, temperature) returning (dict, model name)

@@ -27,14 +27,17 @@ content:
 writer:
   enabled: false               # the cloud story writer. Off until stories it wrote have been read: ./factoryctl writer-probe
   provider: gemini             # Google's Gemini API with a key from AI Studio, in the secret FACTORY_GEMINI_KEY
-  models: [gemini-4-hydrogen, gemini-helium, gemini-3.8-flash]   # asked in this order; the next one only while the one before is busy.
-                               # Each has 5 requests a minute and 20 a day on the free tier (AI Studio > Rate limit, 24 Dec 2026).
+  models: [gemini-4-hydrogen, gemini-helium, gemini-3.8-flash]   # asked in this order; the next one only while the one before is busy,
+                               # unknown or over its quota. Free tier: 5 requests a minute and 20 a day each (AI Studio > Rate limit, 24 Dec 2026).
+  billable_ok: false           # Gemini models are charged for once the key's Google project has billing set up. They are asked only
+                               # with this set to true, which is done after the key has been seen on the "Free tier" in AI Studio.
+                               # Gemma models have no paid tier at all and may always be asked.
   thinking_level: high
   batch: 3                     # stories asked for in one request, because the free tier counts requests
-  max_calls_per_day: 12        # the writer's own limit, well under the 20 the free tier allows
+  max_calls_per_day: 12        # the writer's own limit for models that can be billed, well under the 20 the free tier allows
+  max_free_only_calls_per_day: 60   # its limit for models that cannot be billed (the free tier allows Gemma 14,400 a day)
+  max_seconds: 360             # the most time one run spends on the writer; after that the bundled stories are used
   when: after_bank             # after_bank = bundled stories first; first = writer first, bundled ones kept in reserve
-  # FREE ONLY while the key's Google project shows "Free tier" in AI Studio (no billing set up).
-  # With billing on, every request is charged. The writer test checks this before anything is switched on.
 
 llm:
   enabled: true                # false = use only the bundled hand-written scripts

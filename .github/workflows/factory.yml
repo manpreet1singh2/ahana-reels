@@ -149,7 +149,9 @@ jobs:
         run: |
           printf 'llm: {enabled: false}\nschedule: {engine: builtin}\n' > config/local.yaml
           if [ "$FACTORY_WRITER_PROBE" = "true" ]; then
-            ./factoryctl writer-probe > /dev/null     # the result goes to state/writer_probe.md
+            # The result goes to state/writer_probe.md. The test stops itself after 14 minutes;
+            # the limit here is a second guard, so that it can never stand in the way of a post.
+            timeout -k 10 960 ./factoryctl writer-probe > /dev/null || echo "The writer test stopped early."
             cat state/writer_probe.md >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi

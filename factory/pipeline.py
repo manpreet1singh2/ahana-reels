@@ -191,132 +191,250 @@ def cloud_run(cfg: dict) -> dict:
     return out
 
 
-PROBE_PAUSE = 61
+PROBE_PAUSE = 61            # a fresh minute for Google's per-minute limit
+PROBE_BUDGET = 14 * 60      # seconds the test may take at most
+PROBE_CLEAR = 6 * 60        # it ends this long before the next post is due (the posting run wakes five minutes before)
+PROBE_LEAST = 4 * 60        # with less time than this it does not start
+HELLO_ROUNDS, HELLO_PAUSE = 2, 30
+
+
+def probe_models(cfg: dict, names: list[str]) -> list[str]:
+    """The models the writer test asks: the configured ones, then the lighter free ones the key
+    lists (the two newest Flash-Lite and the two largest Gemma 4)."""
+    from . import llm
+
+    def lite(n: str) -> float:
+        m = re.fullmatch(r"gemini-(\d+(?:\.\d+)?)-flash-lite", n)
+        return float(m.group(1)) if m else 0
+
+    def gemma(n: str) -> int:
+        m = re.match(r"gemma-4-(\d+)b\b", n)
+        return int(m.group(1)) if m else 0
+
+    conf = llm.writer_models(cfg)
+    more = sorted((n for n in names if lite(n)), key=lite, reverse=True)[:2] + sorted((n for n in names if gemma(n)), key=gemma, reverse=True)[:2]
+    return conf + [n for n in more if n not in conf]
 
 
 def writer_probe(cfg: dict, out_dir=None) -> dict:
-    """A careful look at the cloud writer before it is switched on: does the key answer, which
-    request shape does the API accept, what do three stories written with the real instructions
-    look like, and is the key limited like the free tier. Posts nothing and queues nothing;
-    the result is written to state/writer_probe.md for a person to read."""
+    """A careful look at the cloud writer before it is switched on: is the key accepted, which
+    models answer, is the key limited like the free tier, and what do three stories written with
+    the real instructions look like. Posts nothing and queues nothing; the result is written to
+    state/writer_probe.md for a person to read."""
     from . import llm, secrets
-    w = cfg.get("writer") or {}
-    out: dict = {"at": db.now(), "model": None, "key": bool(secrets.get("gemini_key")), "calls": 0}
-    md = ["# Writer test", "", f"Run at {out['at']} UTC. Models asked, in order: {', '.join('`' + m + '`' for m in llm.writer_models(cfg))}. Nothing was posted or queued by this test.", ""]
+    due = (publisher.next_post_time(cfg) - datetime.now(timezone.utc)).total_seconds()
+    budget = PROBE_BUDGET if due <= 0 else min(PROBE_BUDGET, due - PROBE_CLEAR)     # the test never stands in the way of a post
+    t_end = time.time() + budget
+    left = lambda: t_end - time.time()
+    conf = llm.writer_models(cfg)
+    out: dict = {"at": db.now(), "key": bool(secrets.get("gemini_key")), "calls": 0, "answered": [], "hello": {}, "tracks": {}}
+    md = ["# Writer test", "", f"Run at {out['at']} UTC. Nothing was posted or queued by this test.", ""]
+    oks: dict[str, list[float]] = {}        # when each model accepted a request, for the per-minute count
+    d = pathlib.Path(out_dir) if out_dir else config.CODE / "state"
+    d.mkdir(parents=True, exist_ok=True)
 
-    def call(*a, **k):
-        out["calls"] += 1
-        return llm.gemini_call(cfg, *a, **k)
+    def save(more=()):
+        (d / "writer_probe.md").write_text(secrets.redact("\n".join(md + list(more))) + "\n")
 
     def finish():
-        used, cap = llm.writer_calls(cfg)
-        md.extend(["", f"Requests sent by this test: {out['calls']}. Requests counted today: {used} (the writer allows itself {cap} a day; the free tier allows this model 20)."])
-        d = pathlib.Path(out_dir) if out_dir else config.CODE / "state"
-        d.mkdir(parents=True, exist_ok=True)
-        (d / "writer_probe.md").write_text(secrets.redact("\n".join(md)) + "\n")
+        md.extend(["", f"Requests sent by this test: {out['calls']}, 'busy' answers included. Requests Google counted today, by model: {json.dumps(llm.writer_counts())}."])
+        save()
         return out
+
+    apis: dict[str, str] = {}               # the API each model answered through
+
+    def call(system, user, *, model, tries=1, timeout=60, **k):
+        k.setdefault("api", apis.get(model, "interactions"))
+        r = {"status": 0, "text": "", "usage": {}, "model": model, "api": k["api"], "shape": k.get("shape", "full"), "seconds": 0.0, "error": "the test ran out of time before this request", "tries": 0, "extra": {}}
+        for n in range(tries):
+            if left() < 20:
+                break
+            out["calls"] += 1
+            r = llm.gemini_call(cfg, system, user, model=model, tries=1, timeout=int(max(10, min(timeout, left() - 5))), **k)
+            r["tries"] = n + 1
+            if r["status"] == 200:
+                oks.setdefault(model, []).append(time.time())
+            if r["status"] and r["status"] < 500:
+                break
+            if n + 1 < tries:
+                time.sleep(max(0, min(llm.BUSY_WAIT, left() - 20)))
+        return r
 
     if not out["key"]:
         md.append("**No key.** The secret FACTORY_GEMINI_KEY is not set, so nothing could be tested.")
         return finish()
+    if budget < PROBE_LEAST:
+        out["skipped"] = True
+        md.append(f"**Not run.** The next post is due in {due / 60:.0f} minutes and the test has to be over {PROBE_CLEAR // 60} minutes before it. Start it again just after a post.")
+        return finish()
+    md[2] += f" Time allowed: {budget / 60:.1f} minutes" + (f", because the next post is due in {due / 60:.0f} minutes." if budget < PROBE_BUDGET else ".")
+    save(["", "_The test was cut off before it finished._"])
 
-    # 1. The plainest request there is, the same one as the quick-start example, to each model in
-    #    turn. The first one that answers is used for the rest of the test.
-    md += ["## 1. Does the key answer?", ""]
-    model = None
-    for m in llm.writer_models(cfg):
-        r = call("", "Explain how AI works in a few words", shape="bare", timeout=90, tries=3, model=m)
-        out.setdefault("hello", {})[m] = {k: r[k] for k in ("status", "seconds", "tries", "usage", "error")} | {"text": r["text"][:300]}
-        md += [f"- `{m}`: HTTP {r['status'] or '(no answer)'} in {r['seconds']} s after {r['tries']} tries (a 'high demand' answer is tried again)",
-               f"  - Answer: {r['text'][:300] or '(none)'}", f"  - Tokens: {json.dumps(r['usage'])[:300]}"] + ([f"  - Error: {r['error'][:400]}"] if r["error"] else [])
-        if r["status"] == 200 and r["text"]:
-            model = m; break
-    if not model:
+    # 0. The list of models asks no model anything: it tells a refused key from a busy model.
+    md += ["## 0. Is the key itself accepted?", ""]
+    lm = llm.gemini_models()
+    out["list"] = {"status": lm["status"], "count": len(lm["names"])}
+    if lm["status"] == 200:
+        text = [n for n in lm["names"] if n.startswith(("gemini-", "gemma-")) and not re.search(r"image|tts|audio|live|embed|robot|computer|veo|imagen|lyria", n)]
+        md += [f"- **Yes.** The list of models came back (HTTP 200, {len(lm['names'])} models). That request asks no model anything, so it works even while the models are busy.",
+               "- The configured models on that list: " + ", ".join(f"`{m}` {'yes' if m in lm['names'] else 'NO'}" for m in conf),
+               f"- Text models this key may ask: {', '.join(text)[:1800]}"]
+    elif lm["status"] in (400, 401, 403):
+        md += [f"- **No: Google refused the key (HTTP {lm['status']}).** {lm['error'][:400]}", "", "**Stopped here:** nothing else can work with a refused key."]
+        return finish()
+    else:
+        md.append(f"- Not known: the list of models did not come back (HTTP {lm['status'] or 'no answer'}). {lm['error'][:300]}")
+
+    # 1. The plainest request there is, the same one as the quick-start example, to each model.
+    cands = probe_models(cfg, lm["names"])
+    md += ["", "## 1. Which models answer?", "",
+           f"Asked: {', '.join('`' + m + '`' for m in cands)}. The plainest request there is (the quick-start example); a model that says it is busy is asked {HELLO_ROUNDS} times, {HELLO_PAUSE} s apart.", ""]
+    for rnd in range(HELLO_ROUNDS):
+        busy = [m for m in cands if m not in out["answered"] and (m not in out["hello"] or out["hello"][m]["status"] in (0, 500, 502, 503, 504))]
+        if not busy or (rnd and left() < 270):      # a second round only with time to spare for the rest
+            break
+        if rnd:
+            time.sleep(HELLO_PAUSE)
+        for m in busy:
+            r = call("", "Explain how AI works in a few words", model=m, shape="bare", timeout=30)
+            h = out["hello"].setdefault(m, {"statuses": []})
+            h["statuses"].append(r["status"])
+            if r["status"] in (400, 404):           # not served by the Interactions API: the same question through generateContent
+                h["interactions"] = f"HTTP {r['status']}: {r['error'][:240]}"
+                r = call("", "Explain how AI works in a few words", model=m, shape="bare", timeout=30, api="generate")
+                h["statuses"].append(r["status"])
+            h.update({k: r[k] for k in ("status", "seconds", "usage", "error", "extra", "api")}, text=r["text"][:300])
+            if r["status"] == 200 and r["text"]:
+                out["answered"].append(m); apis[m] = r["api"]
+    out["answered"].sort(key=cands.index)
+    for m in cands:
+        h = out["hello"].get(m) or {"statuses": [], "seconds": 0, "usage": {}, "error": "not asked", "extra": {}, "text": ""}
+        md.append(f"- `{m}`: {'**answered**' if m in out['answered'] else 'no answer'} (HTTP {', '.join(str(s or 'none') for s in h['statuses']) or '-'}; the last try took {h['seconds']} s"
+                  + (f"; through {h['api']}" if m in out["answered"] else "") + f"; the list says it supports: {', '.join(lm['methods'].get(m, [])) or 'not listed'})")
+        if h.get("interactions"):
+            md.append(f"  - The Interactions API said {h['interactions']}")
+        if h["text"]:
+            md += [f"  - Answer: {h['text']}", f"  - Tokens: {json.dumps(h['usage'])[:300]}", f"  - Other fields of the answer: {json.dumps(h['extra'])[:300]}"]
+        elif h["error"]:
+            md.append(f"  - Error: {h['error'][:400]}")
+    if not out["answered"]:
         md += ["", "**Stopped here:** no model answered, so the rest was not tried."]
         return finish()
-    out["model"] = model
-    md += ["", f"The rest of this test uses `{model}`.", ""]
-    _call = call
-    call = lambda *a, **k: _call(*a, **{"model": model, **k})
-    t0 = time.time()
+    billable = [m for m in out["answered"] if not llm.never_billed(m)]
+    main = next((m for m in billable if m in conf), None)
+    lite = next((m for m in billable if m not in conf), None)
+    gemma = next((m for m in out["answered"] if llm.never_billed(m)), None)
+    check = main or lite
+    save(["", "_The test was cut off before it finished._"])
 
-    # 2. How much of a full request the API accepts (system instruction, thinking level, JSON answers).
-    md += ["", "## 2. Which request shape is accepted?", ""]
-    shape = None
-    for sh in llm.SHAPES:
-        r = call("Reply with JSON only.", 'Return exactly {"ok": true}', shape=sh, thinking="low", timeout=90)
-        md.append(f"- `{sh}`: HTTP {r['status']} in {r['seconds']} s, answer: {r['text'][:80] or '(none)'}" + (f", error: {r['error'][:260]}" if r["error"] else ""))
-        if r["status"] == 200 and r["text"]:
-            shape = sh; break
-        if r["status"] != 400:
-            break
-    out["shape"] = shape
-    if not shape:
-        md += ["", "**Stopped here:** no request shape was accepted."]
-        return finish()
+    def shape_of(m):
+        """How much of a full request this model accepts (system instruction, thinking level, JSON answers)."""
+        lines, found = [], None
+        for sh in llm.SHAPES:
+            r = call("Reply with JSON only.", 'Return exactly {"ok": true}', model=m, shape=sh, thinking="low", timeout=60, tries=2)
+            lines.append(f"- Request shape `{sh}` through {r['api']}: HTTP {r['status'] or 'none'} in {r['seconds']} s, answer: {r['text'][:80] or '(none)'}" + (f", error: {r['error'][:260]}" if r["error"] else ""))
+            if r["status"] == 200 and r["text"]:
+                found = sh
+            if r["status"] != 400:
+                break
+        return found, lines
 
-    # 3. Is the key limited like the free tier? It takes 5 requests a minute for this model; a
-    #    project with billing takes far more. Tiny requests are sent until one is refused. This
-    #    comes before the story request, the only big one, so that a key with billing switched on
-    #    is noticed after a handful of tiny requests and nothing more is sent with it.
-    md += ["", "## 3. Is this key on the free tier?", ""]
-    seen, refused = [], None
-    while out["calls"] < 10:
-        r = call("", "Reply with the single word OK.", shape=shape if shape != "full" else "plain", thinking="low", timeout=60)
-        seen.append(r["status"])
-        if r["status"] == 429:
-            refused = r["error"]; break
-        if r["status"] != 200:
-            break
-    span = round(time.time() - t0)
-    out["tier"] = {"statuses": seen, "refused": bool(refused), "free_named": bool(refused and re.search(r"free", refused, re.I))}
-    md.append(f"- Answers to quick requests in a row: {seen} ({out['calls']} requests in all, within {span} seconds)")
-    if refused:
-        md += [f"- Refused after {len(seen) - 1} accepted: the limits of the free tier apply" + (" (Google's refusal names the free tier)." if out["tier"]["free_named"] else "."),
-               f"- Google's words: {refused[:600]}"]
-        # The refusal belongs to this test, not to the writer: do not leave the writer resting because of it.
-    elif seen and all(x == 200 for x in seen) and span > 55:
-        md.append("- Not conclusive: the requests were too slow to meet a per-minute limit.")
-    elif seen and all(x == 200 for x in seen):
-        md.append(f"- **{out['calls']} requests within a minute were all accepted. The free tier would have refused the sixth: this key's project very probably has billing switched on. Do not switch the writer on with this key.**")
+    # 2. Is the key limited like the free tier? The free tier takes a handful of requests a minute;
+    #    a project with billing takes far more. Tiny requests are sent until one is refused. This
+    #    comes before any story request to a model that can be billed, so that a key with billing
+    #    switched on is noticed after tiny requests and nothing big is sent with it.
+    md += ["", "## 2. Is this key on the free tier?", ""]
+    shapes: dict = {}
+    free, refused_at = None, 0.0
+    if not check:
+        md.append("- Not checked: no Gemini model answered, and Gemma has no limit that tells the two apart.")
     else:
-        md.append("- Not conclusive: a request failed for another reason.")
-    if not refused:
-        md += ["", "**Stopped here:** the stories were not requested, because the key did not show the limits of the free tier."]
-        return finish()
-    # 4. Three stories with the real instructions, and what the automatic checks say about each.
-    time.sleep(PROBE_PAUSE)          # a fresh minute after the refusal above
-    system, user = content.story_prompt(cfg, n=3)
-    r = call(system, user, shape=shape, timeout=300, tries=5)
-    out["stories"] = {"status": r["status"], "seconds": r["seconds"], "usage": r["usage"], "error": r["error"], "titles": [], "passed": 0}
-    md += ["", "## 4. Three stories written with the real instructions", "", f"- HTTP {r['status']} in {r['seconds']} s after {r['tries']} tries, tokens: {json.dumps(r['usage'])[:300]}"]
-    stories = []
-    if r["status"] == 200 and r["text"]:
-        try:
-            raw = llm.loose_json(r["text"])
-            stories = [content.tidy_story(x) for x in (raw.get("stories") if isinstance(raw.get("stories"), list) else [raw]) if isinstance(x, dict)]
-        except ValueError as e:
-            md += [f"- The answer was not JSON ({e}). First part of it:", "", "```", r["text"][:1500], "```"]
-    else:
-        md.append(f"- Error: {r['error'][:600]}")
+        lim = llm.free_rpm(check)
+        shapes[check], lines = shape_of(check)
+        md += [f"Checked with `{check}`: the free tier allows it {lim} requests a minute.", ""] + lines
+        seen, refused = [], None
+        while left() > 200 and len(seen) < lim + 3:
+            if len([t for t in oks.get(check, []) if t > time.time() - 58]) > lim:
+                break
+            r = call("", "Reply with the single word OK.", model=check, shape="plain" if shapes[check] in ("full", "plain") else "bare", thinking="low", timeout=30)
+            seen.append(r["status"])
+            if r["status"] == 429:
+                refused, refused_at = r["error"], time.time()
+            if r["status"] != 200:
+                break
+        within = len([t for t in oks.get(check, []) if t > time.time() - 58])
+        out["tier"] = {"model": check, "statuses": seen, "refused": bool(refused), "free_named": bool(refused and re.search(r"free", refused, re.I)), "accepted_in_a_minute": within}
+        md.append(f"- Answers to quick requests in a row: {seen}; accepted within the last minute, counting the ones above: {within}")
+        if refused:
+            free = True
+            md += ["- **Refused for quota: the limits of the free tier apply**" + (" (Google's refusal names the free tier)." if out["tier"]["free_named"] else "."), f"- Google's words: {refused[:600]}"]
+        elif within > lim:
+            free = False
+            md.append(f"- **{within} requests within a minute were all accepted. The free tier would have refused after {lim}: this key's project very probably has billing switched on. Do not use a Gemini model with this key.**")
+        else:
+            md.append("- Not conclusive: the requests were too slow to meet a per-minute limit, or one failed for another reason.")
+    if lm["status"] == 200 or gemma:
+        md.append("- Gemma models cannot be billed with any key: Google's price list has no paid tier for them (aistudio.google.com/docs/pricing, read 24 Dec 2026).")
+
+    # 3. Three stories with the real instructions from each kind of model that answered, and what
+    #    the automatic checks say about each story.
+    md += ["", "## 3. Three stories written with the real instructions", ""]
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
     others = bank + [json.loads(x["script"]) for x in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
-    for i, st in enumerate(stories, 1):
-        try:
-            problems = content.quality(st) or content.auto_problems(st, others)
-        except (KeyError, TypeError, IndexError) as e:
-            problems = [f"missing {e}"]
-        n, chars = sum(len(x["say"].split()) for x in st["scenes"]), sum(len(x["say"]) for x in st["scenes"])
-        out["stories"]["titles"].append(st["title"]); out["stories"]["passed"] += not problems
-        md += ["", f"### Story {i}: {st['title']}", "", f"- Automatic checks: {'passed' if not problems else 'REJECTED: ' + '; '.join(problems)}",
-               f"- {len(st['scenes'])} scenes, {n} spoken words, {chars} letters", f"- Opening card: {st.get('hook_text', '')}",
-               f"- Cast: " + ", ".join(f"{k} = {c.get('name', '')} ({c.get('look')})" for k, c in st["cast"].items()),
-               f"- Caption: {st['caption']}", f"- Caption (Roman): {st.get('caption_roman', '')}", f"- Twist, in the writer's words: {st.get('twist', '')}", ""]
-        md += [f"{j}. **{x['who']}**: {x['say']}" + (f"  _[on screen: {x['show']}]_" if x.get("show") else "") for j, x in enumerate(st["scenes"], 1)]
-    if stories:
-        others_titles = len(stories)
-        md += ["", f"{out['stories']['passed']} of {others_titles} passed the automatic checks. Whether the twists are any good is for a person to judge by reading them."]
+    system, user = content.story_prompt(cfg, n=3)
+    for m in [x for x in (gemma, main, lite) if x]:
+        tr = out["tracks"][m] = {"shape": shapes.get(m), "status": None, "seconds": 0, "titles": [], "passed": 0}
+        md += [f"### Written by `{m}`", ""]
+        if not llm.never_billed(m) and not free:
+            md += ["- Not asked: this model can be billed, and the key did not show the limits of the free tier.", ""]
+            continue
+        if left() < 150:
+            md += ["- Not asked: the test ran out of time.", ""]
+            continue
+        save(["", "_The test was cut off before it finished._"])
+        if m not in shapes:
+            shapes[m], lines = shape_of(m)
+            tr["shape"] = shapes[m]
+            md += lines
+        if m == check and refused_at:
+            time.sleep(max(0, min(refused_at + PROBE_PAUSE - time.time(), left() - 120)))      # a fresh minute after the refusal above
+        r = None
+        for sh, th in dict.fromkeys([(shapes[m] or "bare", None), (shapes[m] or "bare", "low"), ("bare", None)]):
+            r = call(system, user, model=m, shape=sh, thinking=th, timeout=240, tries=3)
+            if r["status"] != 400:
+                break
+            md.append(f"- Shape `{sh}`" + (f" with thinking {th}" if th else "") + f" was not accepted for the story request: {r['error'][:200]}")
+        tr.update(status=r["status"], seconds=r["seconds"], usage=r["usage"], error=r["error"])
+        md.append(f"- HTTP {r['status'] or 'none'} in {r['seconds']} s after {r['tries']} tries, shape `{r['shape']}` through {r['api']}, tokens: {json.dumps(r['usage'])[:400]}")
+        stories = []
+        if r["status"] == 200 and r["text"]:
+            try:
+                raw = llm.loose_json(r["text"])
+                stories = [content.tidy_story(s) for s in (raw.get("stories") if isinstance(raw.get("stories"), list) else [raw]) if isinstance(s, dict)]
+            except (ValueError, KeyError, TypeError, AttributeError) as e:
+                md += [f"- The answer could not be read as stories ({type(e).__name__}: {e}). First part of it:", "", "```", r["text"][:1500], "```"]
+        else:
+            md.append(f"- Error: {r['error'][:600]}")
+        for i, st in enumerate(stories, 1):
+            try:
+                problems = content.quality(st) or content.auto_problems(st, others)
+                n, chars = sum(len(s["say"].split()) for s in st["scenes"]), sum(len(s["say"]) for s in st["scenes"])
+                tr["titles"].append(st["title"]); tr["passed"] += not problems
+                md += ["", f"#### Story {i}: {st['title']}", "", f"- Automatic checks: {'passed' if not problems else 'REJECTED: ' + '; '.join(problems)}",
+                       f"- {len(st['scenes'])} scenes, {n} spoken words, {chars} letters", f"- Opening card: {st.get('hook_text', '')}",
+                       "- Cast: " + ", ".join(f"{k} = {c.get('name', '')} ({c.get('look')})" for k, c in st["cast"].items()),
+                       f"- Caption: {st['caption']}", f"- Caption (Roman): {st.get('caption_roman', '')}", f"- Twist, in the writer's words: {st.get('twist', '')}", ""]
+                md += [f"{j}. **{s['who']}**: {s['say']}" + (f"  _[on screen: {s['show']}]_" if s.get("show") else "") for j, s in enumerate(st["scenes"], 1)]
+            except (KeyError, TypeError, IndexError, AttributeError) as e:
+                md += ["", f"#### Story {i}", "", f"- REJECTED: not in the agreed form ({type(e).__name__}: {e}): {json.dumps(st, ensure_ascii=False)[:500]}"]
+        if stories:
+            md += ["", f"{tr['passed']} of {len(stories)} passed the automatic checks. Whether the twists are any good is for a person to judge by reading them."]
+        md.append("")
 
+    md += ["## In short", "", f"- Key accepted: {'yes' if lm['status'] == 200 or out['answered'] else 'not known'}",
+           f"- Models that answered: {', '.join(out['answered'])}; did not: {', '.join(m for m in cands if m not in out['answered']) or 'none'}",
+           "- Free tier: " + {True: "the limits of the free tier apply", False: "NOT shown; probably billing is on", None: "not shown either way"}[free]]
+    md += [f"- Stories by {m}: {t['passed']} of {len(t['titles'])} passed the automatic checks" + ("" if t["status"] else " (not asked)") for m, t in out["tracks"].items()]
     return finish()
 
 

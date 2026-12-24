@@ -314,16 +314,28 @@ def test_writer_first_keeps_the_bundled_stories_in_reserve(home, monkeypatch):
         (config.CODE / "content/two.json").unlink()
 
 
+GEMINIS = ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash"]      # models that a project with billing would be charged for
+
+
 class FakeGemini:
-    """Stands in for Google's Interactions API: answers from a plan, remembers what it was sent."""
-    def __init__(self, *plan):
-        self.plan, self.sent = list(plan), []
+    """Stands in for Google's Gemini API: answers from a plan, remembers what it was sent."""
+    KEY = "AQ.test-gemini-key-0123456789abcdef"
+
+    def __init__(self, *plan, names=(), list_status=200):
+        self.plan, self.sent, self.names, self.list_status, self.lists = list(plan), [], list(names), list_status, 0
 
     def __call__(self, method, url, **kw):
-        assert method == "POST" and url == llm.GEMINI_URL and kw["headers"]["x-goog-api-key"] == "AQ.test-gemini-key-0123456789abcdef"
-        self.sent.append(kw["json"])
-        status, body = self.plan.pop(0) if self.plan else (200, say("{}"))
-        return type("R", (), {"status_code": status, "text": body if isinstance(body, str) else json.dumps(body), "json": lambda s: json.loads(s.text)})()
+        assert kw["headers"]["x-goog-api-key"] == self.KEY and self.KEY not in url + str(kw.get("params"))      # the key travels in a header only
+        R = lambda status, body: type("R", (), {"status_code": status, "text": body if isinstance(body, str) else json.dumps(body), "json": lambda s: json.loads(s.text)})()
+        if method == "GET":
+            assert url == llm.MODELS_URL
+            self.lists += 1
+            return R(self.list_status, {"models": [{"name": "models/" + n, "supportedGenerationMethods": ["generateContent"]} for n in self.names]} if self.list_status == 200
+                     else {"error": {"code": self.list_status, "message": "API key not valid. Please pass a valid API key.", "status": "INVALID_ARGUMENT"}})
+        assert method == "POST" and (url == llm.GEMINI_URL or (url.startswith(llm.MODELS_URL + "/") and url.endswith(":generateContent")))
+        old_api = url != llm.GEMINI_URL                                   # generateContent names the model in the address
+        self.sent.append(dict(kw["json"], model=url.rsplit("/", 1)[-1].split(":")[0], api="generate") if old_api else kw["json"])
+        return R(*(self.plan.pop(0) if self.plan else (200, gsay("{}") if old_api else say("{}"))))
 
 
 def say(text, old=False):
@@ -334,14 +346,20 @@ def say(text, old=False):
             "steps": [{"type": "thought", "content": []}, {"type": "model_output", "content": [{"type": "text", "text": text}]}]}
 
 
-def gem(monkeypatch, *plan):
-    monkeypatch.setenv("FACTORY_GEMINI_KEY", "AQ.test-gemini-key-0123456789abcdef"); monkeypatch.setattr(llm, "BUSY_WAIT", 0)
-    g = FakeGemini(*plan); monkeypatch.setattr(net, "request", g)
+def gsay(text):
+    """A successful answer from the older generateContent API, thinking included."""
+    return {"candidates": [{"content": {"role": "model", "parts": [{"text": "let me think", "thought": True}, {"text": text}]}, "finishReason": "STOP"}],
+            "usageMetadata": {"totalTokenCount": 11}, "modelVersion": "gemma-4-31b-it"}
+
+
+def gem(monkeypatch, *plan, **kw):
+    monkeypatch.setenv("FACTORY_GEMINI_KEY", FakeGemini.KEY); monkeypatch.setattr(llm, "BUSY_WAIT", 0)
+    g = FakeGemini(*plan, **kw); monkeypatch.setattr(net, "request", g)
     return g
 
 
 def test_gemini_reads_both_answer_shapes_and_sends_what_the_api_documents(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True)
+    cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=GEMINIS)
     g = gem(monkeypatch, (200, say('```json\n{"a": 1}\n```')), (200, say('{"b": 2}', old=True)))
     assert llm.ask_cloud(cfg, "SYSTEM", "USER") == ({"a": 1}, "gemini-4-hydrogen")
     assert llm.ask_cloud(cfg, "SYSTEM", "USER")[0] == {"b": 2}
@@ -354,73 +372,204 @@ def test_gemini_reads_both_answer_shapes_and_sends_what_the_api_documents(home, 
 
 
 def test_gemini_falls_back_to_a_plainer_request_and_remembers_it(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True)
+    cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=GEMINIS[:1])
     g = gem(monkeypatch, (400, {"error": {"message": "Unknown name response_format"}}), (200, say('{"ok": true}')), (200, say('{"ok": true}')))
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True} and llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True}
     assert "response_format" in g.sent[0] and "response_format" not in g.sent[1] and "temperature" not in g.sent[1]["generation_config"]
-    assert "response_format" not in g.sent[2] and len(g.sent) == 3 and db.get("writer_shape") == "plain"       # the second story did not waste a request
-    g.plan = [(400, "bad"), (400, "bad"), (200, say('here it is: {"ok": 1}'))]; db.put("writer_shape", "full")
+    assert "response_format" not in g.sent[2] and len(g.sent) == 3 and db.get("writer_ways") == {"gemini-4-hydrogen": ["interactions", "plain"]}    # the second story did not waste a request
+    g.plan = [(400, "bad"), (400, "bad"), (200, say('here it is: {"ok": 1}'))]; db.put("writer_ways", {})
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 1} and g.sent[-1] == {"model": "gemini-4-hydrogen", "input": "S\n\nU", "store": False}
 
 
+def test_a_model_the_newer_api_does_not_serve_is_asked_through_the_older_one(home, monkeypatch):
+    cfg = config.load(); cfg["writer"].update(enabled=True, models=["gemma-4-31b-it"])
+    no = (400, {"error": {"message": "gemma-4-31b-it is not supported by the Interactions API"}})
+    g = gem(monkeypatch, no, no, no, (200, gsay('{"ok": 5}')), (200, gsay('```json\n{"ok": 6}\n```')))
+    assert llm.ask_cloud(cfg, "S", "U") == ({"ok": 5}, "gemma-4-31b-it") and llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 6}      # the thinking part is left out
+    assert [b.get("api") for b in g.sent] == [None, None, None, "generate", "generate"] and db.get("writer_ways") == {"gemma-4-31b-it": ["generate", "full"]}
+    assert g.sent[3] == {"contents": [{"role": "user", "parts": [{"text": "U"}]}], "systemInstruction": {"parts": [{"text": "S"}]},
+                         "generationConfig": {"temperature": .95, "responseMimeType": "application/json"}, "model": "gemma-4-31b-it", "api": "generate"}
+    db.put("writer_ways", {}); g.sent.clear()
+    g.plan = [(404, {"error": {"message": "not found"}}), (400, "no system instruction"), (400, "still no"), (200, gsay('{"ok": 7}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 7}                    # unknown to the newer API: straight to the older one, down to its plainest request
+    assert [b.get("api") for b in g.sent] == [None, "generate", "generate", "generate"] and g.sent[-1]["contents"][0]["parts"][0]["text"] == "S\n\nU" and "systemInstruction" not in g.sent[-1]
+    assert llm.gemini_call(cfg, "", "hi", model="x/../y")["error"] == "not a model name" and len(g.sent) == 4      # nothing odd goes into the address
+
+
+def test_a_model_that_can_be_billed_is_not_asked_until_the_owner_says_so(home, monkeypatch):
+    cfg = config.load(); cfg["writer"].update(enabled=True, models=GEMINIS)
+    g = gem(monkeypatch)
+    assert llm.cloud_ready(cfg) == (False, "every configured model can be billed and writer.billable_ok is off")
+    cfg["writer"]["models"] = ["gemini-4-hydrogen", "gemma-4-31b-it", "gemini-3.5-flash-lite"]
+    assert llm.cloud_ready(cfg) == (True, "gemini")
+    g.plan = [(200, say('{"ok": 1}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 1} and [b["model"] for b in g.sent] == ["gemma-4-31b-it"]      # Gemma has no paid tier; the others were not asked
+    g.plan = [(503, "busy"), (503, "busy")]
+    with pytest.raises(llm.LLMUnavailable, match="gemini-4-hydrogen is not asked.*gemma-4-31b-it answered 503.*gemini-3.5-flash-lite is not asked"):
+        llm.ask_cloud(cfg, "S", "U")
+    assert {b["model"] for b in g.sent} == {"gemma-4-31b-it"}
+    # Its own daily limit is separate from the small one kept for models that can be billed.
+    cfg["writer"].update(max_calls_per_day=1, max_free_only_calls_per_day=3, billable_ok=True)
+    assert llm.writer_calls(cfg, "gemma-4-31b-it") == (1, 3) and llm.writer_calls(cfg, "gemini-4-hydrogen") == (0, 1) and llm.writer_counts() == {"gemma-4-31b-it": 1}
+    g.plan = [(200, say('{"ok": 2}')), (200, say('{"ok": 3}')), (200, say('{"ok": 4}')), (200, say('{"ok": 5}'))]
+    assert [llm.ask_cloud(cfg, "S", "U")[1] and g.sent[-1]["model"] for _ in range(3)] == ["gemini-4-hydrogen", "gemma-4-31b-it", "gemma-4-31b-it"]
+    with pytest.raises(llm.LLMUnavailable, match="own limit of 1 requests a day is used up for gemini-4-hydrogen.*own limit of 3 requests a day is used up for gemma-4-31b-it"):
+        llm.ask_cloud(cfg, "S", "U")
+    assert len(g.plan) == 1
+
+
 def test_gemini_rests_after_a_refusal_and_keeps_to_its_own_daily_limit(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True, max_calls_per_day=3)
-    key = "AQ.test-gemini-key-0123456789abcdef"
-    g = gem(monkeypatch, (429, {"error": {"message": f"Quota exceeded for metric generate_requests_per_model_per_day, limit 20, free_tier. key={key}"}}))
+    cfg = config.load(); cfg["writer"].update(enabled=True, max_calls_per_day=3, billable_ok=True, models=GEMINIS[:1])
+    key = FakeGemini.KEY
+    daily = (429, {"error": {"message": f"Quota exceeded for metric generate_requests_per_model_per_day, limit 20, free_tier. key={key}"}})
+    g = gem(monkeypatch, daily)
     with pytest.raises(llm.LLMUnavailable, match="daily limit"):
         llm.ask_cloud(cfg, "S", "U")
     with pytest.raises(llm.LLMUnavailable, match="resting"):               # no second request until the limit resets
         llm.ask_cloud(cfg, "S", "U")
-    assert len(g.sent) == 1 and db.get("writer_blocked")["until"] > db.now() and key not in json.dumps(db.get("writer_blocked"))
-    db.put("writer_blocked", {}); g.plan = [(200, say('{"n": 1}')), (200, say('{"n": 2}'))]
+    assert len(g.sent) == 1 and db.get("writer_rest")["gemini-4-hydrogen"]["until"] > db.now() and key not in json.dumps(db.get("writer_rest"))
+    cfg["writer"]["models"] = GEMINIS[:2]; g.plan = [(200, say('{"n": 0}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 0} and g.sent[-1]["model"] == "gemini-helium"       # the next model has a day of its own
+    cfg["writer"]["models"] = GEMINIS[:1]; db.put("writer_rest", {}); db.put("writer_calls", {})
+    g.plan = [(200, say('{"n": 1}')), (200, say('{"n": 2}')), (429, {"error": {"message": "Too many requests per minute"}})]
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 1} and llm.ask_cloud(cfg, "S", "U")[0] == {"n": 2}
-    with pytest.raises(llm.LLMUnavailable, match="own limit of 3"):        # three requests were sent today: the writer stops by itself
+    with pytest.raises(llm.LLMUnavailable, match="per-minute limit"):
         llm.ask_cloud(cfg, "S", "U")
-    assert len(g.sent) == 3
+    from datetime import datetime, timedelta, timezone
+    assert db.get("writer_rest")["gemini-4-hydrogen"]["until"] < (datetime.now(timezone.utc) + timedelta(minutes=3)).isoformat()     # a short rest only
+    db.put("writer_rest", {})
+    with pytest.raises(llm.LLMUnavailable, match="own limit of 3"):        # three requests were counted today: the writer stops by itself
+        llm.ask_cloud(cfg, "S", "U")
+    assert len(g.sent) == 5
     g.plan = [(403, {"error": {"message": "API key not valid"}})]; db.put("writer_calls", {})
     with pytest.raises(llm.LLMUnavailable, match="refused the key"):
         llm.ask_cloud(cfg, "S", "U")
     assert db.get("writer_blocked")["until"] > db.now()
+    with pytest.raises(llm.LLMUnavailable, match="resting until"):         # a refused key stops every model for a while
+        llm.ask_cloud(cfg, "S", "U")
 
 
 def test_gemini_tries_again_when_google_is_busy_and_does_not_count_those_tries(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True)
+    cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=GEMINIS)
     assert llm.writer_models(cfg) == ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash"]
     busy = (503, {"error": {"message": "gemini-4-hydrogen is currently experiencing high demand", "code": "service_unavailable"}})
     g = gem(monkeypatch, busy, (200, say('{"ok": true}')))                  # busy once, then the same model answers
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True} and [b["model"] for b in g.sent] == ["gemini-4-hydrogen"] * 2 and llm.writer_calls(cfg)[0] == 1
-    g.plan = [busy, busy, (404, {"error": {"message": "model not found"}}), (200, say('{"ok": 3}'))]   # busy twice, the next one unknown: the third is asked
-    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 3} and [b["model"] for b in g.sent[2:]] == ["gemini-4-hydrogen"] * 2 + ["gemini-helium", "gemini-3.8-flash"]
+    unknown = (404, {"error": {"message": "model not found"}})
+    g.plan = [busy, busy, unknown, unknown, (200, say('{"ok": 3}'))]         # busy twice, the next one unknown to both APIs: the third is asked
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 3} and [b["model"] for b in g.sent[2:]] == ["gemini-4-hydrogen"] * 2 + ["gemini-helium"] * 2 + ["gemini-3.8-flash"]
     used = llm.writer_calls(cfg)[0]
     g.plan = [busy] * 6
     with pytest.raises(llm.LLMUnavailable, match="503 after 2 tries"):      # every model busy: the bundled stories are used this hour
         llm.ask_cloud(cfg, "S", "U")
-    assert llm.writer_calls(cfg)[0] == used and not db.get("writer_blocked") and not g.plan     # nothing counted, and the next run may try again
+    assert llm.writer_calls(cfg)[0] == used and not db.get("writer_blocked") and not db.get("writer_rest") and not g.plan     # nothing counted, and the next run may try again
+    monkeypatch.setattr(llm.time, "time", lambda t=[0.0]: t.__setitem__(0, t[0] + 200) or t[0])       # a clock that jumps: the run's time for the writer is over
+    g.plan = [busy] * 6
+    with pytest.raises(llm.LLMUnavailable, match="out of time"):
+        llm.ask_cloud(cfg, "S", "U")
+    assert len(g.plan) >= 4                                                  # it did not go on knocking
+
+
+NAMES = ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.8-flash-image", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite",
+         "gemini-3.5-flash-lite-preview", "gemma-4-31b-it", "gemma-4-26b-a4b-it", "gemma-4-e4b-it", "gemma-3-27b-it", "text-embedding-005"]
+
+
+def test_the_writer_test_asks_lighter_free_models_too_and_knows_which_can_never_be_billed(home, monkeypatch):
+    from factory import pipeline
+    cfg = config.load()
+    assert pipeline.probe_models(cfg, NAMES) == ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemma-4-26b-a4b-it"]
+    assert pipeline.probe_models(cfg, []) == llm.writer_models(cfg)                                    # no list: only the configured ones
+    assert llm.never_billed("gemma-4-31b-it") and not llm.never_billed("gemini-3.5-flash-lite") and not llm.never_billed("gemini-4-hydrogen")
+    assert (llm.free_rpm("gemini-4-hydrogen"), llm.free_rpm("gemini-3.5-flash-lite"), llm.free_rpm("gemma-4-31b-it")) == (5, 15, 30)
+    g = gem(monkeypatch, names=NAMES)
+    r = llm.gemini_models()
+    assert (r["status"], r["names"], r["error"]) == (200, sorted(NAMES), "") and r["methods"]["gemma-4-31b-it"] == ["generateContent"] and g.lists == 1 and not g.sent
+    g = gem(monkeypatch, list_status=400)
+    r = llm.gemini_models()
+    assert r["status"] == 400 and r["names"] == [] and "API key not valid" in r["error"]
 
 
 def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, monkeypatch, tmp_path):
     from factory import pipeline
-    monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0)
-    cfg = config.load(); cfg["content"].update(kind="story", bank="stories_hi.json")
-    three = json.dumps({"stories": [_raw(STORIES[5]), dict(_raw(STORIES[6]), twist=""), _raw(STORIES[7])]}, ensure_ascii=False)
+    monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0); monkeypatch.setattr(pipeline, "HELLO_PAUSE", 0)
+    cfg = config.load(); cfg["content"].update(kind="story", bank="five.json")
+    (config.CODE / "content/five.json").write_text(json.dumps(STORIES[:5], ensure_ascii=False))       # the stories below are new to this bank
+    try:
+        _probe_cases(cfg, monkeypatch, tmp_path, pipeline)
+    finally:
+        (config.CODE / "content/five.json").unlink()
+
+
+def _probe_cases(cfg, monkeypatch, tmp_path, pipeline):
+    three = lambda a, b, c: json.dumps({"stories": [_raw(STORIES[a]), dict(_raw(STORIES[b]), twist=""), _raw(STORIES[c])]}, ensure_ascii=False)
     busy = (503, {"error": {"message": "experiencing high demand", "code": "service_unavailable"}})
-    start = [busy, busy, busy, (200, say("AI learns patterns from data.")), (400, {"error": {"message": "Unknown name"}}), (200, say('{"ok": true}'))]
+    no = (400, {"error": {"message": "Unknown name"}})
+    hi, ok = (200, say("AI learns patterns from data.")), (200, say('{"ok": true}'))
     refusal = (429, {"error": {"message": "Quota exceeded: generate_content_free_tier_requests, limit: 5"}})
-    g = gem(monkeypatch, *start, (200, say("OK")), (200, say("OK")), refusal, (200, say(three)))
+    md = lambda: (tmp_path / "state/writer_probe.md").read_text()
+    g = gem(monkeypatch,
+            busy, hi, busy, hi, hi, hi, hi,             # first round: hydrogen and 3.8 flash are busy
+            busy, busy,                                 # second round: still busy
+            no, ok,                                     # helium takes the plain request shape, not the full one
+            (200, say("OK")), (200, say("OK")), refusal,          # the fifth accepted request in the minute is the last one
+            no, no, ok, (200, say("```json\n" + three(5, 6, 7) + "\n```")),     # Gemma: only the bare shape, and a fenced answer
+            (200, say(three(8, 9, 10))),                # helium
+            ok, no, (200, say(three(11, 12, 13))),      # flash-lite: full shape, but not with thinking 'high'
+            names=NAMES)
     out = pipeline.writer_probe(cfg, tmp_path / "state")
-    md = (tmp_path / "state/writer_probe.md").read_text()
-    assert out["model"] == "gemini-helium" and out["hello"]["gemini-4-hydrogen"]["status"] == 503 and all(b["model"] == "gemini-helium" for b in g.sent[3:])
-    assert out["shape"] == "plain" and out["stories"]["titles"] == [STORIES[5]["title"], STORIES[6]["title"], STORIES[7]["title"]]
-    assert out["tier"] == {"statuses": [200, 200, 429], "refused": True, "free_named": True} and "limits of the free tier apply" in md
-    assert "REJECTED" in md and STORIES[5]["scenes"][3]["say"] in md and "AQ.test" not in md
-    assert not db.q("SELECT 1 FROM reels") and "exactly 3 stories" in g.sent[-1]["system_instruction"]     # nothing queued; the real instructions were used
-    # A key that is never refused is taken for a billed one: the big story request is not sent with it.
-    g = gem(monkeypatch, *start, *[(200, say("OK"))] * 12)
+    assert out["list"] == {"status": 200, "count": len(NAMES)} and not g.plan
+    assert out["answered"] == ["gemini-helium", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemma-4-26b-a4b-it"]
+    assert out["hello"]["gemini-4-hydrogen"]["statuses"] == [503, 503] and out["hello"]["gemini-helium"]["statuses"] == [200]
+    assert out["tier"] == {"model": "gemini-helium", "statuses": [200, 200, 429], "refused": True, "free_named": True, "accepted_in_a_minute": 4} and "limits of the free tier apply" in md()
+    assert list(out["tracks"]) == ["gemma-4-31b-it", "gemini-helium", "gemini-3.5-flash-lite"]
+    assert [t["shape"] for t in out["tracks"].values()] == ["bare", "plain", "full"] and [t["passed"] for t in out["tracks"].values()] == [2, 2, 2]
+    assert out["tracks"]["gemma-4-31b-it"]["titles"] == [STORIES[5]["title"], STORIES[6]["title"], STORIES[7]["title"]]
+    assert md().count("REJECTED") == 3 and STORIES[5]["scenes"][3]["say"] in md() and STORIES[12]["scenes"][2]["say"] in md() and "AQ.test" not in md() and "cut off" not in md()
+    asked = [b for b in g.sent if "exactly 3 stories" in (b.get("system_instruction") or b["input"])]
+    assert [b["model"] for b in asked] == ["gemma-4-31b-it", "gemini-helium", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]     # the real instructions, once each
+    assert "system_instruction" not in asked[0] and asked[-1]["generation_config"]["thinking_level"] == "low"
+    assert not db.q("SELECT 1 FROM reels")                                                       # nothing queued
+    # A key that is never refused is taken for a billed one: no story is asked of a model that can be billed.
+    g = gem(monkeypatch, hi, hi, hi, ok, *[(200, say("OK"))] * 12, list_status=500)
     out = pipeline.writer_probe(cfg, tmp_path / "state")
-    assert out["tier"]["refused"] is False and "stories" not in out and out["calls"] == 10 and len(g.sent) == 12     # 3 busy tries are one call
-    assert "billing switched on" in (tmp_path / "state/writer_probe.md").read_text() and not any("stories" in str(b.get("system_instruction")) for b in g.sent)
+    assert out["tier"]["refused"] is False and out["tier"]["accepted_in_a_minute"] == 6 and len(g.sent) == 8 and out["tracks"]["gemini-4-hydrogen"]["status"] is None
+    assert "billing switched on" in md() and "can be billed" in md() and not any("exactly 3 stories" in str(b) for b in g.sent)
+    # The same key may still ask Gemma, which has no paid tier at all.
+    g = gem(monkeypatch, hi, busy, busy, busy, busy, hi, busy, *[busy] * 5,              # hydrogen and gemma-31b answer; the other five are asked twice
+            ok, *[(200, say("OK"))] * 4, no, no, ok, (200, say(three(5, 6, 7))), names=NAMES)
+    out = pipeline.writer_probe(cfg, tmp_path / "state")
+    assert out["answered"] == ["gemini-4-hydrogen", "gemma-4-31b-it"] and out["tier"]["refused"] is False
+    assert out["tracks"]["gemini-4-hydrogen"]["status"] is None and out["tracks"]["gemma-4-31b-it"]["passed"] == 2 and not g.plan
+    # Only Gemma answers, and only through the older API: the stories are still asked for, and the free tier is not judged.
+    db.put("writer_calls", {})
+    g = gem(monkeypatch, busy, busy, busy, no, (200, gsay("AI finds patterns.")), busy, busy, busy,
+            no, no, (200, gsay('{"ok": true}')), (200, gsay(three(5, 6, 7))), names=GEMINIS + ["gemma-4-31b-it"])
+    out = pipeline.writer_probe(cfg, tmp_path / "state")
+    assert out["answered"] == ["gemma-4-31b-it"] and out["hello"]["gemma-4-31b-it"]["api"] == "generate" and "tier" not in out and not g.plan
+    assert out["tracks"] == {"gemma-4-31b-it": {**out["tracks"]["gemma-4-31b-it"], "shape": "bare", "status": 200, "passed": 2}}
+    assert [b.get("api") for b in g.sent[3:5] + g.sent[8:]] == [None] + ["generate"] * 5 and "through generate" in md() and "Not checked" in md()
+    assert "exactly 3 stories" in g.sent[-1]["contents"][0]["parts"][0]["text"] and llm.writer_counts() == {"gemma-4-31b-it": 6}     # busy answers are not counted
+    # A refused key stops the test before any model is asked.
+    g = gem(monkeypatch, list_status=400)
+    out = pipeline.writer_probe(cfg, tmp_path / "state")
+    assert out["list"]["status"] == 400 and not g.sent and "refused the key" in md()
+    # No model answers: nothing more is tried.
+    g = gem(monkeypatch, *[busy] * 14, names=NAMES)
+    out = pipeline.writer_probe(cfg, tmp_path / "state")
+    assert out["answered"] == [] and len(g.sent) == 14 and "no model answered" in md() and "tier" not in out
+    # Close to a post the test does not start, and with a little time it keeps to what it has.
+    from datetime import datetime, timedelta, timezone
+    from factory import publisher
+    monkeypatch.setattr(publisher, "next_post_time", lambda c: datetime.now(timezone.utc) + timedelta(minutes=9))
+    g = gem(monkeypatch, names=NAMES)
+    out = pipeline.writer_probe(cfg, tmp_path / "state")
+    assert out.get("skipped") and not g.sent and not g.lists and "Not run" in md()
+    monkeypatch.setattr(publisher, "next_post_time", lambda c: datetime.now(timezone.utc) + timedelta(minutes=10.4))
+    g = gem(monkeypatch, *[busy] * 7, names=NAMES)
+    out = pipeline.writer_probe(cfg, tmp_path / "state")
+    assert not out.get("skipped") and len(g.sent) == 7 and "Time allowed: 4.4 minutes" in md()      # one round only: too little time for a second
     monkeypatch.delenv("FACTORY_GEMINI_KEY")
-    assert pipeline.writer_probe(cfg, tmp_path / "state")["key"] is False and "No key" in (tmp_path / "state/writer_probe.md").read_text()
+    assert pipeline.writer_probe(cfg, tmp_path / "state")["key"] is False and "No key" in md()
 
 
 def test_written_story_checks():
