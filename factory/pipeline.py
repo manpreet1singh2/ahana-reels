@@ -220,6 +220,7 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         md.append("**No key.** The secret FACTORY_GEMINI_KEY is not set, so nothing could be tested.")
         return finish()
 
+    t0 = time.time()
     # 1. The plainest request there is, the same one as the quick-start example.
     r = call("", "Explain how AI works in a few words", shape="bare", timeout=90)
     out["hello"] = {k: r[k] for k in ("status", "seconds", "model", "usage", "error")} | {"text": r["text"][:300]}
@@ -244,13 +245,41 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         md += ["", "**Stopped here:** no request shape was accepted."]
         return finish()
 
-    # 3. Three stories with the real instructions, and what the automatic checks say about each.
-    if out["calls"] >= 4:
-        time.sleep(PROBE_PAUSE)      # a fresh minute, so the story request is not the one that meets the per-minute limit
+    # 3. Is the key limited like the free tier? It takes 5 requests a minute for this model; a
+    #    project with billing takes far more. Tiny requests are sent until one is refused. This
+    #    comes before the story request, the only big one, so that a key with billing switched on
+    #    is noticed after a handful of tiny requests and nothing more is sent with it.
+    md += ["", "## 3. Is this key on the free tier?", ""]
+    seen, refused = [], None
+    while out["calls"] < 10:
+        r = call("", "Reply with the single word OK.", shape=shape if shape != "full" else "plain", thinking="low", timeout=60)
+        seen.append(r["status"])
+        if r["status"] == 429:
+            refused = r["error"]; break
+        if r["status"] != 200:
+            break
+    span = round(time.time() - t0)
+    out["tier"] = {"statuses": seen, "refused": bool(refused), "free_named": bool(refused and re.search(r"free", refused, re.I))}
+    md.append(f"- Answers to quick requests in a row: {seen} ({out['calls']} requests in all, within {span} seconds)")
+    if refused:
+        md += [f"- Refused after {len(seen) - 1} accepted: the limits of the free tier apply" + (" (Google's refusal names the free tier)." if out["tier"]["free_named"] else "."),
+               f"- Google's words: {refused[:600]}"]
+        # The refusal belongs to this test, not to the writer: do not leave the writer resting because of it.
+    elif seen and all(x == 200 for x in seen) and span > 55:
+        md.append("- Not conclusive: the requests were too slow to meet a per-minute limit.")
+    elif seen and all(x == 200 for x in seen):
+        md.append(f"- **{out['calls']} requests within a minute were all accepted. The free tier would have refused the sixth: this key's project very probably has billing switched on. Do not switch the writer on with this key.**")
+    else:
+        md.append("- Not conclusive: a request failed for another reason.")
+    if not refused:
+        md += ["", "**Stopped here:** the stories were not requested, because the key did not show the limits of the free tier."]
+        return finish()
+    # 4. Three stories with the real instructions, and what the automatic checks say about each.
+    time.sleep(PROBE_PAUSE)          # a fresh minute after the refusal above
     system, user = content.story_prompt(cfg, n=3)
     r = call(system, user, shape=shape, timeout=300)
     out["stories"] = {"status": r["status"], "seconds": r["seconds"], "usage": r["usage"], "error": r["error"], "titles": [], "passed": 0}
-    md += ["", "## 3. Three stories written with the real instructions", "", f"- HTTP {r['status']} in {r['seconds']} s, tokens: {json.dumps(r['usage'])[:300]}"]
+    md += ["", "## 4. Three stories written with the real instructions", "", f"- HTTP {r['status']} in {r['seconds']} s, tokens: {json.dumps(r['usage'])[:300]}"]
     stories = []
     if r["status"] == 200 and r["text"]:
         try:
@@ -278,27 +307,6 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         others_titles = len(stories)
         md += ["", f"{out['stories']['passed']} of {others_titles} passed the automatic checks. Whether the twists are any good is for a person to judge by reading them."]
 
-    # 4. Is the key limited like the free tier? The free tier takes 5 requests a minute for this
-    #    model; a project with billing takes far more. Tiny requests are sent until one is refused.
-    md += ["", "## 4. Is this key on the free tier?", ""]
-    seen, refused = [], None
-    for _ in range(8):
-        r = call("", "Reply with the single word OK.", shape=shape if shape != "full" else "plain", thinking="low", timeout=60)
-        seen.append(r["status"])
-        if r["status"] == 429:
-            refused = r["error"]; break
-        if r["status"] != 200:
-            break
-    out["tier"] = {"statuses": seen, "refused": bool(refused), "free_named": bool(refused and re.search(r"free", refused, re.I))}
-    md.append(f"- Answers to quick requests in a row: {seen}")
-    if refused:
-        md += [f"- Refused after {len(seen) - 1} accepted: the limits of the free tier apply" + (" (Google's refusal names the free tier)." if out["tier"]["free_named"] else "."),
-               f"- Google's words: {refused[:600]}"]
-        # The refusal belongs to this test, not to the writer: do not leave the writer resting because of it.
-    elif seen and all(x == 200 for x in seen):
-        md.append(f"- **{len(seen)} quick requests were all accepted. The free tier would have refused the sixth: this key's project very probably has billing switched on. Do not switch the writer on with this key.**")
-    else:
-        md.append("- Not conclusive: a request failed for another reason.")
     return finish()
 
 

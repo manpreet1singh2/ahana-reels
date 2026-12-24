@@ -388,17 +388,20 @@ def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, mo
     monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0)
     cfg = config.load(); cfg["content"].update(kind="story", bank="stories_hi.json")
     three = json.dumps({"stories": [_raw(STORIES[5]), dict(_raw(STORIES[6]), twist=""), _raw(STORIES[7])]}, ensure_ascii=False)
-    plan = [(200, say("AI learns patterns from data.")), (400, {"error": {"message": "Unknown name"}}), (200, say('{"ok": true}')), (200, say(three))]
-    g = gem(monkeypatch, *plan, *[(200, say("OK"))] * 5, (429, {"error": {"message": "Quota exceeded: generate_content_free_tier_requests, limit: 5"}}))
+    start = [(200, say("AI learns patterns from data.")), (400, {"error": {"message": "Unknown name"}}), (200, say('{"ok": true}'))]
+    refusal = (429, {"error": {"message": "Quota exceeded: generate_content_free_tier_requests, limit: 5"}})
+    g = gem(monkeypatch, *start, (200, say("OK")), (200, say("OK")), refusal, (200, say(three)))
     out = pipeline.writer_probe(cfg, tmp_path / "state")
     md = (tmp_path / "state/writer_probe.md").read_text()
     assert out["shape"] == "plain" and out["stories"]["titles"] == [STORIES[5]["title"], STORIES[6]["title"], STORIES[7]["title"]]
-    assert out["tier"] == {"statuses": [200] * 5 + [429], "refused": True, "free_named": True} and "limits of the free tier apply" in md
+    assert out["tier"] == {"statuses": [200, 200, 429], "refused": True, "free_named": True} and "limits of the free tier apply" in md
     assert "REJECTED" in md and STORIES[5]["scenes"][3]["say"] in md and "AQ.test" not in md
-    assert not db.q("SELECT 1 FROM reels") and "exactly 3 stories" in g.sent[3]["system_instruction"]      # nothing queued; the real instructions were used
-    g = gem(monkeypatch, *plan, *[(200, say("OK"))] * 8)
+    assert not db.q("SELECT 1 FROM reels") and "exactly 3 stories" in g.sent[-1]["system_instruction"]     # nothing queued; the real instructions were used
+    # A key that is never refused is taken for a billed one: the big story request is not sent with it.
+    g = gem(monkeypatch, *start, *[(200, say("OK"))] * 12)
     out = pipeline.writer_probe(cfg, tmp_path / "state")
-    assert out["tier"]["refused"] is False and "billing switched on" in (tmp_path / "state/writer_probe.md").read_text()
+    assert out["tier"]["refused"] is False and "stories" not in out and out["calls"] == 10 and len(g.sent) == 10
+    assert "billing switched on" in (tmp_path / "state/writer_probe.md").read_text() and not any("stories" in str(b.get("system_instruction")) for b in g.sent)
     monkeypatch.delenv("FACTORY_GEMINI_KEY")
     assert pipeline.writer_probe(cfg, tmp_path / "state")["key"] is False and "No key" in (tmp_path / "state/writer_probe.md").read_text()
 
