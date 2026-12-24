@@ -1,11 +1,12 @@
 import json
 import os
 import re
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pytest
 
-from factory import config, content, db, identity, llm, music, net, render, voice
+from factory import config, content, db, identity, llm, music, net, render, secrets, voice
 
 BANK = json.loads((config.CODE / "content/starter_scripts.json").read_text())
 HAVE = (config.MODELS / "kokoro-v1.0.int8.onnx").exists()
@@ -362,7 +363,7 @@ def gem(monkeypatch, *plan, free=None, **kw):
 
 
 def test_gemini_reads_both_answer_shapes_and_sends_what_the_api_documents(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=GEMINIS)
+    cfg = config.load(); cfg["writer"].update(provider="gemini", enabled=True, billable_ok=True, models=GEMINIS)
     g = gem(monkeypatch, (200, say('```json\n{"a": 1}\n```')), (200, say('{"b": 2}', old=True)), free=True)
     assert llm.ask_cloud(cfg, "SYSTEM", "USER") == ({"a": 1}, "gemini-4-hydrogen")
     assert llm.ask_cloud(cfg, "SYSTEM", "USER")[0] == {"b": 2}
@@ -375,7 +376,7 @@ def test_gemini_reads_both_answer_shapes_and_sends_what_the_api_documents(home, 
 
 
 def test_gemini_falls_back_to_a_plainer_request_and_remembers_it(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=GEMINIS[:1])
+    cfg = config.load(); cfg["writer"].update(provider="gemini", enabled=True, billable_ok=True, models=GEMINIS[:1])
     g = gem(monkeypatch, (400, {"error": {"message": "Unknown name response_format"}}), (200, say('{"ok": true}')), (200, say('{"ok": true}')), free=True)
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True} and llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True}
     assert "response_format" in g.sent[0] and "response_format" not in g.sent[1] and "temperature" not in g.sent[1]["generation_config"]
@@ -385,7 +386,7 @@ def test_gemini_falls_back_to_a_plainer_request_and_remembers_it(home, monkeypat
 
 
 def test_a_model_the_newer_api_does_not_serve_is_asked_through_the_older_one(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True, models=["gemma-4-31b-it"])
+    cfg = config.load(); cfg["writer"].update(provider="gemini", enabled=True, models=["gemma-4-31b-it"])
     no = (400, {"error": {"message": "gemma-4-31b-it is not supported by the Interactions API"}})
     g = gem(monkeypatch, no, no, no, (200, gsay('{"ok": 5}')), (200, gsay('```json\n{"ok": 6}\n```')))
     assert llm.ask_cloud(cfg, "S", "U") == ({"ok": 5}, "gemma-4-31b-it") and llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 6}      # the thinking part is left out
@@ -400,7 +401,7 @@ def test_a_model_the_newer_api_does_not_serve_is_asked_through_the_older_one(hom
 
 
 def test_a_model_that_can_be_billed_is_not_asked_until_the_owner_says_so(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True, models=GEMINIS)
+    cfg = config.load(); cfg["writer"].update(provider="gemini", enabled=True, models=GEMINIS)
     g = gem(monkeypatch)
     assert llm.cloud_ready(cfg) == (False, "every configured model can be billed and writer.billable_ok is off")
     cfg["writer"]["models"] = ["gemini-4-hydrogen", "gemma-4-31b-it", "gemini-3.5-flash-lite"]
@@ -422,7 +423,7 @@ def test_a_model_that_can_be_billed_is_not_asked_until_the_owner_says_so(home, m
 
 
 def test_the_free_tier_is_checked_once_a_day_before_a_model_that_can_be_billed_is_asked(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=["gemini-3.5-flash-lite", "gemma-4-31b-it"])
+    cfg = config.load(); cfg["writer"].update(provider="gemini", enabled=True, billable_ok=True, models=["gemini-3.5-flash-lite", "gemma-4-31b-it"])
     okay = (200, say("OK"))
     refusal = (429, {"error": {"message": "Rate limit exceeded for model gemini-3.5-flash-lite (limit: 15 requests per minute on Free Tier). Please retry in 41s", "code": "too_many_requests"}})
     g = gem(monkeypatch, *[okay] * 15, refusal, (200, say('{"by": "gemma"}')))
@@ -446,7 +447,7 @@ def test_the_free_tier_is_checked_once_a_day_before_a_model_that_can_be_billed_i
 
 
 def test_gemini_rests_after_a_refusal_and_keeps_to_its_own_daily_limit(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True, max_calls_per_day=3, billable_ok=True, models=GEMINIS[:1])
+    cfg = config.load(); cfg["writer"].update(provider="gemini", enabled=True, max_calls_per_day=3, billable_ok=True, models=GEMINIS[:1])
     key = FakeGemini.KEY
     daily = (429, {"error": {"message": f"Quota exceeded for metric generate_requests_per_model_per_day, limit 20, free_tier. key={key}"}})
     g = gem(monkeypatch, daily, free=True)
@@ -477,7 +478,7 @@ def test_gemini_rests_after_a_refusal_and_keeps_to_its_own_daily_limit(home, mon
 
 
 def test_gemini_tries_again_when_google_is_busy_and_does_not_count_those_tries(home, monkeypatch):
-    cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=GEMINIS)
+    cfg = config.load(); cfg["writer"].update(provider="gemini", enabled=True, billable_ok=True, models=GEMINIS)
     assert llm.writer_models(cfg) == ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash"]
     busy = (503, {"error": {"message": "gemini-4-hydrogen is currently experiencing high demand", "code": "service_unavailable"}})
     g = gem(monkeypatch, busy, (200, say('{"ok": true}')), free=True)       # busy once, then the same model answers
@@ -503,7 +504,7 @@ NAMES = ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.8-f
 
 def test_the_writer_test_asks_lighter_free_models_too_and_knows_which_can_never_be_billed(home, monkeypatch):
     from factory import pipeline
-    cfg = config.load(); cfg["writer"].pop("probe_models", None)
+    cfg = config.load(); cfg["writer"].pop("probe_models", None); cfg["writer"]["provider"] = "gemini"
     assert pipeline.probe_models(cfg, NAMES) == ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemma-4-26b-a4b-it"]
     assert pipeline.probe_models(cfg, []) == llm.writer_models(cfg)                                    # no list: only the configured ones
     assert pipeline.probe_models({"writer": {"probe_models": ["gemma-4-31b-it"]}}, NAMES) == ["gemma-4-31b-it"]      # or exactly the ones it is told
@@ -521,7 +522,7 @@ def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, mo
     from factory import pipeline
     monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0); monkeypatch.setattr(pipeline, "HELLO_PAUSE", 0)
     cfg = config.load(); cfg["content"].update(kind="story", bank="five.json")
-    cfg["writer"].update(probe_models=None, probe_stories=3, lean_prompt=False, probe_timeout=120)      # the general case: every model the key lists, three stories each
+    cfg["writer"].update(provider="gemini", probe_models=None, probe_stories=3, lean_prompt=False, probe_timeout=120)      # the general case: every model the key lists, three stories each
     (config.CODE / "content/five.json").write_text(json.dumps(STORIES[:5], ensure_ascii=False))       # the stories below are new to this bank
     try:
         _probe_cases(cfg, monkeypatch, tmp_path, pipeline)
@@ -611,6 +612,197 @@ def _probe_cases(cfg, monkeypatch, tmp_path, pipeline):
     assert not out.get("skipped") and len(g.sent) == 7 and "Time allowed: 4.4 minutes" in md()      # one round only: too little time for a second
     monkeypatch.delenv("FACTORY_GEMINI_KEY")
     assert pipeline.writer_probe(cfg, tmp_path / "state")["key"] is False and "No key" in md()
+
+
+# ---------------------------------------------------------------- Groq: two keys, the second one a spare
+K1, K2 = "gsk_" + "a1B2" * 13, "gsk_" + "z9Y8" * 13
+GROQ_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+FREE = {"x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-requests": "97", "x-ratelimit-reset-requests": "14m24s",
+        "x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "3650", "x-ratelimit-reset-tokens": "32.6s"}
+PAID = {**FREE, "x-ratelimit-limit-requests": "500000", "x-ratelimit-limit-tokens": "250000"}
+
+
+def chat(text, finish="stop", tokens=4200):
+    """A successful answer from Groq's chat API."""
+    return {"id": "chatcmpl-1", "object": "chat.completion", "model": "openai/gpt-oss-120b", "usage": {"prompt_tokens": 2300, "completion_tokens": tokens - 2300, "total_tokens": tokens},
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": finish}]}
+
+
+class FakeGroq:
+    """Stands in for Groq. Answers come from a plan, in order; each key answers with its plan's limits in the headers."""
+    def __init__(self, *plan, paid=(), bare=(), dead=()):
+        self.plan, self.sent, self.lists, self.paid, self.bare, self.dead = list(plan), [], [], set(paid), set(bare), set(dead)
+
+    def __call__(self, method, url, **kw):
+        auth = kw["headers"]["Authorization"]
+        assert auth.startswith("Bearer gsk_") and "gsk_" not in url
+        key = {K1: "groq_key", K2: "groq_key_2"}[auth[7:]]
+        R = lambda status, body, headers: type("R", (), {"status_code": status, "headers": headers, "text": body if isinstance(body, str) else json.dumps(body), "json": lambda s: json.loads(s.text)})()
+        if method == "GET":
+            assert url == llm.GROQ_MODELS_URL
+            self.lists.append(key)
+            return R(401, {"error": {"message": "Invalid API Key", "code": "invalid_api_key"}}, {}) if key in self.dead else R(200, {"data": [{"id": m} for m in GROQ_MODELS + ["whisper-large-v3"]]}, {})
+        assert method == "POST" and url == llm.GROQ_URL
+        self.sent.append(dict(kw["json"], key=key))
+        if key in self.dead:
+            return R(401, {"error": {"message": "Invalid API Key", "code": "invalid_api_key"}}, {})
+        a = self.plan.pop(0) if self.plan else (200, chat("{}"))
+        if isinstance(a, Exception):
+            raise a
+        status, body, *extra = a
+        limits = {} if key in self.bare else PAID if key in self.paid else FREE
+        return R(status, body, {"Content-Type": "application/json", **(limits if status in (200, 429) else {}), **(extra[0] if extra else {})})
+
+
+def groq(monkeypatch, *plan, keys=(K1, K2), **kw):
+    for name, value in zip(("FACTORY_GROQ_KEY", "FACTORY_GROQ_KEY_2"), keys):
+        monkeypatch.setenv(name, value)
+    g = FakeGroq(*plan, **kw); monkeypatch.setattr(net, "request", g)
+    cfg = config.load(); cfg["writer"].update(provider="groq", enabled=True, pause_s=0)
+    return g, cfg
+
+
+def test_groq_sends_what_the_api_documents_and_counts_what_it_used(home, monkeypatch):
+    g, cfg = groq(monkeypatch, (200, chat('{"a": 1}')), (200, chat('```json\n{"b": 2}\n```')))
+    assert llm.cloud_ready(cfg) == (True, "groq") and llm.groq_keys() == ["groq_key", "groq_key_2"]
+    assert llm.ask_cloud(cfg, "SYSTEM says JSON", "USER") == ({"a": 1}, "openai/gpt-oss-120b (Groq)") and llm.ask_cloud(cfg, "S", "U")[0] == {"b": 2}
+    b = g.sent[0]
+    assert b == {"model": "openai/gpt-oss-120b", "messages": [{"role": "system", "content": "SYSTEM says JSON"}, {"role": "user", "content": "USER"}], "max_completion_tokens": 4000,
+                 "temperature": .95, "response_format": {"type": "json_object"}, "reasoning_effort": "medium", "include_reasoning": False, "key": "groq_key"}
+    assert llm.groq_used() == (2, 8400) and db.get("groq_calls")["by"] == {"groq_key": 2} and not g.lists        # the main key did all of it
+    assert llm.groq_plan(cfg, FREE) is True and llm.groq_plan(cfg, PAID) is False and llm.groq_plan(cfg, {}) is None
+    assert "gsk_" not in secrets.redact(f"key {K1} and Bearer {K2}") and "gsk_" not in json.dumps(db.get("groq_calls"))
+    monkeypatch.delenv("FACTORY_GROQ_KEY"); monkeypatch.delenv("FACTORY_GROQ_KEY_2")
+    assert llm.cloud_ready(cfg) == (False, "no Groq key on this machine")
+
+
+def test_groq_goes_to_the_next_model_and_to_a_plainer_request(home, monkeypatch):
+    busy = (503, {"error": {"message": "Service unavailable"}})
+    g, cfg = groq(monkeypatch, busy, (200, chat('{"by": "qwen"}')))
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"by": "qwen"}                 # the first model gave an error: the second one, with the same key
+    assert [(b["model"], b["key"]) for b in g.sent] == [("openai/gpt-oss-120b", "groq_key"), ("qwen/qwen3.8-27b", "groq_key")]
+    assert g.sent[1]["reasoning_format"] == "hidden" and "include_reasoning" not in g.sent[1]            # each family's own way to keep the thinking out
+    g.sent.clear(); g.plan = [(400, {"error": {"message": "unknown field reasoning_effort"}}), (200, chat('{"ok": 1}')), (200, chat('{"ok": 2}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 1} and llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 2}
+    assert "reasoning_effort" in g.sent[0] and "reasoning_effort" not in g.sent[1] and "response_format" in g.sent[1] and "reasoning_effort" not in g.sent[2] and len(g.sent) == 3
+    g.sent.clear(); g.plan = [(200, chat('{"cut": "off', finish="length")), (200, chat('{"whole": true}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"whole": True} and g.sent[1]["model"] == "qwen/qwen3.8-27b"   # an answer cut short is not a story
+
+
+def test_the_spare_groq_key_takes_over_when_the_main_one_fails(home, monkeypatch):
+    # Groq refuses the main key: the spare one answers, and the main one is left alone for six hours.
+    g, cfg = groq(monkeypatch, (200, chat('{"n": 1}')), (200, chat('{"n": 2}')), dead={"groq_key"})
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 1} and [b["key"] for b in g.sent] == ["groq_key", "groq_key_2"]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 2} and [b["key"] for b in g.sent] == ["groq_key", "groq_key_2", "groq_key_2"]
+    st = db.get("groq_state")
+    assert st["keys"]["groq_key"]["kind"] == "refused" and "gsk_" not in json.dumps(st) and db.one("SELECT 1 x FROM events WHERE level='error' AND message LIKE 'Groq refused the main Groq key%'")
+    # Later the main key works again: it is the first one asked once its rest is over.
+    g.dead.clear(); db.put("groq_state", {})
+    g.plan = [(200, chat('{"n": 3}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 3} and g.sent[-1]["key"] == "groq_key"
+    # Errors and a dead line on every model of the main key: the spare one is asked too.
+    g.sent.clear(); g.plan = [(500, "oops"), OSError("connection reset"), (200, chat('{"n": 4}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 4} and [(b["key"], b["model"]) for b in g.sent] == [("groq_key", GROQ_MODELS[0]), ("groq_key", GROQ_MODELS[1]), ("groq_key_2", GROQ_MODELS[0])]
+    # With one key only there is nowhere to go, and nothing is invented.
+    g2, cfg2 = groq(monkeypatch, (500, "oops"), (500, "oops"), keys=(K1, ""))
+    with pytest.raises(llm.LLMUnavailable, match="answered 500"):
+        llm.ask_cloud(cfg2, "S", "U")
+    assert [b["key"] for b in g2.sent] == ["groq_key"] * 2
+
+
+def test_the_spare_groq_key_is_not_used_to_get_around_a_rate_limit(home, monkeypatch):
+    limit = lambda wait: (429, {"error": {"message": "Rate limit reached for model in organization org_x on tokens per minute (TPM): Limit 8000", "code": "rate_limit_exceeded"}}, {"retry-after": wait})
+    g, cfg = groq(monkeypatch, limit("31.5"), (200, chat('{"by": "second model"}')))
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"by": "second model"} and [b["key"] for b in g.sent] == ["groq_key"] * 2     # another model has a limit of its own, on the same account
+    until = db.get("groq_state")["limits"]["groq_key|openai/gpt-oss-120b"]["until"]
+    assert db.now() < until < (datetime.now(timezone.utc) + timedelta(seconds=40)).isoformat()
+    g.sent.clear(); g.plan = [limit("600")]
+    with pytest.raises(llm.LLMUnavailable, match="at its limit until.*reached a rate limit.*the spare key is not used to get around a limit"):
+        llm.ask_cloud(cfg, "S", "U")
+    assert [(b["key"], b["model"]) for b in g.sent] == [("groq_key", "qwen/qwen3.8-27b")]           # the first model was still resting; the spare key was not touched
+    with pytest.raises(llm.LLMUnavailable, match="the spare key is not used"):
+        llm.ask_cloud(cfg, "S", "U")
+    assert len(g.sent) == 1                                                                          # and nobody knocks while both models rest
+    db.put("groq_state", {}); g.plan = [(200, chat('{"again": 1}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"again": 1} and g.sent[-1]["key"] == "groq_key"      # the limit is over: the main key again
+    # The writer's own daily limits keep both keys together under what one Free account allows.
+    cfg["writer"]["groq"].update(max_calls_per_day=llm.groq_used()[0])
+    with pytest.raises(llm.LLMUnavailable, match="own limit of .* Groq requests a day"):
+        llm.ask_cloud(cfg, "S", "U")
+    cfg["writer"]["groq"].update(max_calls_per_day=40, max_tokens_per_day=llm.groq_used()[1])
+    with pytest.raises(llm.LLMUnavailable, match="Groq tokens a day"):
+        llm.ask_cloud(cfg, "S", "U")
+    assert cfg["writer"]["groq"]["max_calls_per_day"] < cfg["writer"]["groq"]["free_requests_per_day"] and config.load()["writer"]["groq"]["max_tokens_per_day"] < 200000
+
+
+def test_a_groq_key_on_a_paid_plan_is_set_aside_at_once(home, monkeypatch):
+    g, cfg = groq(monkeypatch, (200, chat('{"paid": true}')), (200, chat('{"free": true}')), paid={"groq_key"})
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"free": True}                 # the main key's limits are a paid plan's: its answer is not used, the spare key's is
+    assert [b["key"] for b in g.sent] == ["groq_key", "groq_key_2"] and db.get("groq_state")["keys"]["groq_key"]["kind"] == "plan"
+    assert db.one("SELECT 1 x FROM events WHERE level='error' AND message LIKE '%is set aside for a week%paid plan%'")
+    g.plan = [(200, chat('{"n": 2}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 2} and [b["key"] for b in g.sent] == ["groq_key", "groq_key_2", "groq_key_2"]     # not asked again
+    # No limits in the answer: the plan cannot be told, and the key is not used either.
+    db.put("groq_state", {})
+    g, cfg = groq(monkeypatch, (200, chat('{"x": 1}')), (200, chat('{"x": 2}')), bare={"groq_key", "groq_key_2"})
+    with pytest.raises(llm.LLMUnavailable, match="no limits to check the plan by.*no limits to check the plan by"):
+        llm.ask_cloud(cfg, "S", "U")
+    assert len(g.sent) == 2
+
+
+def test_the_writer_asks_groq_for_one_story_at_a_time(home, monkeypatch):
+    g, cfg = groq(monkeypatch, (200, chat(json.dumps(_raw(STORIES[5]), ensure_ascii=False))), (200, chat(json.dumps({"stories": [_raw(STORIES[6])]}, ensure_ascii=False))))
+    cfg["content"].update(kind="story", bank="two.json"); cfg["writer"]["when"] = "first"
+    (config.CODE / "content/two.json").write_text(json.dumps(STORIES[:2], ensure_ascii=False))
+    try:
+        made = content.make_scripts(cfg, 3)
+        rows = [db.one("SELECT title,source FROM reels WHERE id=?", r) for r in made]
+        assert [r["source"] for r in rows] == ["written by openai/gpt-oss-120b (Groq)"] * 2 + ["bundled script"]      # two requests a run; the third story comes from the reserve
+        assert len(g.sent) == 2 and all("Reply with ONE JSON object and nothing else" in b["messages"][0]["content"] for b in g.sent)      # one story a request
+        assert STORIES[0]["caption"] not in g.sent[0]["messages"][1]["content"] and STORIES[0]["title"] in g.sent[0]["messages"][1]["content"]     # the shorter instructions
+    finally:
+        (config.CODE / "content/two.json").unlink()
+
+
+def test_groq_probe_reads_the_plan_and_sample_stories(home, monkeypatch, tmp_path):
+    from factory import pipeline
+    monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0)
+    story = lambda i: (200, chat(json.dumps(_raw(STORIES[i]), ensure_ascii=False)))
+    okay = (200, chat("OK", tokens=60))
+    md = lambda: (tmp_path / "state/writer_probe.md").read_text()
+    g, cfg = groq(monkeypatch, okay, okay, okay, okay, story(5), story(6), story(7), story(5), (200, chat("sorry, no story")))
+    cfg["content"].update(kind="story", bank="five.json")
+    (config.CODE / "content/five.json").write_text(json.dumps(STORIES[:5], ensure_ascii=False))
+    try:
+        out = pipeline.writer_probe(cfg, tmp_path / "state")
+        assert g.lists == ["groq_key", "groq_key_2"] and [k["plan"] for k in out["keys"].values()] == [True, True] and not g.plan
+        small = g.sent[:4]
+        assert [(b["key"], b["model"]) for b in small] == [("groq_key", m) for m in GROQ_MODELS] + [("groq_key_2", m) for m in GROQ_MODELS]
+        assert all("response_format" not in b and b["max_completion_tokens"] == 300 and b["reasoning_effort"] == "low" for b in small)
+        assert [(s["key"], s["model"], s["passed"]) for s in out["stories"]] == [("groq_key", GROQ_MODELS[0], True), ("groq_key", GROQ_MODELS[1], True), ("groq_key_2", GROQ_MODELS[0], True),
+                                                                              ("groq_key", GROQ_MODELS[0], False), ("groq_key", GROQ_MODELS[1], False)]     # a repeat and a non-story are caught
+        assert "**Free plan**" in md() and "100 requests a day (97 left)" in md() and STORIES[6]["scenes"][2]["say"] in md() and "could not be read as a story" in md()
+        assert "3 of 5 passed" in md() and "gsk_" not in md() and "on the Free plan" in md() and not db.q("SELECT 1 FROM reels")         # nothing queued
+        # The spare key on a paid plan: said plainly, and no story is asked for with it.
+        db.put("groq_calls", {})
+        g, cfg2 = groq(monkeypatch, okay, okay, okay, story(5), story(6), story(7), story(8), paid={"groq_key_2"})
+        cfg2["content"].update(kind="story", bank="five.json")
+        out = pipeline.writer_probe(cfg2, tmp_path / "state")
+        assert [k["plan"] for k in out["keys"].values()] == [True, False] and {s["key"] for s in out["stories"]} == {"groq_key"} and len(out["stories"]) == 4
+        assert "NOT the Free plan" in md() and "accepted, but NOT on the Free plan (not used)" in md() and len(g.sent) == 3 + 4
+        # A key Groq does not accept, and the same key pasted twice.
+        g, cfg3 = groq(monkeypatch, okay, okay, story(5), story(6), story(7), story(8), dead={"groq_key_2"})
+        cfg3["content"].update(kind="story", bank="five.json")
+        out = pipeline.writer_probe(cfg3, tmp_path / "state")
+        assert out["keys"]["groq_key_2"]["accepted"] is False and "**not accepted** (HTTP 401)" in md() and all(b["key"] == "groq_key" for b in g.sent)
+        g, cfg4 = groq(monkeypatch, keys=(K1, K1))
+        monkeypatch.setattr(net, "request", lambda method, url, **kw: FakeGroq.__call__(g, method, url, **{**kw, "headers": kw["headers"]}))
+        assert pipeline.writer_probe(dict(cfg4, content=cfg["content"]), tmp_path / "state").get("same") and "Both secrets hold the same key" in md()
+        monkeypatch.delenv("FACTORY_GROQ_KEY"); monkeypatch.delenv("FACTORY_GROQ_KEY_2")
+        out = pipeline.writer_probe(cfg, tmp_path / "state")
+        assert "not set" in md() and "no Groq key is set" in md() and out["calls"] == 0
+    finally:
+        (config.CODE / "content/five.json").unlink()
 
 
 def test_the_shorter_instructions_keep_the_rules_and_the_example_but_not_the_premises(home):

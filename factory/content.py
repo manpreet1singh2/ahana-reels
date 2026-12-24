@@ -5,6 +5,7 @@ import difflib
 import hashlib
 import json
 import re
+import time
 from urllib.parse import quote
 
 from . import avatar, config, db, llm, net
@@ -284,28 +285,36 @@ def _from_bank(cfg: dict, n: int, is_test: bool) -> list[str]:
 
 
 def _from_writer(cfg: dict, n: int) -> list[str]:
-    """One request to the cloud writer for a batch of stories; every one that passes the checks is queued."""
+    """Stories from the cloud writer; every one that passes the checks is queued. One request a
+    run by default (writer.requests_per_run), `batch` stories in it. A service that counts tokens
+    by the minute gets one story a request and a pause before the next request."""
+    w = cfg.get("writer") or {}
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
     others = bank + [json.loads(r["script"]) for r in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
-    want = max(n, int((cfg.get("writer") or {}).get("batch", 3)))
+    batch = int(w.get("batch", 3))
     made: list[str] = []
-    try:
-        stories, model = write_stories(cfg, want)
-    except llm.LLMUnavailable as e:
-        db.log("script", f"cloud writer: {e}", "warn")
-        return made
-    for s in stories:
+    for i in range(int(w.get("requests_per_run", 1))):
+        if len(made) >= n:
+            break
+        if i:
+            time.sleep(float(w.get("pause_s", 61)))
         try:
-            problems = quality(s) or auto_problems(s, others)
-        except (KeyError, TypeError, IndexError) as e:
-            problems = [f"draft was missing {e}"]
-        if problems:
-            db.log("script", f"draft '{str(s.get('title'))[:30]}' dropped: {'; '.join(problems)[:200]}", "warn")
-            continue
-        rid = save(s, f"written by {model}")
-        if rid:
-            made.append(rid); others.append(s)
-            db.log("script", f"new story written: '{s['title']}' ({model})")
+            stories, model = write_stories(cfg, batch if w.get("batch_fixed") else max(n - len(made), batch))
+        except llm.LLMUnavailable as e:
+            db.log("script", f"cloud writer: {e}", "warn")
+            break
+        for s in stories:
+            try:
+                problems = quality(s) or auto_problems(s, others)
+            except (KeyError, TypeError, IndexError) as e:
+                problems = [f"draft was missing {e}"]
+            if problems:
+                db.log("script", f"draft '{str(s.get('title'))[:30]}' dropped: {'; '.join(problems)[:200]}", "warn")
+                continue
+            rid = save(s, f"written by {model}")
+            if rid:
+                made.append(rid); others.append(s)
+                db.log("script", f"new story written: '{s['title']}' ({model})")
     return made
 
 

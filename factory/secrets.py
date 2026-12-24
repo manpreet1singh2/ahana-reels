@@ -5,7 +5,7 @@ import os
 import re
 
 SERVICE = "reels-factory"
-NAMES = {"ig_token": "FACTORY_IG_TOKEN", "gemini_key": "FACTORY_GEMINI_KEY"}
+NAMES = {"ig_token": "FACTORY_IG_TOKEN", "gemini_key": "FACTORY_GEMINI_KEY", "groq_key": "FACTORY_GROQ_KEY", "groq_key_2": "FACTORY_GROQ_KEY_2"}
 
 
 def get(name: str) -> str | None:
@@ -31,7 +31,7 @@ def delete(name: str) -> None:
         pass
 
 
-_PAT = re.compile(r"(EA[A-Za-z0-9]{20,}|IG[A-Za-z0-9_-]{30,}|AQ\.[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|(?<=[?&]key=)[^&\s\"']+|(?<=access_token=)[^&\s\"']+|(?<=input_token=)[^&\s\"']+|(?<=OAuth )\S+|(?<=Bearer )\S+)")
+_PAT = re.compile(r"(EA[A-Za-z0-9]{20,}|IG[A-Za-z0-9_-]{30,}|AQ\.[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|gsk_[A-Za-z0-9]{20,}|(?<=[?&]key=)[^&\s\"']+|(?<=access_token=)[^&\s\"']+|(?<=input_token=)[^&\s\"']+|(?<=OAuth )\S+|(?<=Bearer )\S+)")
 
 
 def redact(text: object) -> str:

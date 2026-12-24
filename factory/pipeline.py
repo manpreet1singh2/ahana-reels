@@ -219,12 +219,170 @@ def probe_models(cfg: dict, names: list[str]) -> list[str]:
     return conf + [n for n in more if n not in conf]
 
 
+def _story_lines(st: dict, others: list[dict], head: str) -> tuple[list[str], bool]:
+    """A written story set out for reading, with what the automatic checks say about it."""
+    try:
+        problems = content.quality(st) or content.auto_problems(st, others)
+        n, chars = sum(len(s["say"].split()) for s in st["scenes"]), sum(len(s["say"]) for s in st["scenes"])
+        md = ["", f"#### {head}: {st['title']}", "", f"- Automatic checks: {'passed' if not problems else 'REJECTED: ' + '; '.join(problems)}",
+              f"- {len(st['scenes'])} scenes, {n} spoken words, {chars} letters", f"- Opening card: {st.get('hook_text', '')}",
+              "- Cast: " + ", ".join(f"{k} = {c.get('name', '')} ({c.get('look')})" for k, c in st["cast"].items()),
+              f"- Caption: {st['caption']}", f"- Caption (Roman): {st.get('caption_roman', '')}", f"- Twist, in the writer's words: {st.get('twist', '')}", ""]
+        md += [f"{j}. **{s['who']}**: {s['say']}" + (f"  _[on screen: {s['show']}]_" if s.get("show") else "") for j, s in enumerate(st["scenes"], 1)]
+        return md, not problems
+    except (KeyError, TypeError, IndexError, AttributeError) as e:
+        return ["", f"#### {head}", "", f"- REJECTED: not in the agreed form ({type(e).__name__}: {e}): {json.dumps(st, ensure_ascii=False)[:500]}"], False
+
+
+def groq_probe(cfg: dict, out_dir=None) -> dict:
+    """A careful look at the Groq writer before it is switched on: is each key accepted, is each on
+    the Free plan (read from the limits in the answers' headers), and what do stories written with
+    the real instructions look like, from each model and through each key. Posts nothing and queues
+    nothing; the result is written to state/writer_probe.md for a person to read."""
+    from . import llm, secrets
+    g = llm.groq_cfg(cfg)
+    due = (publisher.next_post_time(cfg) - datetime.now(timezone.utc)).total_seconds()
+    budget = PROBE_BUDGET if due <= 0 else min(PROBE_BUDGET, due - PROBE_CLEAR)     # the test never stands in the way of a post
+    t_end = time.time() + budget
+    left = lambda: t_end - time.time()
+    models = llm.groq_models(cfg)
+    out: dict = {"at": db.now(), "provider": "groq", "keys": {}, "stories": [], "calls": 0}
+    md = ["# Writer test (Groq)", "", f"Run at {out['at']} UTC. Nothing was posted or queued by this test.", ""]
+    d = pathlib.Path(out_dir) if out_dir else config.CODE / "state"
+    d.mkdir(parents=True, exist_ok=True)
+
+    def save(more=()):
+        (d / "writer_probe.md").write_text(secrets.redact("\n".join(md + list(more))) + "\n")
+
+    def finish():
+        n, tok = llm.groq_used()
+        md.extend(["", f"Requests sent by this test: {out['calls']}. Counted today, both keys together: {n} requests and {tok} tokens "
+                       f"(the writer allows itself {g.get('max_calls_per_day', 40)} requests and {g.get('max_tokens_per_day', 180000)} tokens a day)."])
+        save()
+        return out
+
+    def call(key, model, system, user, **k):
+        out["calls"] += 1
+        return llm.groq_call(cfg, key, model, system, user, **k)
+
+    limits = lambda h: (f"{h.get('x-ratelimit-limit-requests', '?')} requests a day ({h.get('x-ratelimit-remaining-requests', '?')} left), "
+                        f"{h.get('x-ratelimit-limit-tokens', '?')} tokens a minute ({h.get('x-ratelimit-remaining-tokens', '?')} left, full again in {h.get('x-ratelimit-reset-tokens', '?')})")
+    present = llm.groq_keys()
+    if budget < PROBE_LEAST and present:
+        out["skipped"] = True
+        md.append(f"**Not run.** The next post is due in {due / 60:.0f} minutes and the test has to be over {PROBE_CLEAR // 60} minutes before it. Start it again just after a post.")
+        return finish()
+
+    # 0. The keys: are they set, and does Groq accept them? The list of models asks no model anything.
+    md += ["## 0. The keys", ""]
+    for key in llm.GROQ_KEYS:
+        name = f"`{secrets.NAMES[key]}` ({llm.key_label(key)})"
+        k = out["keys"][key] = {"present": key in present, "accepted": False, "plan": None, "models": {}}
+        if key not in present:
+            md.append(f"- {name}: **not set** in this repository's secrets.")
+            continue
+        lm = llm.groq_list(key)
+        k["accepted"] = lm["status"] == 200
+        if lm["status"] == 200:
+            md.append(f"- {name}: accepted by Groq (the list of models came back, {len(lm['names'])} models). Configured models on it: "
+                      + ", ".join(f"`{m}` {'yes' if m in lm['names'] else 'NO'}" for m in models) + f". All of them: {', '.join(lm['names'])[:700]}")
+        else:
+            md.append(f"- {name}: **not accepted** (HTTP {lm['status'] or 'no answer'}): {lm['error'][:300]}")
+    if len(present) == 2 and secrets.get(llm.GROQ_KEYS[0]) == secrets.get(llm.GROQ_KEYS[1]):
+        md.append("- **Both secrets hold the same key.** The spare one is then no spare: it fails whenever the main one does.")
+        out["same"] = True
+    if not present:
+        md += ["", "**Stopped here:** no Groq key is set, so nothing could be tested."]
+        return finish()
+    save(["", "_The test was cut off before it finished._"])
+
+    # 1. One small request to each model with each key. Its headers carry the limits of the key's
+    #    plan: the Free plan's figures, or larger ones, which mean a paid plan where requests are charged.
+    md += ["", "## 1. Each key and model: a small request, and the plan read from its limits", "",
+           f"The Free plan allows these models {g.get('free_requests_per_day', 100)} requests a day and {g.get('free_tokens_per_minute', 8000)} tokens a minute (console.groq.com/docs/rate-limits, read 23 Dec 2026).", ""]
+    for key in present:
+        k = out["keys"][key]
+        if not k["accepted"]:
+            continue
+        for model in models:
+            r = None
+            for shape in llm.GROQ_SHAPES:
+                r = call(key, model, "", "Reply with the single word OK.", shape=shape, as_json=False, max_tokens=300, effort="low", timeout=30)
+                if r["status"] != 400:
+                    break
+                md.append(f"- {llm.key_label(key)}, `{model}`: request shape `{shape}` was not accepted: {r['error'][:200]}")
+            plan = llm.groq_plan(cfg, r["headers"]) if r["status"] == 200 else None
+            k["models"][model] = {"status": r["status"], "plan": plan, "shape": r["shape"]}
+            verdict = {True: "**Free plan**", False: "**NOT the Free plan: larger limits, so a paid plan. This key is not used.**", None: "plan not known"}[plan]
+            md.append(f"- {llm.key_label(key)}, `{model}`: HTTP {r['status'] or 'no answer'} in {r['seconds']} s, answer: {r['text'][:60] or '(none)'}; tokens: {json.dumps(r['usage'])[:160]}; "
+                      f"limits: {limits(r['headers'])}; {verdict}" + (f"; error: {r['error'][:240]}" if r["error"] else ""))
+            if plan is False:
+                break
+        plans = [m["plan"] for m in k["models"].values()]
+        k["plan"] = False if False in plans else True if True in plans else None
+    usable = [key for key in present if out["keys"][key]["plan"] is True]
+    if not usable:
+        md += ["", "**Stopped here:** no key was seen to be on the Free plan, so no story was asked for."]
+        return finish()
+
+    # 2. Stories with the real instructions, one a request: two from each model with the first usable
+    #    key, and one with the other key, to see that it works from end to end.
+    lean = bool((cfg.get("writer") or {}).get("lean_prompt"))
+    md += ["", "## 2. Stories written with the real instructions (one a request" + (", the shorter instructions" if lean else "") + ")", ""]
+    bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
+    others = bank + [json.loads(x["script"]) for x in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
+    first = usable[0]
+    ok_models = lambda key: [m for m in models if out["keys"][key]["models"].get(m, {}).get("status") == 200]
+    jobs = [(first, m) for m in ok_models(first)] + [(key, ok_models(key)[0]) for key in usable[1:] if ok_models(key)] + [(first, m) for m in ok_models(first)]
+    last: dict = {}
+    for i, (key, model) in enumerate(jobs, 1):
+        if left() < 150:
+            md += [f"### Story {i}", "", "- Not asked: the test ran out of time.", ""]
+            continue
+        if (key, model) in last:                    # a fresh minute for this key's token limit on this model
+            time.sleep(max(0, min(last[(key, model)] + PROBE_PAUSE - time.time(), left() - 140)))
+        save(["", "_The test was cut off before it finished._"])
+        system, user = content.story_prompt(cfg, n=1, lean=lean)
+        r = call(key, model, system, user, shape=out["keys"][key]["models"][model]["shape"], timeout=120)
+        last[(key, model)] = time.time()
+        rec = {"key": key, "model": model, "status": r["status"], "seconds": r["seconds"], "title": None, "passed": False}
+        out["stories"].append(rec)
+        md += [f"### Story {i}: `{model}` with {llm.key_label(key)}", "",
+               f"- HTTP {r['status'] or 'no answer'} in {r['seconds']} s, finished: {r['finish'] or '-'}, tokens: {json.dumps(r['usage'])[:300]}",
+               f"- Instructions: {len(system) + len(user)} characters. Limits after it: {limits(r['headers'])}"]
+        if r["status"] == 200 and r["text"]:
+            try:
+                raw = llm.loose_json(r["text"])
+                raw = raw["stories"][0] if isinstance(raw.get("stories"), list) and raw["stories"] else raw
+                st = content.tidy_story(raw)
+                lines, passed = _story_lines(st, others, "The story")
+                md += lines
+                rec.update(title=st.get("title"), passed=passed)
+                others.append(st)
+            except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
+                md += [f"- The answer could not be read as a story ({type(e).__name__}: {e}). First part of it:", "", "```", r["text"][:1200], "```"]
+        else:
+            md.append(f"- Error: {r['error'][:500]}")
+        md.append("")
+
+    good = sum(1 for s in out["stories"] if s["passed"])
+    md += ["## In short", ""]
+    for key in llm.GROQ_KEYS:
+        k = out["keys"][key]
+        md.append(f"- {llm.key_label(key).capitalize()}: " + ("not set" if not k["present"] else "not accepted by Groq" if not k["accepted"] else
+                  {True: "accepted, on the Free plan", False: "accepted, but NOT on the Free plan (not used)", None: "accepted, plan not known (not used)"}[k["plan"]]))
+    md.append(f"- Stories: {good} of {len(out['stories'])} passed the automatic checks. Whether the twists are any good is for a person to judge by reading them.")
+    return finish()
+
+
 def writer_probe(cfg: dict, out_dir=None) -> dict:
     """A careful look at the cloud writer before it is switched on: is the key accepted, which
     models answer, is the key limited like the free tier, and what do three stories written with
     the real instructions look like. Posts nothing and queues nothing; the result is written to
     state/writer_probe.md for a person to read."""
     from . import llm, secrets
+    if (cfg.get("writer") or {}).get("provider") == "groq":
+        return groq_probe(cfg, out_dir)
     due = (publisher.next_post_time(cfg) - datetime.now(timezone.utc)).total_seconds()
     budget = PROBE_BUDGET if due <= 0 else min(PROBE_BUDGET, due - PROBE_CLEAR)     # the test never stands in the way of a post
     t_end = time.time() + budget

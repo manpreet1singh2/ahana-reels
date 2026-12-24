@@ -26,22 +26,39 @@ content:
 
 writer:
   enabled: false               # the cloud story writer. Off until stories it wrote have been read: ./factoryctl writer-probe
-  provider: gemini             # Google's Gemini API with a key from AI Studio, in the secret FACTORY_GEMINI_KEY
+  provider: groq               # groq = Groq's Free plan (secrets FACTORY_GROQ_KEY and FACTORY_GROQ_KEY_2)
+                               # gemini = Google's Gemini API (secret FACTORY_GEMINI_KEY); tested on 24 Dec 2026 and not used, see docs/CLOUD_DEPLOY.md
+  when: after_bank             # after_bank = bundled stories first; first = writer first, bundled ones kept in reserve
+  batch: 1                     # stories asked for in one request. Groq's Free plan counts 8,000 tokens a minute: one story fits, three do not
+  batch_fixed: true            # never more than `batch` stories in one request
+  requests_per_run: 2          # at most this many requests in one hourly run ...
+  pause_s: 61                  # ... this far apart, a fresh minute for the token limit
+  lean_prompt: true            # shorter instructions: only the titles already used, not their premises
+  max_seconds: 360             # the most time one request spends on the writer; after that the bundled stories are used
+  groq:
+    models: [openai/gpt-oss-120b, qwen/qwen3.8-27b]   # asked in this order with each key; the next one when the one before fails or is at its limit
+    reasoning_effort: medium   # how much the model thinks before it writes (low | medium | high)
+    max_completion_tokens: 4000
+    # The Free plan's limits for these models (console.groq.com/docs/rate-limits, read 23 Dec 2026). Every answer carries
+    # its key's limits in the headers; larger figures mean a paid plan, where requests are charged, and that key is set aside.
+    free_requests_per_day: 100
+    free_tokens_per_minute: 8000
+    # Both keys together stay under what ONE Free account allows. The spare key (a second account) is there for when the
+    # main key fails, not for more capacity: Groq's acceptable-use policy forbids going beyond the limits with several accounts.
+    max_calls_per_day: 40
+    max_tokens_per_day: 180000
+  # ---- Gemini, kept for another day ----
   models: [gemini-4-hydrogen, gemini-helium, gemini-3.8-flash]   # asked in this order; the next one only while the one before is busy,
                                # unknown or over its quota. Free tier: 5 requests a minute and 20 a day each (AI Studio > Rate limit, 24 Dec 2026).
   billable_ok: false           # Gemini models are charged for once the key's Google project has billing set up. They are asked only
-                               # with this set to true, which is done after the key has been seen on the "Free tier" in AI Studio.
+                               # with this set to true, and then only after the day's check that the key is still held to the free tier.
                                # Gemma models have no paid tier at all and may always be asked.
   thinking_level: high
-  batch: 3                     # stories asked for in one request, because the free tier counts requests
-  max_calls_per_day: 12        # the writer's own limit for models that can be billed, well under the 20 the free tier allows
-  max_free_only_calls_per_day: 60   # its limit for models that cannot be billed (the free tier allows Gemma 14,400 a day)
-  max_seconds: 360             # the most time one run spends on the writer; after that the bundled stories are used
-  when: after_bank             # after_bank = bundled stories first; first = writer first, bundled ones kept in reserve
-  lean_prompt: true            # shorter instructions: only the titles already used, not their premises
-  probe_models: [gemma-4-26b-a4b-it, gemma-4-31b-it]   # the writer test asks only these (they cannot be billed) until the key's tier is clear
-  probe_stories: 1             # stories the test asks for in one request
-  probe_timeout: 280           # seconds the test waits for them
+  max_calls_per_day: 12        # Gemini: the writer's own limit for models that can be billed
+  max_free_only_calls_per_day: 60   # Gemini: its limit for models that cannot be billed
+  probe_models: [gemma-4-26b-a4b-it, gemma-4-31b-it]   # Gemini: the writer test asks only these (they cannot be billed)
+  probe_stories: 1             # Gemini: stories the test asks for in one request
+  probe_timeout: 280           # Gemini: seconds the test waits for them
 
 llm:
   enabled: true                # false = use only the bundled hand-written scripts

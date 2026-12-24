@@ -59,7 +59,11 @@ jobs:
       cancel-in-progress: false
     env:
       FACTORY_IG_TOKEN: ${{ secrets.FACTORY_IG_TOKEN }}
-      # Story writer (Gemini API, free tier). Unused while writer.enabled is false in config/config.yaml.
+      # Story writer. Unused while writer.enabled is false in config/config.yaml.
+      # Groq's Free plan: the main key, and a spare one from a second account for when the main key fails.
+      FACTORY_GROQ_KEY: ${{ secrets.FACTORY_GROQ_KEY }}
+      FACTORY_GROQ_KEY_2: ${{ secrets.FACTORY_GROQ_KEY_2 }}
+      # Gemini API (tested, not used).
       FACTORY_GEMINI_KEY: ${{ secrets.FACTORY_GEMINI_KEY }}
       # A push whose message has [writer-probe] only tests the writer and posts nothing.
       FACTORY_WRITER_PROBE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[writer-probe]') }}

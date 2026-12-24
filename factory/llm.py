@@ -58,6 +58,8 @@ def cloud_ready(cfg: dict) -> tuple[bool, str]:
         return False, "no Gemini key on this machine"
     if w["provider"] == "gemini" and not any(may_ask(cfg, m) for m in writer_models(cfg)):
         return False, "every configured model can be billed and writer.billable_ok is off"
+    if w["provider"] == "groq" and not groq_keys():
+        return False, "no Groq key on this machine"
     return True, w["provider"]
 
 
@@ -176,9 +178,10 @@ BUSY_WAIT = 25      # seconds between tries when Google answers "high demand, tr
 
 
 def limit_headers(r) -> dict:
-    """Response headers that speak of limits, quota or the tier (none are documented; kept for the writer test's report)."""
+    """Response headers that speak of limits, quota or the plan, names in lower case. Groq documents
+    its own (x-ratelimit-..., retry-after); Google sends none, which the writer test's report shows."""
     try:
-        return {str(k): str(v)[:80] for k, v in (getattr(r, "headers", None) or {}).items() if re.search(r"rate|limit|quota|tier|retry|billing", str(k), re.I)}
+        return {str(k).lower(): str(v)[:80] for k, v in (getattr(r, "headers", None) or {}).items() if re.search(r"rate|limit|quota|tier|retry|billing", str(k), re.I)}
     except Exception:
         return {}
 
@@ -374,7 +377,230 @@ def gemini(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple
     raise LLMUnavailable("; ".join(notes) or "no model is configured")
 
 
-PROVIDERS: dict = {"gemini": gemini}      # name -> function(cfg, system, user, temperature) returning (dict, model name)
+# ---- Groq (Free plan; a second key from a second account only as a spare) --------------------------
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models"
+GROQ_KEYS = ("groq_key", "groq_key_2")      # names in secrets.NAMES; the first one is the main key
+GROQ_SHAPES = ("full", "plain", "bare")     # how much of the request a model accepts, richest first
+
+
+def groq_cfg(cfg: dict) -> dict:
+    return (cfg.get("writer") or {}).get("groq") or {}
+
+
+def groq_keys() -> list[str]:
+    """The Groq keys present on this machine, the main one first."""
+    return [k for k in GROQ_KEYS if secrets.get(k)]
+
+
+def key_label(key: str) -> str:
+    return "the spare Groq key" if key == GROQ_KEYS[1] else "the main Groq key"
+
+
+def groq_models(cfg: dict) -> list[str]:
+    return list(groq_cfg(cfg).get("models") or ["openai/gpt-oss-120b"])
+
+
+def _seconds(text: str | None) -> float | None:
+    """'7.66s', '2m59.56s', '1h2m3s' or a bare number of seconds, as Groq writes waiting times."""
+    if not text:
+        return None
+    t = str(text).strip()
+    try:
+        return float(t)
+    except ValueError:
+        pass
+    m = re.fullmatch(r"(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?", t)
+    if not m or not any(m.groups()):
+        return None
+    h, mi, s, ms = (float(x) if x else 0.0 for x in m.groups())
+    return h * 3600 + mi * 60 + s + ms / 1000
+
+
+def groq_plan(cfg: dict, headers: dict) -> bool | None:
+    """Whether an answer came from Groq's Free plan, read from the limits in its headers: the
+    requests a day and the tokens a minute (console.groq.com/docs/rate-limits). True: the Free
+    plan's figures or smaller. False: larger, so the key's organization is on a paid plan and
+    every request is charged. None: the answer carried no limits to tell by."""
+    g = groq_cfg(cfg)
+    try:
+        rpd, tpm = int(float(headers["x-ratelimit-limit-requests"])), int(float(headers["x-ratelimit-limit-tokens"]))
+    except (KeyError, ValueError, TypeError):
+        return None
+    return rpd <= int(g.get("free_requests_per_day", 100)) and tpm <= int(g.get("free_tokens_per_minute", 8000))
+
+
+def groq_used() -> tuple[int, int]:
+    """(requests, tokens) the writer has used on Groq today (UTC), both keys together."""
+    d = db.get("groq_calls") or {}
+    return (int(d.get("n", 0)), int(d.get("tokens", 0))) if d.get("day") == db.now()[:10] else (0, 0)
+
+
+def groq_list(key: str, timeout: int = 30) -> dict:
+    """The models a key may use: {"status", "names", "headers", "error"}. Asks no model anything."""
+    out: dict = {"status": 0, "names": [], "headers": {}, "error": ""}
+    try:
+        r = net.request("GET", GROQ_MODELS_URL, timeout=timeout, headers={"Authorization": f"Bearer {secrets.get(key) or ''}"})
+    except Exception as e:
+        out["error"] = secrets.redact(f"{type(e).__name__}: {e}")[:300]
+        return out
+    out.update(status=r.status_code, headers=limit_headers(r))
+    if r.status_code != 200:
+        out["error"] = secrets.redact(r.text)[:400]
+        return out
+    try:
+        out["names"] = sorted(str(m["id"]) for m in r.json().get("data") or [] if isinstance(m, dict) and m.get("id"))
+    except ValueError:
+        pass
+    return out
+
+
+def groq_call(cfg: dict, key: str, model: str, system: str, user: str, shape: str = "full", temperature: float = .95, timeout: int = 90,
+              as_json: bool = True, max_tokens: int | None = None, effort: str | None = None) -> dict:
+    """One request to Groq's chat API with one key. Never raises for an HTTP error: returns
+    {"status", "text", "usage", "model", "key", "shape", "seconds", "error", "headers", "finish"}."""
+    g = groq_cfg(cfg)
+    body: dict = {"model": model, "messages": ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}],
+                  "max_completion_tokens": int(max_tokens or g.get("max_completion_tokens", 4000))}
+    if shape != "bare":
+        body["temperature"] = temperature
+        if as_json:
+            body["response_format"] = {"type": "json_object"}
+    if shape == "full":                             # thinking, kept out of the answer; the two model families name the switch differently
+        effort = effort or g.get("reasoning_effort", "medium")
+        if model.startswith("openai/gpt-oss"):
+            body.update(reasoning_effort=effort, include_reasoning=False)
+        elif model.startswith("qwen/"):
+            body.update(reasoning_effort=effort, reasoning_format="hidden")
+    out = {"status": 0, "text": "", "usage": {}, "model": model, "key": key, "shape": shape, "seconds": 0.0, "error": "", "headers": {}, "finish": ""}
+    t0 = time.time()
+    try:
+        r = net.request("POST", GROQ_URL, timeout=timeout, json=body, headers={"Content-Type": "application/json", "Authorization": f"Bearer {secrets.get(key) or ''}"})
+    except Exception as e:                          # a timeout or a dropped connection
+        out.update(error=secrets.redact(f"{type(e).__name__}: {e}")[:300], seconds=round(time.time() - t0, 1))
+        return out
+    out.update(status=r.status_code, seconds=round(time.time() - t0, 1), headers=limit_headers(r))
+    try:
+        j = r.json()
+    except ValueError:
+        j = {}
+    if r.status_code == 200 and isinstance(j, dict):
+        try:
+            ch = j["choices"][0]
+            out.update(text=(ch["message"].get("content") or "").strip(), finish=str(ch.get("finish_reason") or ""))
+        except (KeyError, IndexError, TypeError, AttributeError):
+            pass
+        out.update(usage=j.get("usage") or {}, model=j.get("model") or model)
+        if not out["text"]:
+            out["error"] = secrets.redact(f"no text in the answer (finish: {out['finish']}): {json.dumps(j)[:300]}")
+    else:
+        out["error"] = secrets.redact(r.text)[:700]
+    if r.status_code < 500:                          # Groq counted it: the writer's own daily count
+        n, tok = groq_used()
+        by = dict((db.get("groq_calls") or {}).get("by") or {}) if n else {}
+        try:
+            tok += int((out["usage"] or {}).get("total_tokens") or 0)
+        except (TypeError, ValueError):
+            pass
+        db.put("groq_calls", {"day": db.now()[:10], "n": n + 1, "tokens": tok, "by": {**by, key: by.get(key, 0) + 1}})
+    return out
+
+
+def groq(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[dict, str]:
+    """The writer used by ask_cloud() for Groq: one answer in JSON from the first key and model
+    that give one.
+
+    The main key is asked first, each configured model in turn. The spare key, from a second
+    account, is asked only when the main key itself fails: Groq refuses it, its organization turns
+    out to be on a paid plan, or Groq or the network gives errors. It is NOT asked because the
+    main key has reached a rate limit: Groq's acceptable-use policy forbids going beyond the
+    published limits "by registering multiple accounts or orchestrating usage between multiple
+    organizations" (console.groq.com/docs/legal/ai-policy). A model at its limit is left alone
+    until the limit resets and the factory takes a bundled story meanwhile. For the same reason
+    both keys together stay under what one Free account allows (groq.max_calls_per_day and
+    groq.max_tokens_per_day).
+
+    Every answer carries the plan's limits in its headers. A key whose limits are larger than the
+    Free plan's is on a paid plan, where every request is charged: it is set aside at once and an
+    error is logged."""
+    w, g = cfg.get("writer") or {}, groq_cfg(cfg)
+    keys = groq_keys()
+    if not keys:
+        raise LLMUnavailable("no Groq key on this machine")
+    n, tok = groq_used()
+    if n >= int(g.get("max_calls_per_day", 40)):
+        raise LLMUnavailable(f"the writer's own limit of {g.get('max_calls_per_day', 40)} Groq requests a day is used up")
+    if tok >= int(g.get("max_tokens_per_day", 180000)):
+        raise LLMUnavailable(f"the writer's own limit of {g.get('max_tokens_per_day', 180000)} Groq tokens a day is used up")
+    st = db.get("groq_state") or {}
+    aside, limits, shapes = dict(st.get("keys") or {}), dict(st.get("limits") or {}), dict(st.get("shapes") or {})
+    save = lambda: db.put("groq_state", {"keys": aside, "limits": limits, "shapes": shapes})
+    later = lambda s: (datetime.now(timezone.utc) + timedelta(seconds=s)).isoformat(timespec="seconds")
+    t_end = time.time() + int(w.get("max_seconds", 360))
+    notes: list[str] = []
+    for key in keys:
+        if (aside.get(key) or {}).get("until", "") > db.now():
+            notes.append(f"{key_label(key)} is set aside until {aside[key]['until']} ({aside[key].get('why', '')[:80]})")
+            continue
+        at_limit = False
+        for model in groq_models(cfg):
+            lim = limits.get(f"{key}|{model}") or {}
+            if lim.get("until", "") > db.now():
+                at_limit = True
+                notes.append(f"{model} on {key_label(key)} is at its limit until {lim['until']}")
+                continue
+            start = shapes.get(model, GROQ_SHAPES[0])
+            r = None
+            for shape in GROQ_SHAPES[GROQ_SHAPES.index(start) if start in GROQ_SHAPES else 0:]:
+                if t_end - time.time() < 20:
+                    break
+                r = groq_call(cfg, key, model, system, user, shape, temperature, timeout=int(min(120, t_end - time.time())))
+                if r["status"] != 400:
+                    break
+                db.log("script", f"{model} did not accept the '{shape}' request: {r['error'][:200]}", "warn")
+            if r is None:
+                notes.append("out of time for this run")
+                break
+            plan = groq_plan(cfg, r["headers"]) if r["status"] == 200 else True
+            if plan is not True:                    # not the Free plan, or no way to tell: this key is not used any more
+                why = "its limits are larger than the Free plan's, so its organization is on a paid plan" if plan is False else "the answer carried no limits to check the plan by"
+                aside[key] = {"until": later(7 * 86400), "why": why, "kind": "plan"}
+                save()
+                db.log("script", f"Groq: {key_label(key)} is set aside for a week: {why}. Limits seen: {json.dumps(r['headers'])[:200]}. On a paid plan every request is charged.", "error")
+                notes.append(f"{key_label(key)} is set aside: {why}")
+                break
+            if r["status"] == 200 and r["text"]:
+                try:
+                    data = loose_json(r["text"])
+                except ValueError as e:
+                    notes.append(f"{model}'s answer was not JSON ({e}; finish: {r['finish']})")
+                    continue
+                if shapes.get(model) != r["shape"]:
+                    shapes[model] = r["shape"]
+                    save()
+                return data, f"{r['model']} (Groq)"
+            if r["status"] == 429:
+                wait = _seconds(r["headers"].get("retry-after")) or 90
+                limits[f"{key}|{model}"] = {"until": later(min(max(wait, 20), 86400)), "why": r["error"][:200]}
+                save()
+                at_limit = True
+                notes.append(f"{model} on {key_label(key)} reached a rate limit, free again in {wait:.0f} s")
+                continue
+            if r["status"] in (401, 403):
+                aside[key] = {"until": later(6 * 3600), "why": f"Groq refused it ({r['status']}): {r['error'][:120]}", "kind": "refused"}
+                save()
+                db.log("script", f"Groq refused {key_label(key)} ({r['status']}); it is set aside for six hours: {r['error'][:160]}", "error")
+                notes.append(f"Groq refused {key_label(key)} ({r['status']})")
+                break
+            notes.append(f"{model} on {key_label(key)} answered {r['status'] or 'nothing'}: {(r['error'] or 'no text')[:140]}")
+        if at_limit:
+            if len(keys) > 1 and key == keys[0]:
+                notes.append("the spare key is not used to get around a limit")
+            break
+    raise LLMUnavailable("; ".join(notes) or "no Groq model is configured")
+
+
+PROVIDERS: dict = {"gemini": gemini, "groq": groq}      # name -> function(cfg, system, user, temperature) returning (dict, model name)
 
 
 def ask_cloud(cfg: dict, system: str, user: str, temperature: float = 0.95) -> tuple[dict, str]:

@@ -17,6 +17,9 @@ FREE_HOSTS = {
     # Free only while the key's Google project has no billing set up ("Free tier" in AI Studio).
     # The writer also keeps its own small daily limit of requests (writer.max_calls_per_day).
     "generativelanguage.googleapis.com": "Gemini API - free tier of a project without billing",
+    # Free only on Groq's Free plan (no card). Every answer carries the plan's limits in its headers;
+    # the writer reads them and stops using a key whose limits are larger than the Free plan's.
+    "api.groq.com": "Groq API - Free plan",
 }
 FREE_SUFFIXES: dict[str, str] = {}   # whole families of hosts, e.g. a storage service's per-account names
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
