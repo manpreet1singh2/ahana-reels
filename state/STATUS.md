@@ -1,23 +1,24 @@
 # Reels Factory status
 
-Updated 2026-12-24T08:15:18+00:00 UTC
+Updated 2026-12-24T08:37:46+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-24T14:00+05:30
-- **Published:** 14  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 41 (about 2 days at 24 a day)
-- **Story teasers:** 12 posted
+- **Next slot:** 2026-12-24T15:00+05:30
+- **Published:** 15  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 40 (about 2 days at 24 a day)
+- **Story teasers:** 13 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| दर्ज़ी का नाप | scripted |  |  |
+| नींद में चलना | published | 2026-12-24T08:36:49+00:00 | https://www.instagram.com/reel/DhUyal7BqOo/ |
 | पुराना रेडियो | scripted |  |  |
 | पाँचवीं मंज़िल | scripted |  |  |
 | पड़ोसी की बत्ती | published | 2026-12-24T07:38:51+00:00 | https://www.instagram.com/reel/DhUrm7rpnou/ |
 | ट्यूशन | published | 2026-12-24T06:34:26+00:00 | https://www.instagram.com/reel/DhUkbt2BX8P/ |
-| नींद में चलना | scripted |  |  |
 | नक़्शे वाला घर | published | 2026-12-24T05:37:43+00:00 | https://www.instagram.com/reel/DhUdwfWpcf8/ |
 | आख़िरी मरीज़ | published | 2026-12-24T04:38:50+00:00 | https://www.instagram.com/reel/DhUXAYUSB2l/ |
 | पुराना आईना | published | 2026-12-24T03:34:44+00:00 | https://www.instagram.com/reel/DhUP0j5NtdQ/ |
@@ -27,10 +28,16 @@ Updated 2026-12-24T08:15:18+00:00 UTC
 | दादी की आख़िरी चिट्ठी | published | 2026-12-23T23:37:16+00:00 | https://www.instagram.com/reel/DhT0qfcpYz1/ |
 | रात की शिफ़्ट | published | 2026-12-23T22:39:50+00:00 | https://www.instagram.com/reel/DhTuHFKhO0M/ |
 | ऊपर वाला किरायेदार | published | 2026-12-23T21:16:11+00:00 | https://www.instagram.com/reel/DhTkXHfufAo/ |
-| कमरा नंबर तेरह | published | 2026-12-23T15:30:52+00:00 | https://www.instagram.com/reel/DhS81XlBTHO/ |
 
 ## Recent activity
 
+- 2026-12-24T08:37:45+00:00 info story: teaser posted to Stories (18115326923351797)
+- 2026-12-24T08:36:49+00:00 info publish: published https://www.instagram.com/reel/DhUyal7BqOo/
+- 2026-12-24T08:36:33+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T08:36:00+00:00 info instagram: 26 of 100 API posts used in the last 24 hours
+- 2026-12-24T08:35:59+00:00 info qa: passed
+- 2026-12-24T08:30:21+00:00 info render: started 'नींद में चलना'
+- 2026-12-24T08:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T08:01:55+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T07:39:58+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T07:39:23+00:00 info story: teaser posted to Stories (18116358428344567)
@@ -49,11 +56,4 @@ Updated 2026-12-24T08:15:18+00:00 UTC
 - 2026-12-24T05:38:12+00:00 info story: teaser posted to Stories (17912334648671780)
 - 2026-12-24T05:37:43+00:00 info publish: published https://www.instagram.com/reel/DhUdwfWpcf8/
 - 2026-12-24T05:36:03+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-24T05:35:29+00:00 info instagram: 20 of 100 API posts used in the last 24 hours
-- 2026-12-24T05:35:29+00:00 info qa: passed
-- 2026-12-24T05:30:20+00:00 info render: started 'नक़्शे वाला घर'
-- 2026-12-24T05:30:20+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T04:39:23+00:00 info story: teaser posted to Stories (18152755090595280)
-- 2026-12-24T04:38:50+00:00 info publish: published https://www.instagram.com/reel/DhUXAYUSB2l/
-- 2026-12-24T04:37:03+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 
