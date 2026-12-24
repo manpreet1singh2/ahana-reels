@@ -126,11 +126,13 @@ def writer_counts() -> dict:
 
 
 def writer_calls(cfg: dict, model: str | None = None) -> tuple[int, int]:
-    """(requests counted today, the limit the writer keeps to). Models that can be billed share
-    writer.max_calls_per_day, kept well under what the free tier allows so that it could never
-    become a bill of any size; models with no paid tier have their own, larger limit. Without a
-    model: every request of today against the first of the two limits."""
-    w, by = cfg.get("writer") or {}, writer_counts()
+    """(story requests counted today, the limit the writer keeps to). Models that can be billed
+    share writer.max_calls_per_day, kept well under what the free tier allows; models with no paid
+    tier have their own, larger limit. Without a model: every story request of today against the
+    first of the two limits. The small requests of the daily free-tier check are not story
+    requests; writer_counts() has every request."""
+    w, d = cfg.get("writer") or {}, db.get("writer_calls") or {}
+    by = dict(d.get("stories") or {}) if d.get("day") == _day() else {}
     cap, cap_free = int(w.get("max_calls_per_day", 12)), int(w.get("max_free_only_calls_per_day", 60))
     if model is None:
         return sum(by.values()), cap
@@ -184,7 +186,7 @@ def may_ask(cfg: dict, model: str) -> bool:
 
 
 def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, shape: str = "full", thinking: str | None = None, timeout: int = 240, tries: int = 3,
-                model: str | None = None, api: str = "interactions") -> dict:
+                model: str | None = None, api: str = "interactions", story: bool = False) -> dict:
     """One request to the Gemini API. Never raises for an HTTP error: returns
     {"status", "text", "usage", "model", "api", "shape", "seconds", "error", "tries", "extra"}.
 
@@ -232,8 +234,9 @@ def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, sha
     out["seconds"] = round(time.time() - t0, 1)
     if not out["status"] or out["status"] >= 500:
         return out
-    by = writer_counts()
-    db.put("writer_calls", {"day": _day(), "by": {**by, model: by.get(model, 0) + 1}})
+    d = db.get("writer_calls") or {}
+    by, st = (dict(d.get(k) or {}) if d.get("day") == _day() else {} for k in ("by", "stories"))
+    db.put("writer_calls", {"day": _day(), "by": {**by, model: by.get(model, 0) + 1}, "stories": {**st, model: st.get(model, 0) + 1} if story else st})
     try:
         j = r.json()
     except ValueError:
@@ -247,6 +250,41 @@ def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, sha
     else:
         out["error"] = secrets.redact(r.text)[:900]
     return out
+
+
+def tier_today(cfg: dict, model: str, t_end: float, ways: dict | None = None) -> bool | None:
+    """Whether Google still holds this key to the limits of the free tier, found out once a day
+    (Google's day) before the first story is asked of a model that can be billed.
+
+    Tiny requests are sent to that model until one is refused. The free tier refuses after a
+    handful a minute, and says so; a project with billing takes hundreds. True: refused, free.
+    False: more were accepted within a minute than the free tier allows, so the project very
+    probably has billing switched on, and no model that can be billed is asked that day. None:
+    not found out this time (the model was busy or slow); it is tried again in the next run.
+    After True the model has used up its minute, so it rests for one."""
+    d = db.get("writer_tier") or {}
+    if d.get("day") == _day() and d.get("free") is not None:
+        return d["free"]
+    api, shape = (ways or {}).get(model) or LADDER[1]
+    lim, t0, seen = free_rpm(model), time.time(), 0
+    while seen <= lim:
+        if t_end - time.time() < 45 or time.time() - t0 > 55:
+            return None
+        r = gemini_call(cfg, "", "Reply with the single word OK.", shape="bare" if shape == "bare" else "plain", thinking="low", model=model, api=api, tries=1, timeout=20)
+        if r["status"] == 429:
+            rest = db.get("writer_rest") or {}
+            rest[model] = {"until": (datetime.now(timezone.utc) + timedelta(seconds=65)).isoformat(timespec="seconds"), "why": "the daily free-tier check used up this minute"}
+            db.put("writer_rest", rest)
+            db.put("writer_tier", {"day": _day(), "free": True, "model": model, "at": db.now(), "why": r["error"][:300]})
+            db.log("script", f"free tier seen for the Gemini key today: {model} refused request {seen + 1} of a minute")
+            return True
+        if r["status"] != 200:
+            return None
+        seen += 1
+    db.put("writer_tier", {"day": _day(), "free": False, "model": model, "at": db.now(), "why": f"{seen} requests within {time.time() - t0:.0f} s were all accepted; the free tier allows {lim} a minute"})
+    db.log("script", f"The Gemini key no longer shows the limits of the free tier ({seen} quick requests to {model} were all accepted): models that can be billed are not asked today. "
+                     "Look at the key's project in AI Studio; with billing switched on every request is charged.", "error")
+    return False
 
 
 def gemini(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[dict, str]:
@@ -274,6 +312,13 @@ def gemini(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple
         if (rest.get(model) or {}).get("until", "") > db.now():
             notes.append(f"{model} is resting until {rest[model]['until']}")
             continue
+        if not never_billed(model):
+            free = tier_today(cfg, model, t_end, ways)
+            rest = db.get("writer_rest") or {}
+            if free is not True or (rest.get(model) or {}).get("until", "") > db.now():
+                notes.append(f"{model} is not asked: " + ("the free tier was seen just now and the model has used up its minute" if free else
+                                                           "the key did not show the limits of the free tier today" if free is False else "the daily free-tier check could not be finished"))
+                continue
         start = tuple(ways.get(model) or LADDER[0])
         last = None
         for api, shape in LADDER[LADDER.index(start) if start in LADDER else 0:]:
@@ -286,7 +331,7 @@ def gemini(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple
             if t_end - time.time() < 40:
                 notes.append("out of time for this run"); last = None
                 break
-            last = gemini_call(cfg, system, user, temperature, shape, model=model, api=api, tries=2, timeout=int(min(240, t_end - time.time())))
+            last = gemini_call(cfg, system, user, temperature, shape, model=model, api=api, tries=2, timeout=int(min(240, t_end - time.time())), story=True)
             if last["status"] not in (400, 404):
                 break
             db.log("script", f"{model} did not accept the '{shape}' request through {api} ({last['status']}): {last['error'][:200]}", "warn")

@@ -352,15 +352,18 @@ def gsay(text):
             "usageMetadata": {"totalTokenCount": 11}, "modelVersion": "gemma-4-31b-it"}
 
 
-def gem(monkeypatch, *plan, **kw):
+def gem(monkeypatch, *plan, free=None, **kw):
+    """A fake Gemini in place of the network. free=True: today's free-tier check has already been passed."""
     monkeypatch.setenv("FACTORY_GEMINI_KEY", FakeGemini.KEY); monkeypatch.setattr(llm, "BUSY_WAIT", 0)
     g = FakeGemini(*plan, **kw); monkeypatch.setattr(net, "request", g)
+    if free is not None:
+        db.put("writer_tier", {"day": llm._day(), "free": free})
     return g
 
 
 def test_gemini_reads_both_answer_shapes_and_sends_what_the_api_documents(home, monkeypatch):
     cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=GEMINIS)
-    g = gem(monkeypatch, (200, say('```json\n{"a": 1}\n```')), (200, say('{"b": 2}', old=True)))
+    g = gem(monkeypatch, (200, say('```json\n{"a": 1}\n```')), (200, say('{"b": 2}', old=True)), free=True)
     assert llm.ask_cloud(cfg, "SYSTEM", "USER") == ({"a": 1}, "gemini-4-hydrogen")
     assert llm.ask_cloud(cfg, "SYSTEM", "USER")[0] == {"b": 2}
     b = g.sent[0]
@@ -373,7 +376,7 @@ def test_gemini_reads_both_answer_shapes_and_sends_what_the_api_documents(home, 
 
 def test_gemini_falls_back_to_a_plainer_request_and_remembers_it(home, monkeypatch):
     cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=GEMINIS[:1])
-    g = gem(monkeypatch, (400, {"error": {"message": "Unknown name response_format"}}), (200, say('{"ok": true}')), (200, say('{"ok": true}')))
+    g = gem(monkeypatch, (400, {"error": {"message": "Unknown name response_format"}}), (200, say('{"ok": true}')), (200, say('{"ok": true}')), free=True)
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True} and llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True}
     assert "response_format" in g.sent[0] and "response_format" not in g.sent[1] and "temperature" not in g.sent[1]["generation_config"]
     assert "response_format" not in g.sent[2] and len(g.sent) == 3 and db.get("writer_ways") == {"gemini-4-hydrogen": ["interactions", "plain"]}    # the second story did not waste a request
@@ -409,7 +412,7 @@ def test_a_model_that_can_be_billed_is_not_asked_until_the_owner_says_so(home, m
         llm.ask_cloud(cfg, "S", "U")
     assert {b["model"] for b in g.sent} == {"gemma-4-31b-it"}
     # Its own daily limit is separate from the small one kept for models that can be billed.
-    cfg["writer"].update(max_calls_per_day=1, max_free_only_calls_per_day=3, billable_ok=True)
+    cfg["writer"].update(max_calls_per_day=1, max_free_only_calls_per_day=3, billable_ok=True); db.put("writer_tier", {"day": llm._day(), "free": True})
     assert llm.writer_calls(cfg, "gemma-4-31b-it") == (1, 3) and llm.writer_calls(cfg, "gemini-4-hydrogen") == (0, 1) and llm.writer_counts() == {"gemma-4-31b-it": 1}
     g.plan = [(200, say('{"ok": 2}')), (200, say('{"ok": 3}')), (200, say('{"ok": 4}')), (200, say('{"ok": 5}'))]
     assert [llm.ask_cloud(cfg, "S", "U")[1] and g.sent[-1]["model"] for _ in range(3)] == ["gemini-4-hydrogen", "gemma-4-31b-it", "gemma-4-31b-it"]
@@ -418,11 +421,35 @@ def test_a_model_that_can_be_billed_is_not_asked_until_the_owner_says_so(home, m
     assert len(g.plan) == 1
 
 
+def test_the_free_tier_is_checked_once_a_day_before_a_model_that_can_be_billed_is_asked(home, monkeypatch):
+    cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=["gemini-3.5-flash-lite", "gemma-4-31b-it"])
+    okay = (200, say("OK"))
+    refusal = (429, {"error": {"message": "Rate limit exceeded for model gemini-3.5-flash-lite (limit: 15 requests per minute on Free Tier). Please retry in 41s", "code": "too_many_requests"}})
+    g = gem(monkeypatch, *[okay] * 15, refusal, (200, say('{"by": "gemma"}')))
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"by": "gemma"}                # the check used up flash-lite's minute; Gemma wrote this time
+    assert len(g.sent) == 17 and all(b["input"] == "Reply with the single word OK." and b["generation_config"] == {"thinking_level": "low"} for b in g.sent[:16])
+    assert db.get("writer_tier")["free"] is True and "Free Tier" in db.get("writer_tier")["why"] and llm.writer_calls(cfg, "gemini-3.5-flash-lite") == (0, 12)    # check requests are not story requests
+    assert llm.writer_counts() == {"gemini-3.5-flash-lite": 16, "gemma-4-31b-it": 1}
+    db.put("writer_rest", {}); g.plan = [(200, say('{"by": "lite"}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"by": "lite"} and len(g.sent) == 18 and g.sent[-1]["input"] == "U"      # no second check the same day
+    # A new day, and nothing is refused any more: the project probably has billing switched on. Only Gemma is asked.
+    monkeypatch.setattr(llm, "_day", lambda: "2027-01-01"); g.sent.clear()
+    g.plan = [okay] * 16 + [(200, say('{"by": "gemma again"}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"by": "gemma again"} and len(g.sent) == 17 and g.sent[-1]["model"] == "gemma-4-31b-it"
+    assert db.get("writer_tier")["free"] is False and db.one("SELECT 1 x FROM events WHERE level='error' AND message LIKE '%no longer shows the limits of the free tier%'")
+    g.plan = [(200, say('{"n": 2}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 2} and len(g.sent) == 18 and g.sent[-1]["model"] == "gemma-4-31b-it"     # flash-lite is left alone for the day
+    # A busy model cannot be checked: nothing is concluded, and the check is made again in the next run.
+    monkeypatch.setattr(llm, "_day", lambda: "2027-01-02"); g.sent.clear()
+    g.plan = [okay, okay, (503, "busy"), (200, say('{"n": 3}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 3} and db.get("writer_tier")["day"] == "2027-01-01" and [b["model"] for b in g.sent] == ["gemini-3.5-flash-lite"] * 3 + ["gemma-4-31b-it"]
+
+
 def test_gemini_rests_after_a_refusal_and_keeps_to_its_own_daily_limit(home, monkeypatch):
     cfg = config.load(); cfg["writer"].update(enabled=True, max_calls_per_day=3, billable_ok=True, models=GEMINIS[:1])
     key = FakeGemini.KEY
     daily = (429, {"error": {"message": f"Quota exceeded for metric generate_requests_per_model_per_day, limit 20, free_tier. key={key}"}})
-    g = gem(monkeypatch, daily)
+    g = gem(monkeypatch, daily, free=True)
     with pytest.raises(llm.LLMUnavailable, match="daily limit"):
         llm.ask_cloud(cfg, "S", "U")
     with pytest.raises(llm.LLMUnavailable, match="resting"):               # no second request until the limit resets
@@ -453,7 +480,7 @@ def test_gemini_tries_again_when_google_is_busy_and_does_not_count_those_tries(h
     cfg = config.load(); cfg["writer"].update(enabled=True, billable_ok=True, models=GEMINIS)
     assert llm.writer_models(cfg) == ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash"]
     busy = (503, {"error": {"message": "gemini-4-hydrogen is currently experiencing high demand", "code": "service_unavailable"}})
-    g = gem(monkeypatch, busy, (200, say('{"ok": true}')))                  # busy once, then the same model answers
+    g = gem(monkeypatch, busy, (200, say('{"ok": true}')), free=True)       # busy once, then the same model answers
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True} and [b["model"] for b in g.sent] == ["gemini-4-hydrogen"] * 2 and llm.writer_calls(cfg)[0] == 1
     unknown = (404, {"error": {"message": "model not found"}})
     g.plan = [busy, busy, unknown, unknown, (200, say('{"ok": 3}'))]         # busy twice, the next one unknown to both APIs: the third is asked
@@ -512,28 +539,32 @@ def _probe_cases(cfg, monkeypatch, tmp_path, pipeline):
             busy, busy,                                 # second round: still busy
             no, ok,                                     # helium takes the plain request shape, not the full one
             (200, say("OK")), (200, say("OK")), refusal,          # the fifth accepted request in the minute is the last one
+            ok, no, (200, say(three(11, 12, 13))),      # 3.5 flash-lite: full shape, but not with thinking 'high'
+            ok, (200, say("not stories at all")),       # 3.1 flash-lite: an answer that cannot be read
+            (200, say(three(8, 9, 10))),                # helium, a fresh minute after its refusal
             no, no, ok, (200, say("```json\n" + three(5, 6, 7) + "\n```")),     # Gemma: only the bare shape, and a fenced answer
-            (200, say(three(8, 9, 10))),                # helium
-            ok, no, (200, say(three(11, 12, 13))),      # flash-lite: full shape, but not with thinking 'high'
+            no, no, ok, busy, busy,                     # the smaller Gemma is busy when the stories are asked for
             names=NAMES)
     out = pipeline.writer_probe(cfg, tmp_path / "state")
     assert out["list"] == {"status": 200, "count": len(NAMES)} and not g.plan
     assert out["answered"] == ["gemini-helium", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemma-4-26b-a4b-it"]
     assert out["hello"]["gemini-4-hydrogen"]["statuses"] == [503, 503] and out["hello"]["gemini-helium"]["statuses"] == [200]
     assert out["tier"] == {"model": "gemini-helium", "statuses": [200, 200, 429], "refused": True, "free_named": True, "accepted_in_a_minute": 4} and "limits of the free tier apply" in md()
-    assert list(out["tracks"]) == ["gemma-4-31b-it", "gemini-helium", "gemini-3.5-flash-lite"]
-    assert [t["shape"] for t in out["tracks"].values()] == ["bare", "plain", "full"] and [t["passed"] for t in out["tracks"].values()] == [2, 2, 2]
-    assert out["tracks"]["gemma-4-31b-it"]["titles"] == [STORIES[5]["title"], STORIES[6]["title"], STORIES[7]["title"]]
+    assert db.get("writer_tier")["free"] is True and db.get("writer_tier")["day"] == llm._day()          # the writer need not check again today
+    assert list(out["tracks"]) == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-helium", "gemma-4-31b-it", "gemma-4-26b-a4b-it"]
+    assert [t["shape"] for t in out["tracks"].values()] == ["full", "full", "plain", "bare", "bare"] and [t["passed"] for t in out["tracks"].values()] == [2, 0, 2, 2, 0]
+    assert out["tracks"]["gemma-4-31b-it"]["titles"] == [STORIES[5]["title"], STORIES[6]["title"], STORIES[7]["title"]] and out["tracks"]["gemma-4-26b-a4b-it"]["status"] == 503
     assert md().count("REJECTED") == 3 and STORIES[5]["scenes"][3]["say"] in md() and STORIES[12]["scenes"][2]["say"] in md() and "AQ.test" not in md() and "cut off" not in md()
+    assert "could not be read as stories" in md() and "not stories at all" in md()
     asked = [b for b in g.sent if "exactly 3 stories" in (b.get("system_instruction") or b["input"])]
-    assert [b["model"] for b in asked] == ["gemma-4-31b-it", "gemini-helium", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]     # the real instructions, once each
-    assert "system_instruction" not in asked[0] and asked[-1]["generation_config"]["thinking_level"] == "low"
+    assert [b["model"] for b in asked] == ["gemini-3.5-flash-lite"] * 2 + ["gemini-3.1-flash-lite", "gemini-helium", "gemma-4-31b-it"] + ["gemma-4-26b-a4b-it"] * 2     # the real instructions
+    assert asked[1]["generation_config"]["thinking_level"] == "low" and "system_instruction" not in asked[4]
     assert not db.q("SELECT 1 FROM reels")                                                       # nothing queued
     # A key that is never refused is taken for a billed one: no story is asked of a model that can be billed.
     g = gem(monkeypatch, hi, hi, hi, ok, *[(200, say("OK"))] * 12, list_status=500)
     out = pipeline.writer_probe(cfg, tmp_path / "state")
-    assert out["tier"]["refused"] is False and out["tier"]["accepted_in_a_minute"] == 6 and len(g.sent) == 8 and out["tracks"]["gemini-4-hydrogen"]["status"] is None
-    assert "billing switched on" in md() and "can be billed" in md() and not any("exactly 3 stories" in str(b) for b in g.sent)
+    assert out["tier"]["refused"] is False and out["tier"]["accepted_in_a_minute"] == 6 and len(g.sent) == 8 and [t["status"] for t in out["tracks"].values()] == [None] * 3
+    assert "billing switched on" in md() and "can be billed" in md() and not any("exactly 3 stories" in str(b) for b in g.sent) and db.get("writer_tier")["free"] is False
     # The same key may still ask Gemma, which has no paid tier at all.
     g = gem(monkeypatch, hi, busy, busy, busy, busy, hi, busy, *[busy] * 5,              # hydrogen and gemma-31b answer; the other five are asked twice
             ok, *[(200, say("OK"))] * 4, no, no, ok, (200, say(three(5, 6, 7))), names=NAMES)

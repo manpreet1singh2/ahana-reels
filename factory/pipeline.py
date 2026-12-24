@@ -321,10 +321,11 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         md += ["", "**Stopped here:** no model answered, so the rest was not tried."]
         return finish()
     billable = [m for m in out["answered"] if not llm.never_billed(m)]
-    main = next((m for m in billable if m in conf), None)
-    lite = next((m for m in billable if m not in conf), None)
-    gemma = next((m for m in out["answered"] if llm.never_billed(m)), None)
-    check = main or lite
+    check = billable[0] if billable else None           # the free-tier check is made with the first model that can be billed
+    # Stories are asked of every model that answered: the other billable ones first (the checked
+    # one needs a fresh minute after its refusal), then the checked one, then the Gemma models,
+    # which think longest.
+    order = ([m for m in billable if m != check] + billable[:1] + [m for m in out["answered"] if llm.never_billed(m)])[:5]
     save(["", "_The test was cut off before it finished._"])
 
     def shape_of(m):
@@ -365,6 +366,8 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         within = len([t for t in oks.get(check, []) if t > time.time() - 58])
         out["tier"] = {"model": check, "statuses": seen, "refused": bool(refused), "free_named": bool(refused and re.search(r"free", refused, re.I)), "accepted_in_a_minute": within}
         md.append(f"- Answers to quick requests in a row: {seen}; accepted within the last minute, counting the ones above: {within}")
+        if refused or within > lim:           # what the test saw holds for the writer too, for the rest of Google's day
+            db.put("writer_tier", {"day": llm._day(), "free": bool(refused), "model": check, "at": db.now(), "why": (refused or f"{within} requests within a minute were all accepted")[:300]})
         if refused:
             free = True
             md += ["- **Refused for quota: the limits of the free tier apply**" + (" (Google's refusal names the free tier)." if out["tier"]["free_named"] else "."), f"- Google's words: {refused[:600]}"]
@@ -373,7 +376,7 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
             md.append(f"- **{within} requests within a minute were all accepted. The free tier would have refused after {lim}: this key's project very probably has billing switched on. Do not use a Gemini model with this key.**")
         else:
             md.append("- Not conclusive: the requests were too slow to meet a per-minute limit, or one failed for another reason.")
-    if lm["status"] == 200 or gemma:
+    if any(llm.never_billed(m) for m in cands):
         md.append("- Gemma models cannot be billed with any key: Google's price list has no paid tier for them (aistudio.google.com/docs/pricing, read 24 Dec 2026).")
 
     # 3. Three stories with the real instructions from each kind of model that answered, and what
@@ -382,7 +385,7 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
     others = bank + [json.loads(x["script"]) for x in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
     system, user = content.story_prompt(cfg, n=3)
-    for m in [x for x in (gemma, main, lite) if x]:
+    for m in order:
         tr = out["tracks"][m] = {"shape": shapes.get(m), "status": None, "seconds": 0, "titles": [], "passed": 0}
         md += [f"### Written by `{m}`", ""]
         if not llm.never_billed(m) and not free:
@@ -400,7 +403,7 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
             time.sleep(max(0, min(refused_at + PROBE_PAUSE - time.time(), left() - 120)))      # a fresh minute after the refusal above
         r = None
         for sh, th in dict.fromkeys([(shapes[m] or "bare", None), (shapes[m] or "bare", "low"), ("bare", None)]):
-            r = call(system, user, model=m, shape=sh, thinking=th, timeout=240, tries=3)
+            r = call(system, user, model=m, shape=sh, thinking=th, timeout=200 if llm.never_billed(m) else 120, tries=2)
             if r["status"] != 400:
                 break
             md.append(f"- Shape `{sh}`" + (f" with thinking {th}" if th else "") + f" was not accepted for the story request: {r['error'][:200]}")
