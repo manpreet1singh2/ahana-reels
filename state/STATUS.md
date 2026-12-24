@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-24T16:09:58+00:00 UTC
+Updated 2026-12-24T16:29:26+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-24T22:00+05:30
@@ -14,8 +14,8 @@ Updated 2026-12-24T16:09:58+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
-| ग्यारहवीं सवारी | scripted |  |  |
 | रुकी हुई घड़ी | publishing |  |  |
+| ग्यारहवीं सवारी | scripted |  |  |
 | बाहर से ताला | scripted |  |  |
 | दूसरी परछाईं | published | 2026-12-24T14:36:28+00:00 | https://www.instagram.com/reel/DhVbaGUT0JA/ |
 | बिजूका | scripted |  |  |
@@ -32,6 +32,14 @@ Updated 2026-12-24T16:09:58+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-24T16:29:26+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-24T16:21:36+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T16:19:31+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T16:18:56+00:00 info instagram: 36 of 100 API posts used in the last 24 hours
+- 2026-12-24T16:18:56+00:00 info qa: passed
+- 2026-12-24T16:13:30+00:00 info render: started 'रुकी हुई घड़ी'
+- 2026-12-24T16:13:30+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
+- 2026-12-24T16:10:46+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T16:09:58+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
 - 2026-12-24T16:02:12+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T16:01:06+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
@@ -49,12 +57,4 @@ Updated 2026-12-24T16:09:58+00:00 UTC
 - 2026-12-24T14:34:45+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-24T14:34:12+00:00 info instagram: 36 of 100 API posts used in the last 24 hours
 - 2026-12-24T14:34:08+00:00 info qa: passed
-- 2026-12-24T14:30:21+00:00 info render: started 'दूसरी परछाईं'
-- 2026-12-24T14:30:21+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T13:38:33+00:00 info story: teaser posted to Stories (18092787998302326)
-- 2026-12-24T13:37:58+00:00 info publish: published https://www.instagram.com/reel/DhVUtX5o66L/
-- 2026-12-24T13:36:13+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-24T13:35:37+00:00 info instagram: 35 of 100 API posts used in the last 24 hours
-- 2026-12-24T13:35:37+00:00 info qa: passed
-- 2026-12-24T13:30:21+00:00 info render: started 'छुट्टी की घंटी'
 
