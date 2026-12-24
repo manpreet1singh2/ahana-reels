@@ -1,23 +1,24 @@
 # Reels Factory status
 
-Updated 2026-12-24T18:43:51+00:00 UTC
+Updated 2026-12-24T19:12:59+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-25T01:00+05:30
-- **Published:** 24  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 45 (about 2 days at 24 a day)
+- **Published:** 25  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 44 (about 2 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
-- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 17 have a shot list and 0 a set that was looked at and passed
-- **Story teasers:** 22 posted
+- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 18 have a shot list and 0 a set that was looked at and passed
+- **Story teasers:** 23 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| रात का कॉलर | scripted |  |  |
+| आधी पढ़ी किताब | published | 2026-12-24T19:12:27+00:00 | https://www.instagram.com/reel/DhV7JqyzFeB/ |
 | दीवार का निशान | scripted |  |  |
 | ग्यारहवीं सवारी | published | 2026-12-24T18:27:22+00:00 | https://www.instagram.com/reel/DhV1aG9yiWp/ |
-| आधी पढ़ी किताब | scripted |  |  |
 | बाहर से ताला | published | 2026-12-24T17:35:07+00:00 | https://www.instagram.com/reel/DhVwB30B8m3/ |
 | बिजूका | published | 2026-12-24T16:48:01+00:00 | https://www.instagram.com/reel/DhVqbW3sZOl/ |
 | रुकी हुई घड़ी | scripted |  | Instagram did not finish processing this video twice; it waits at the back of th |
@@ -29,10 +30,16 @@ Updated 2026-12-24T18:43:51+00:00 UTC
 | पुराना रेडियो | published | 2026-12-24T09:38:50+00:00 | https://www.instagram.com/reel/DhU5VxjtV2V/ |
 | नींद में चलना | published | 2026-12-24T08:36:49+00:00 | https://www.instagram.com/reel/DhUyal7BqOo/ |
 | पड़ोसी की बत्ती | published | 2026-12-24T07:38:51+00:00 | https://www.instagram.com/reel/DhUrm7rpnou/ |
-| ट्यूशन | published | 2026-12-24T06:34:26+00:00 | https://www.instagram.com/reel/DhUkbt2BX8P/ |
 
 ## Recent activity
 
+- 2026-12-24T19:12:59+00:00 info story: teaser posted to Stories (17937492540430818)
+- 2026-12-24T19:12:27+00:00 info publish: published https://www.instagram.com/reel/DhV7JqyzFeB/
+- 2026-12-24T19:12:08+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T19:11:34+00:00 info instagram: 42 of 100 API posts used in the last 24 hours
+- 2026-12-24T19:11:33+00:00 info qa: passed
+- 2026-12-24T19:07:42+00:00 info render: started 'आधी पढ़ी किताब'
+- 2026-12-24T19:07:42+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T18:43:50+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T18:27:51+00:00 info story: teaser posted to Stories (18493728007116086)
 - 2026-12-24T18:27:22+00:00 info publish: published https://www.instagram.com/reel/DhV1aG9yiWp/
@@ -51,11 +58,4 @@ Updated 2026-12-24T18:43:51+00:00 UTC
 - 2026-12-24T16:48:31+00:00 info story: teaser posted to Stories (17995142367106619)
 - 2026-12-24T16:48:01+00:00 info publish: published https://www.instagram.com/reel/DhVqbW3sZOl/
 - 2026-12-24T16:46:00+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-24T16:45:26+00:00 info instagram: 36 of 100 API posts used in the last 24 hours
-- 2026-12-24T16:45:26+00:00 info qa: passed
-- 2026-12-24T16:39:26+00:00 info render: started 'बिजूका'
-- 2026-12-24T16:39:26+00:00 warn publish: Instagram did not finish processing this video twice: it goes to the back of the queue and the next story is posted
-- 2026-12-24T16:39:26+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
-- 2026-12-24T16:36:43+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T16:29:26+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
 
