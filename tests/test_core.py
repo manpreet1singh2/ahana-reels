@@ -503,9 +503,10 @@ NAMES = ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.8-f
 
 def test_the_writer_test_asks_lighter_free_models_too_and_knows_which_can_never_be_billed(home, monkeypatch):
     from factory import pipeline
-    cfg = config.load()
+    cfg = config.load(); cfg["writer"].pop("probe_models", None)
     assert pipeline.probe_models(cfg, NAMES) == ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemma-4-26b-a4b-it"]
     assert pipeline.probe_models(cfg, []) == llm.writer_models(cfg)                                    # no list: only the configured ones
+    assert pipeline.probe_models({"writer": {"probe_models": ["gemma-4-31b-it"]}}, NAMES) == ["gemma-4-31b-it"]      # or exactly the ones it is told
     assert llm.never_billed("gemma-4-31b-it") and not llm.never_billed("gemini-3.5-flash-lite") and not llm.never_billed("gemini-4-hydrogen")
     assert (llm.free_rpm("gemini-4-hydrogen"), llm.free_rpm("gemini-3.5-flash-lite"), llm.free_rpm("gemma-4-31b-it")) == (5, 15, 30)
     g = gem(monkeypatch, names=NAMES)
@@ -519,7 +520,7 @@ def test_the_writer_test_asks_lighter_free_models_too_and_knows_which_can_never_
 def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, monkeypatch, tmp_path):
     from factory import pipeline
     monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0); monkeypatch.setattr(pipeline, "HELLO_PAUSE", 0)
-    cfg = config.load(); cfg["content"].update(kind="story", bank="five.json")
+    cfg = config.load(); cfg["content"].update(kind="story", bank="five.json"); cfg["writer"].pop("probe_models", None)
     (config.CODE / "content/five.json").write_text(json.dumps(STORIES[:5], ensure_ascii=False))       # the stories below are new to this bank
     try:
         _probe_cases(cfg, monkeypatch, tmp_path, pipeline)
@@ -543,7 +544,7 @@ def _probe_cases(cfg, monkeypatch, tmp_path, pipeline):
             ok, (200, say("not stories at all")),       # 3.1 flash-lite: an answer that cannot be read
             (200, say(three(8, 9, 10))),                # helium, a fresh minute after its refusal
             no, no, ok, (200, say("```json\n" + three(5, 6, 7) + "\n```")),     # Gemma: only the bare shape, and a fenced answer
-            no, no, ok, busy, busy,                     # the smaller Gemma is busy when the stories are asked for
+            no, no, ok, *[busy] * 6,                    # the smaller Gemma stays busy when the stories are asked for, six times
             names=NAMES)
     out = pipeline.writer_probe(cfg, tmp_path / "state")
     assert out["list"] == {"status": 200, "count": len(NAMES)} and not g.plan
@@ -557,7 +558,7 @@ def _probe_cases(cfg, monkeypatch, tmp_path, pipeline):
     assert md().count("REJECTED") == 3 and STORIES[5]["scenes"][3]["say"] in md() and STORIES[12]["scenes"][2]["say"] in md() and "AQ.test" not in md() and "cut off" not in md()
     assert "could not be read as stories" in md() and "not stories at all" in md()
     asked = [b for b in g.sent if "exactly 3 stories" in (b.get("system_instruction") or b["input"])]
-    assert [b["model"] for b in asked] == ["gemini-3.5-flash-lite"] * 2 + ["gemini-3.1-flash-lite", "gemini-helium", "gemma-4-31b-it"] + ["gemma-4-26b-a4b-it"] * 2     # the real instructions
+    assert [b["model"] for b in asked] == ["gemini-3.5-flash-lite"] * 2 + ["gemini-3.1-flash-lite", "gemini-helium", "gemma-4-31b-it"] + ["gemma-4-26b-a4b-it"] * 6     # the real instructions
     assert asked[1]["generation_config"]["thinking_level"] == "low" and "system_instruction" not in asked[4]
     assert not db.q("SELECT 1 FROM reels")                                                       # nothing queued
     # A key that is never refused is taken for a billed one: no story is asked of a model that can be billed.

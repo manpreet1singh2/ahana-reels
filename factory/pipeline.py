@@ -211,6 +211,9 @@ def probe_models(cfg: dict, names: list[str]) -> list[str]:
         m = re.match(r"gemma-4-(\d+)b\b", n)
         return int(m.group(1)) if m else 0
 
+    only = (cfg.get("writer") or {}).get("probe_models")
+    if only:                                    # the test is told exactly which models to ask
+        return list(only)
     conf = llm.writer_models(cfg)
     more = sorted((n for n in names if lite(n)), key=lite, reverse=True)[:2] + sorted((n for n in names if gemma(n)), key=gemma, reverse=True)[:2]
     return conf + [n for n in more if n not in conf]
@@ -277,6 +280,7 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
     if lm["status"] == 200:
         text = [n for n in lm["names"] if n.startswith(("gemini-", "gemma-")) and not re.search(r"image|tts|audio|live|embed|robot|computer|veo|imagen|lyria", n)]
         md += [f"- **Yes.** The list of models came back (HTTP 200, {len(lm['names'])} models). That request asks no model anything, so it works even while the models are busy.",
+               f"- Headers about limits or the tier on that answer: {json.dumps(lm.get('headers') or {})[:400]}; all header names: {', '.join(lm.get('header_names') or [])[:500]}",
                "- The configured models on that list: " + ", ".join(f"`{m}` {'yes' if m in lm['names'] else 'NO'}" for m in conf),
                f"- Text models this key may ask: {', '.join(text)[:1800]}"]
     elif lm["status"] in (400, 401, 403):
@@ -303,7 +307,7 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
                 h["interactions"] = f"HTTP {r['status']}: {r['error'][:240]}"
                 r = call("", "Explain how AI works in a few words", model=m, shape="bare", timeout=30, api="generate")
                 h["statuses"].append(r["status"])
-            h.update({k: r[k] for k in ("status", "seconds", "usage", "error", "extra", "api")}, text=r["text"][:300])
+            h.update({k: r[k] for k in ("status", "seconds", "usage", "error", "extra", "api")}, text=r["text"][:300], headers=r.get("headers") or {})
             if r["status"] == 200 and r["text"]:
                 out["answered"].append(m); apis[m] = r["api"]
     out["answered"].sort(key=cands.index)
@@ -314,7 +318,8 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         if h.get("interactions"):
             md.append(f"  - The Interactions API said {h['interactions']}")
         if h["text"]:
-            md += [f"  - Answer: {h['text']}", f"  - Tokens: {json.dumps(h['usage'])[:300]}", f"  - Other fields of the answer: {json.dumps(h['extra'])[:300]}"]
+            md += [f"  - Answer: {h['text']}", f"  - Tokens: {json.dumps(h['usage'])[:300]}", f"  - Other fields of the answer: {json.dumps(h['extra'])[:300]}",
+                   f"  - Headers about limits: {json.dumps(h.get('headers') or {})[:400]}"]
         elif h["error"]:
             md.append(f"  - Error: {h['error'][:400]}")
     if not out["answered"]:
@@ -411,7 +416,8 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
             time.sleep(max(0, min(refused_at + PROBE_PAUSE - time.time(), left() - 120)))      # a fresh minute after the refusal above
         r = None
         for sh, th in dict.fromkeys([(shapes[m] or "bare", None), (shapes[m] or "bare", "low"), ("bare", None)]):
-            r = call(system, user, model=m, shape=sh, thinking=th, timeout=200 if llm.never_billed(m) else 120, tries=2)
+            # A model that cannot be billed is asked patiently: its "busy" answers cost nothing.
+            r = call(system, user, model=m, shape=sh, thinking=th, timeout=200 if llm.never_billed(m) else 120, tries=6 if llm.never_billed(m) else 2)
             if r["status"] != 400:
                 break
             md.append(f"- Shape `{sh}`" + (f" with thinking {th}" if th else "") + f" was not accepted for the story request: {r['error'][:200]}")

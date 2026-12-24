@@ -93,6 +93,8 @@ def gemini_models(timeout: int = 30) -> dict:
         out["error"] = secrets.redact(f"{type(e).__name__}: {e}")[:300]
         return out
     out["status"] = r.status_code
+    out["headers"] = limit_headers(r)
+    out["header_names"] = sorted(str(k) for k in (getattr(r, "headers", None) or {}))
     if r.status_code != 200:
         out["error"] = secrets.redact(r.text)[:600]
         return out
@@ -173,6 +175,14 @@ def loose_json(text: str) -> dict:
 BUSY_WAIT = 25      # seconds between tries when Google answers "high demand, try again later"
 
 
+def limit_headers(r) -> dict:
+    """Response headers that speak of limits, quota or the tier (none are documented; kept for the writer test's report)."""
+    try:
+        return {str(k): str(v)[:80] for k, v in (getattr(r, "headers", None) or {}).items() if re.search(r"rate|limit|quota|tier|retry|billing", str(k), re.I)}
+    except Exception:
+        return {}
+
+
 def writer_models(cfg: dict) -> list[str]:
     """The models to ask, in order: the next one is used while the one before it is busy."""
     w = cfg.get("writer") or {}
@@ -234,6 +244,7 @@ def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, sha
     out["seconds"] = round(time.time() - t0, 1)
     if not out["status"] or out["status"] >= 500:
         return out
+    out["headers"] = limit_headers(r)
     d = db.get("writer_calls") or {}
     by, st = (dict(d.get(k) or {}) if d.get("day") == _day() else {} for k in ("by", "stories"))
     db.put("writer_calls", {"day": _day(), "by": {**by, model: by.get(model, 0) + 1}, "stories": {**st, model: st.get(model, 0) + 1} if story else st})
