@@ -1,0 +1,67 @@
+name: ComfyUI test
+
+# Tests ComfyUI on GitHub's free machine (no graphics card): how long one photo takes and what it
+# looks like. Posts nothing and never touches the factory's state. The photos and the report go
+# to the side branch "comfy-probe", which is replaced on every test.
+# Start it by changing .github/comfy-probe, or with "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Test letters to run, comma separated (empty = all)"
+        type: string
+        default: ""
+  push:
+    branches: [main]
+    paths: [".github/comfy-probe"]
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    env:
+      PROBE_ONLY: ${{ inputs.only || '' }}
+      FACTORY_MODELS: ${{ github.workspace }}/models
+      COMFY_EXTRA_MODELS: "upscale_models/realesr-general-x4v3.pth|https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth|8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Machine
+        run: |
+          nproc; free -g | head -2; df -h / | tail -1
+          grep -m1 "model name" /proc/cpuinfo
+          grep -m1 -o -w -e avx2 -e avx512f -e avx512_vnni -e avx_vnni /proc/cpuinfo | sort -u | tr '\n' ' '; echo
+      - uses: actions/cache@v4
+        with:
+          path: ~/comfy
+          key: comfy-cpu-v0.50.0-rv6-lcm-1
+      - name: Install ComfyUI and the model
+        run: |
+          t=$(date +%s)
+          bash scripts/comfy_cloud.sh install
+          ~/comfy/venv/bin/python -m pip install -q opencv-python-headless
+          echo "install took $(( $(date +%s) - t )) s"; du -sh ~/comfy ~/comfy/venv ~/comfy/ComfyUI/models 2>/dev/null
+      - name: Face models
+        run: bash scripts/download_models.sh face
+      - name: Start ComfyUI
+        run: bash scripts/comfy_cloud.sh start
+      - name: Test
+        run: |
+          ~/comfy/venv/bin/python scripts/comfy_probe.py || echo "The test stopped early."
+          bash scripts/comfy_cloud.sh log 60 > probe_out/comfy_log.txt 2>&1 || true
+          cat probe_out/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Put the results on the side branch
+        if: always()
+        run: |
+          [ -d probe_out ] || exit 0
+          cd probe_out
+          git init -q -b comfy-probe
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "ComfyUI test results $(date -u +%FT%RZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" comfy-probe
