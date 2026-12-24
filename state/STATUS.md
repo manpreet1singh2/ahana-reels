@@ -1,24 +1,25 @@
 # Reels Factory status
 
-Updated 2026-12-24T16:29:26+00:00 UTC
+Updated 2026-12-24T16:48:32+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-24T22:00+05:30
-- **Published:** 21  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Next slot:** 2026-12-24T23:00+05:30
+- **Published:** 22  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
 - **Stories left to post:** 47 (about 2 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
-- **Story teasers:** 19 posted
+- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 15 have a shot list and 0 a set that was looked at and passed
+- **Story teasers:** 20 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
-| रुकी हुई घड़ी | publishing |  |  |
+| बिजूका | published | 2026-12-24T16:48:01+00:00 | https://www.instagram.com/reel/DhVqbW3sZOl/ |
+| रुकी हुई घड़ी | scripted |  | Instagram did not finish processing this video twice; it waits at the back of th |
 | ग्यारहवीं सवारी | scripted |  |  |
 | बाहर से ताला | scripted |  |  |
 | दूसरी परछाईं | published | 2026-12-24T14:36:28+00:00 | https://www.instagram.com/reel/DhVbaGUT0JA/ |
-| बिजूका | scripted |  |  |
 | छुट्टी की घंटी | published | 2026-12-24T13:37:58+00:00 | https://www.instagram.com/reel/DhVUtX5o66L/ |
 | शादी की तस्वीरें | published | 2026-12-24T12:36:28+00:00 | https://www.instagram.com/reel/DhVNpLPMBXu/ |
 | दर्ज़ी का नाप | published | 2026-12-24T11:35:44+00:00 | https://www.instagram.com/reel/DhVG6L4zWEL/ |
@@ -32,6 +33,15 @@ Updated 2026-12-24T16:29:26+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-24T16:48:31+00:00 info story: teaser posted to Stories (17995142367106619)
+- 2026-12-24T16:48:01+00:00 info publish: published https://www.instagram.com/reel/DhVqbW3sZOl/
+- 2026-12-24T16:46:00+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T16:45:26+00:00 info instagram: 36 of 100 API posts used in the last 24 hours
+- 2026-12-24T16:45:26+00:00 info qa: passed
+- 2026-12-24T16:39:26+00:00 info render: started 'बिजूका'
+- 2026-12-24T16:39:26+00:00 warn publish: Instagram did not finish processing this video twice: it goes to the back of the queue and the next story is posted
+- 2026-12-24T16:39:26+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
+- 2026-12-24T16:36:43+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T16:29:26+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
 - 2026-12-24T16:21:36+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-24T16:19:31+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -48,13 +58,4 @@ Updated 2026-12-24T16:29:26+00:00 UTC
 - 2026-12-24T15:38:26+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-24T15:36:22+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-24T15:35:49+00:00 info instagram: 36 of 100 API posts used in the last 24 hours
-- 2026-12-24T15:35:48+00:00 info qa: passed
-- 2026-12-24T15:30:21+00:00 info render: started 'रुकी हुई घड़ी'
-- 2026-12-24T15:30:21+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T14:50:19+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T14:36:58+00:00 info story: teaser posted to Stories (17933355477437923)
-- 2026-12-24T14:36:28+00:00 info publish: published https://www.instagram.com/reel/DhVbaGUT0JA/
-- 2026-12-24T14:34:45+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-24T14:34:12+00:00 info instagram: 36 of 100 API posts used in the last 24 hours
-- 2026-12-24T14:34:08+00:00 info qa: passed
 
