@@ -7174,5 +7174,692 @@
   ],
   "caption_roman": "Taxi ka naqsha har raat ek hi chauraahe par ek band gali mein mudne ko kehta tha. Jis raat driver muda, wahan koi tees saal se uska intezaar kar raha tha.",
   "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "तीन बजे का अलार्म",
+  "hook": "रोहित के फ़ोन में हर रात ठीक तीन बजे अलार्म बजता। नाम लिखा था, खिड़की से बाहर मत देखना।",
+  "cast": {
+   "rohit": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "रोहित"
+   },
+   "shakhs": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "अजनबी"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रोहित के फ़ोन में हर रात ठीक तीन बजे अलार्म बजता। नाम लिखा था, खिड़की से बाहर मत देखना।",
+    "show": "बाहर मत देखना",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "वह अलार्म उसने कभी लगाया ही नहीं था। हर रात बंद करता, हर रात फिर बज उठता।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "चौथी रात तीन बजे अलार्म के साथ गली से किसी की आवाज़ आई। रोहित, नीचे आओ।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "वह खिड़की तक गया। नीचे सड़क पर बिल्कुल उसी जैसा आदमी खड़ा था। वही कमीज़, वही चेहरा।",
+    "show": "हू-ब-हू वही",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "shakhs",
+    "say": "जल्दी करो! रुको मत! अभी, इसी वक़्त नीचे आओ!",
+    "show": "",
+    "setting": "road",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "rohit",
+    "say": "तुम कौन हो? मैं तुम्हारी बात क्यों मानूँ?",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "shakhs",
+    "say": "क्योंकि आज के बाद मैं तुम्हें दोबारा नहीं बुला पाऊँगा। दौड़ो!",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "रोहित डर के मारे बिना जूते पहने सीढ़ियों से उतर भागा। इमारत से बाहर पहुँचा ही था।",
+    "show": "",
+    "setting": "station",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "पीछे ज़ोर की गड़गड़ाहट हुई। उसकी छत का पूरा हिस्सा उसी बिस्तर पर आ गिरा था।",
+    "show": "छत गिर गई",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "सड़क पर अब कोई नहीं था। सुबह फ़ोन में अलार्म का नाम बदला मिला। लिखा था, शुक्रिया।",
+    "show": "शुक्रिया",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "रोहित के फ़ोन में हर रात तीन बजे एक अलार्म बजता था जो उसने कभी लगाया ही नहीं था। जिस रात उसने खिड़की से बाहर देखा, नीचे वह ख़ुद खड़ा था।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Rohit ke phone mein har raat teen baje ek alarm bajta tha jo usne kabhi lagaya hi nahi tha. Jis raat usne khidki se bahar dekha, neeche woh khud khada tha.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "दादी का आख़िरी फ़ोन",
+  "hook": "दादी को गुज़रे एक महीना हो गया था। फिर भी अमन के फ़ोन पर रोज़ रात दो बजे उनके घर का लैंडलाइन नंबर चमकता।",
+  "cast": {
+   "aman": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "अमन"
+   },
+   "chacha": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "name": "चाचा",
+    "speed": 0.9
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "दादी को गुज़रे एक महीना हो गया था। फिर भी अमन के फ़ोन पर रोज़ रात दो बजे उनके घर का लैंडलाइन नंबर चमकता।",
+    "show": "दादी का नंबर",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "वह फ़ोन उठाता नहीं था। पर कल उसने डरते-डरते हरा बटन दबा ही दिया।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उधर बस साँस की आवाज़ थी। फिर धीमे से किसी ने कहा, रसोई। आटे का डिब्बा।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "अगली सुबह अमन दादी के बंद पड़े घर पहुँचा। वहाँ का फ़ोन तार कटा हुआ एक साल से टूटा पड़ा था।",
+    "show": "कटा हुआ तार",
+    "setting": "haveli",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "रसोई में आटे के डिब्बे के नीचे एक पुरानी चाबी मिली। उस पर लाल धागा बँधा था।",
+    "show": "",
+    "setting": "haveli",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "चाबी दादी की लोहे की तिजोरी की निकली। उसमें बस एक लिफ़ाफ़ा था और उस पर अमन का नाम।",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "लिफ़ाफ़े में घर की रजिस्ट्री थी, अमन के नाम। साथ में एक पर्ची, चाचा से सावधान रहना।",
+    "show": "घर तुम्हारा है",
+    "setting": "haveli",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "chacha",
+    "say": "अरे अमन, तुम यहाँ? मैं तो कब से कुछ ढूँढ रहा था। काग़ज़ मुझे दे दो।",
+    "show": "",
+    "setting": "haveli",
+    "mood": "wry",
+    "shot": "close"
+   },
+   {
+    "who": "aman",
+    "say": "दादी ने कहा था कि इसे किसी को मत देना। ख़ासकर आपको।",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "चाचा का चेहरा उतर गया। उस रात के बाद उस नंबर से कभी फ़ोन नहीं आया।",
+    "show": "आख़िरी कॉल",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "दादी के गुज़रने के बाद उनके कटे हुए लैंडलाइन से रोज़ रात फ़ोन आता था। जिस दिन पोते ने उठाया, घर की सबसे बड़ी सच्चाई सामने आ गई।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Dadi ke guzarne ke baad unke kate hue landline se roz raat phone aata tha. Jis din pote ne uthaya, ghar ki sabse badi sachchai saamne aa gayi.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "सीसीटीवी का तीसरा आदमी",
+  "hook": "रमेश रात का गार्ड था। उसकी स्क्रीन पर हर रात दो बजकर दस मिनट पर गलियारे में एक तीसरा आदमी दिखता।",
+  "cast": {
+   "ramesh": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "रमेश"
+   },
+   "munim": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "name": "मुनीम",
+    "speed": 0.9
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रमेश रात का गार्ड था। उसकी स्क्रीन पर हर रात दो बजकर दस मिनट पर गलियारे में एक तीसरा आदमी दिखता।",
+    "show": "तीसरा आदमी",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "दफ़्तर में बस दो ही लोग रुकते थे, रमेश और सफ़ाईवाला। पर कैमरे में कोई और चलता दिखता।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "वह आदमी रोज़ मैनेजर के केबिन के आगे रुकता और ऊपर छत की तरफ़ उँगली उठा देता।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "रमेश ने पुराने रिकॉर्ड खँगाले। वही चेहरा तीन साल पहले के मुनीम का निकला जो अचानक गायब हुआ था।",
+    "show": "",
+    "setting": "desk",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात रमेश टॉर्च लेकर केबिन पहुँचा। छत में एक पुराना जालीदार पंखा लगा था।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उसने कुर्सी पर चढ़कर जाली खोली। भीतर प्लास्टिक में लिपटी एक मोटी बही रखी थी।",
+    "show": "छिपी बही",
+    "setting": "corridor",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "बही में सालों की हेराफेरी का हिसाब था। हर पन्ने पर मैनेजर के दस्तख़त और रक़म।",
+    "show": "",
+    "setting": "desk",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "munim",
+    "say": "मैंने सब लिख दिया था बेटा। बस किसी के पढ़ने का इंतज़ार था।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "रमेश ने बही पुलिस को सौंप दी। अगली सुबह मैनेजर हथकड़ी में दफ़्तर से बाहर गया।",
+    "show": "सच बाहर आया",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात कैमरे में गलियारा ख़ाली रहा। बस दरवाज़े पर कोई हाथ जोड़कर खड़ा दिखा, फिर ओझल हो गया।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "रात के गार्ड को हर रात दो बजकर दस मिनट पर कैमरे में एक तीसरा आदमी दिखता था। वह रोज़ एक ही केबिन की छत की ओर इशारा करता था।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Raat ke guard ko har raat do bajkar das minute par camera mein ek teesra aadmi dikhta tha. Woh roz ek hi cabin ki chhat ki or ishaara karta tha.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "बारिश वाला मेहमान",
+  "hook": "तूफ़ानी बारिश की रात मुकेश के दरवाज़े पर किसी ने दस्तक दी। एक बूढ़ा आदमी बाहर खड़ा था, पर उसके कपड़े सूखे थे।",
+  "cast": {
+   "mukesh": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "मुकेश"
+   },
+   "meena": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "मीना"
+   },
+   "mehmaan": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "name": "मेहमान",
+    "speed": 0.9
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "तूफ़ानी बारिश की रात मुकेश के दरवाज़े पर किसी ने दस्तक दी। एक बूढ़ा आदमी बाहर खड़ा था, पर उसके कपड़े सूखे थे।",
+    "show": "सूखे कपड़े",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "mehmaan",
+    "say": "बेटा, रात भर के लिए ठिकाना मिलेगा? मैं बहुत दूर से आया हूँ।",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "meena",
+    "say": "आइए बाबा, अंदर आ जाइए। चाय बना देती हूँ।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "happy",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "वह कुर्सी पर बैठे तो फ़र्श पर पानी की एक बूँद भी नहीं गिरी। मीना ने यह देख लिया।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "meena",
+    "say": "मुकेश, इनके पैरों के निशान नहीं बन रहे। ये कौन हैं?",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "mehmaan",
+    "say": "डरो मत। मैंने ही यह घर बनवाया था। आज बताने आया हूँ कि छत की बल्ली सड़ चुकी है।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "mehmaan",
+    "say": "आज की रात यह छत गिरेगी। बच्चों को लेकर तुरंत बाहर निकल जाओ।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "मुकेश ने सोते बच्चों को गोद में उठाया और परिवार समेत बाहर आँगन में खड़ा हो गया।",
+    "show": "",
+    "setting": "haveli",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "कुछ ही पल में भयंकर आवाज़ के साथ कमरे की छत बिस्तरों पर आ गिरी। धूल का ग़ुबार उठा।",
+    "show": "छत गिर पड़ी",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "मुकेश ने पलटकर देखा। कुर्सी ख़ाली थी, पर उस पर एक पुराना नक़्शा रखा था। नीचे बिल्डर का नाम लिखा था।",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "तूफ़ानी रात में एक बूढ़ा मेहमान आया जिसके कपड़े भीगे नहीं थे। उसने जो बताया उसी ने पूरे परिवार की जान बचाई।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Tufani raat mein ek boodha mehmaan aaya jiske kapde bheege nahi the. Usne jo bataya usi ne poore parivar ki jaan bachayi.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "कमरे की पहली किराएदार",
+  "hook": "निशा ने शहर में नया कमरा लिया। मकान मालकिन ने पहले ही दिन कहा, दीवार की अलमारी कभी मत खोलना।",
+  "cast": {
+   "nisha": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "निशा"
+   },
+   "malkin": {
+    "look": "woman_old",
+    "voice": "hf_alpha",
+    "name": "मकान मालकिन"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "निशा ने शहर में नया कमरा लिया। मकान मालकिन ने पहले ही दिन कहा, दीवार की अलमारी कभी मत खोलना।",
+    "show": "अलमारी मत खोलना",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "तीन हफ़्ते तक निशा ने नियम माना। पर हर रात उस अलमारी के भीतर से चाबियों की खनखनाहट आती थी।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "एक रात आवाज़ इतनी तेज़ थी कि नींद टूट गई। उसने काँपते हाथों से अलमारी का पल्ला खींच दिया।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "भीतर चौदह चाबियाँ टँगी थीं। हर चाबी पर एक लड़की का नाम और एक साल लिखा था।",
+    "show": "चौदह चाबियाँ",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "आख़िरी चाबी पर निशा का नाम था। उसके साथ आज की तारीख़ और एक छोटा सा कमरे का नंबर।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "निशा का दिल बैठ गया। वह पीछे मुड़ी तो दरवाज़े पर मकान मालकिन खड़ी थीं।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "malkin",
+    "say": "तुमने खोल ही दी। अच्छा है, अब राज़ तुमसे और छुपाने की ज़रूरत नहीं।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "malkin",
+    "say": "ये उन लड़कियों के नाम हैं जिन्हें मैंने बुरे घरों से निकाला। हर एक के लिए एक कमरा ख़रीदा है।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "nisha",
+    "say": "तो मेरी चाबी पर मेरा नाम क्यों लिखा है?",
+    "show": "",
+    "setting": "corridor",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "malkin",
+    "say": "क्योंकि तुम्हारे नाम पर आज से यह कमरा है, बेटी। किराया कभी मत देना।",
+    "show": "",
+    "setting": "corridor",
+    "mood": "happy",
+    "shot": "close"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "मकान मालकिन ने कहा था कि अलमारी कभी मत खोलना। जब किराएदार लड़की ने खोली, भीतर चौदह चाबियाँ और उसका अपना नाम मिला।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Makaan malkin ne kaha tha ki almaari kabhi mat kholna. Jab kirayedaar ladki ne kholi, bheetar chaudah chaabiyan aur uska apna naam mila.",
+  "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "बारहवाँ बस्ता",
+  "hook": "गाँव के स्कूल में ग्यारह बच्चे आते थे, पर कक्षा में बस्ते हमेशा बारह रखे मिलते। बारहवाँ बस्ता रोज़ भीगा हुआ होता।",
+  "cast": {
+   "sunita": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "सुनीता"
+   },
+   "sarpanch": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "name": "सरपंच",
+    "speed": 0.9
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "गाँव के स्कूल में ग्यारह बच्चे आते थे, पर कक्षा में बस्ते हमेशा बारह रखे मिलते। बारहवाँ बस्ता रोज़ भीगा हुआ होता।",
+    "show": "बारहवाँ बस्ता",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "नई टीचर सुनीता ने पूछा, यह बस्ता किसका है? सारे बच्चे चुपचाप खिड़की की ओर देखने लगे।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "एक छोटी लड़की ने कहा, मैडम, वह रोज़ आता है। कहता है कि उसे बहुत ठंड लग रही है।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "सुनीता ने बस्ता खोला। उसमें कल की तारीख़ की कॉपी थी, सारे सवाल बिल्कुल सही हल किए हुए।",
+    "show": "कल की कॉपी",
+    "setting": "desk",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "गाँव में किसी ने बताया कि तीन दिन पहले एक लड़का खेलते हुए लापता हुआ था। सब मान चुके थे कि वह चला गया।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "sunita",
+    "say": "सरपंच जी, स्कूल के पीछे जो पुराना कुआँ है, क्या उसे कभी ढका गया था?",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "sarpanch",
+    "say": "वह तो सूखा पड़ा है बेटी। सालों से ढक्कन टूटा हुआ है।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "सुनीता बच्चों के साथ कुएँ तक दौड़ी। नीचे अँधेरे में से बहुत धीमी आवाज़ आई, मैडम।",
+    "show": "आवाज़ आई",
+    "setting": "forest",
+    "mood": "surprised",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "रस्सी से उतरे गाँव वालों ने उसे बाहर खींचा। लड़का ज़िंदा था, बस भीगा और बहुत डरा हुआ।",
+    "show": "ज़िंदा मिला",
+    "setting": "forest",
+    "mood": "happy",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उस दिन के बाद क्लास में बस्ते ग्यारह ही रहे। बारहवाँ बस्ता उसके कंधे पर टँगा था।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "caption": "स्कूल में हर रोज़ बारह बस्ते रखे मिलते थे जबकि बच्चे ग्यारह ही थे। बारहवें बस्ते में कल की तारीख़ की कॉपी थी।",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "School mein har roz barah baste rakhe milte the jabki bachche gyarah hi the. Barahve baste mein kal ki taareekh ki copy thi.",
+  "cta_roman": "Agli kahani ke liye follow karein."
  }
 ]
