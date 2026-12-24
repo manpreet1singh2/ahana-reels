@@ -1,0 +1,257 @@
+[
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "हॉस्पिटल की सवारी",
+  "hook": "रवि टैक्सी चलाता, अस्पताल के बाहर चुप बुजुर्गा महिला को देखता।",
+  "hook_text": "टैक्सी चालक हर गुरुवार मध्यरात को वही चुप बुजुर्गा महिला लेता है",
+  "cast": {
+   "ravi": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "रवि",
+    "art": ""
+   },
+   "ajay": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "अजय",
+    "art": ""
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रवि टैक्सी चलाता, अस्पताल के बाहर चुप बुजुर्गा महिला को देखता।",
+    "show": "अस्पताल बाहर",
+    "setting": "road",
+    "mood": "neutral",
+    "shot": "medium",
+    "art": "",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "वह हर गुरुवार आधी रात को वही रास्ता लेती, बिना बात के।",
+    "show": "",
+    "setting": "road",
+    "mood": "neutral",
+    "shot": "medium",
+    "art": ""
+   },
+   {
+    "who": "ravi",
+    "say": "ड्राइव सावधान, बेटा।",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "close",
+    "art": ""
+   },
+   {
+    "who": "narrator",
+    "say": "उसकी आँखों में पुरानी नोट की झलक दिखती, वह वही नोट देता।",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium",
+    "art": ""
+   },
+   {
+    "who": "ravi",
+    "say": "धन्यवाद, फिर मिलते हैं।",
+    "show": "",
+    "setting": "road",
+    "mood": "neutral",
+    "shot": "close",
+    "art": ""
+   },
+   {
+    "who": "narrator",
+    "say": "घर पहुंचते ही रवि को दरवाज़े पर अजय मिला, वह अपने पिता के दोस्त की बात कर रहा था।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "medium",
+    "art": ""
+   },
+   {
+    "who": "ajay",
+    "say": "मेरे माँ को वह नर्स बचा रही थी, और अस्पताल का बिल वह भरती थी।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "close",
+    "art": ""
+   },
+   {
+    "who": "ajay",
+    "say": "वो अब नहीं रही, सालों पहले ही गुजर गई।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium",
+    "art": ""
+   },
+   {
+    "who": "ajay",
+    "say": "पर दीवार पर मेरे बचपन की तस्वीर लटकती है, जहाँ मेरे पिता का बच्चा है।",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "wry",
+    "shot": "close",
+    "art": ""
+   },
+   {
+    "who": "narrator",
+    "say": "रवि समझता है, वह नर्स वही थी, जो अपने बच्चे की फोटो को उसकी मदद से बचा था।",
+    "show": "अंत में",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "medium",
+    "art": ""
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "caption": "रवि हर गुरुवार रात में वही बुजुर्गा महिला को ले जाता है। उसकी अंतिम सवारी उसके खुद के अतीत को उजागर करती है।",
+  "caption_roman": "Ravi har guruvaar raat mein wahi bujurga mahila ko le jata hai. Uski antim sawari uske khud ke ateet ko ujagar karti hai.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "twist": "The driver discovers that the silent old woman was the nurse who paid his mother’s hospital bill and kept his baby’s photo on her wall, giving new meaning to her repeated line “drive carefully, son.”"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "एक रुपये की याद",
+  "hook": "रितु को हर शाम अपने डेस्क पर एक अतिरिक्त जमा स्लिप मिलती है, एक रुपये वाला, पिता की लिखावट में।",
+  "hook_text": "डेस्क पर हर शाम एक अजीब जमा स्लिप आती",
+  "cast": {
+   "ritu": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "रितु",
+    "art": ""
+   },
+   "santosh": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "संतोष",
+    "art": ""
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रितु को हर शाम अपने डेस्क पर एक अतिरिक्त जमा स्लिप मिलती है, एक रुपये वाला, पिता की लिखावट में।",
+    "show": "अजीब स्लिप",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "medium",
+    "art": "",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "स्लिप पुरानी कागज़ की थी, जिस पर बैंक ने कई साल पहले उपयोग बंद कर दिया था।",
+    "show": "",
+    "setting": "desk",
+    "mood": "neutral",
+    "shot": "medium",
+    "art": ""
+   },
+   {
+    "who": "narrator",
+    "say": "रितु ने सोचा यह कोई मज़ाक या त्रुटि होगी और फ़ाइल में रखी।",
+    "show": "",
+    "setting": "desk",
+    "mood": "neutral",
+    "shot": "medium",
+    "art": ""
+   },
+   {
+    "who": "ritu",
+    "say": "क्या आप इस पुराने कागज़ को फिर से इस्तेमाल कर सकते हैं?",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close",
+    "art": ""
+   },
+   {
+    "who": "santosh",
+    "say": "सर, यह कागज़ अब हमारे पास नहीं बचा, बस धूल है।",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close",
+    "art": ""
+   },
+   {
+    "who": "narrator",
+    "say": "रात के बाद, रितु ने फिर से स्लिप देखी, वही एक रुपये, वही हस्ताक्षर।",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "medium",
+    "art": ""
+   },
+   {
+    "who": "narrator",
+    "say": "वह हर शाम एक नई स्लिप ढूँढती, पर हमेशा वही पुराना कागज़ मिलता।",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "medium",
+    "art": ""
+   },
+   {
+    "who": "santosh",
+    "say": "मैं इसे रोज़ रखता हूँ, क्योंकि आपका पिता ने कहा था।",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close",
+    "art": ""
+   },
+   {
+    "who": "narrator",
+    "say": "संतोष ने धीरे से कहा, पिता ने हजारों स्लिप भरे थे, ताकि रितु को कभी अकेला न लगे।",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium",
+    "art": ""
+   },
+   {
+    "who": "narrator",
+    "say": "अब रितु समझी, हर रुपये का मतलब सिर्फ अंक नहीं, बल्कि पिता की वादा थी।",
+    "show": "पिता का वादा",
+    "setting": "desk",
+    "mood": "wry",
+    "shot": "medium",
+    "art": ""
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "caption": "रितु को हर शाम एक रहस्यमयी स्लिप मिलती, लिखावट उसके पिता की है। पर यह जानने को बाकी है कि इसका सच क्या है।",
+  "caption_roman": "Ritu ko har shaam ek rahasyamayi slip milti, likhaavat uske pita ki hai. Par yeh jaanne ko baaki hai ki iska sach kya hai.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "twist": "The old peon was not a ghost; he was honoring the dying father's promise to place a one‑rupee slip each day, so his daughter never feels the account or his presence has ended."
+ }
+]
