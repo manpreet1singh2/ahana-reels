@@ -1,22 +1,23 @@
 # Reels Factory status
 
-Updated 2026-12-24T01:35:03+00:00 UTC
+Updated 2026-12-24T02:39:12+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-24T08:00+05:30
-- **Published:** 8  |  **Queued:** 2  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 47 (about 2 days at 24 a day)
-- **Story teasers:** 6 posted
+- **Next slot:** 2026-12-24T09:00+05:30
+- **Published:** 9  |  **Queued:** 2  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 46 (about 2 days at 24 a day)
+- **Story teasers:** 7 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| हॉस्टल का कमरा | published | 2026-12-24T02:38:39+00:00 | https://www.instagram.com/reel/DhUJQYsKCS1/ |
+| आख़िरी मरीज़ | scripted |  |  |
 | रेलवे फाटक | published | 2026-12-24T01:34:30+00:00 | https://www.instagram.com/reel/DhUCEbwxlBO/ |
 | पुराना आईना | scripted |  |  |
 | ग़लत नंबर | published | 2026-12-24T00:38:01+00:00 | https://www.instagram.com/reel/DhT7cauqikX/ |
-| हॉस्टल का कमरा | scripted |  |  |
 | दादी की आख़िरी चिट्ठी | published | 2026-12-23T23:37:16+00:00 | https://www.instagram.com/reel/DhT0qfcpYz1/ |
 | रात की शिफ़्ट | published | 2026-12-23T22:39:50+00:00 | https://www.instagram.com/reel/DhTuHFKhO0M/ |
 | ऊपर वाला किरायेदार | published | 2026-12-23T21:16:11+00:00 | https://www.instagram.com/reel/DhTkXHfufAo/ |
@@ -28,6 +29,13 @@ Updated 2026-12-24T01:35:03+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-24T02:39:11+00:00 info story: teaser posted to Stories (17956297962054150)
+- 2026-12-24T02:38:39+00:00 info publish: published https://www.instagram.com/reel/DhUJQYsKCS1/
+- 2026-12-24T02:36:54+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T02:36:18+00:00 info instagram: 14 of 100 API posts used in the last 24 hours
+- 2026-12-24T02:36:17+00:00 info qa: passed
+- 2026-12-24T02:30:21+00:00 info render: started 'हॉस्टल का कमरा'
+- 2026-12-24T02:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T01:35:02+00:00 info story: teaser posted to Stories (18106191062183782)
 - 2026-12-24T01:34:30+00:00 info publish: published https://www.instagram.com/reel/DhUCEbwxlBO/
 - 2026-12-24T01:34:06+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -46,11 +54,4 @@ Updated 2026-12-24T01:35:03+00:00 UTC
 - 2026-12-23T23:37:16+00:00 info publish: published https://www.instagram.com/reel/DhT0qfcpYz1/
 - 2026-12-23T23:36:58+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-23T23:36:24+00:00 info instagram: 8 of 100 API posts used in the last 24 hours
-- 2026-12-23T23:36:23+00:00 info qa: passed
-- 2026-12-23T23:30:20+00:00 info render: started 'दादी की आख़िरी चिट्ठी'
-- 2026-12-23T23:30:20+00:00 info instagram: verified @ahana_vey
-- 2026-12-23T22:40:20+00:00 info story: teaser posted to Stories (18007927628810204)
-- 2026-12-23T22:39:50+00:00 info publish: published https://www.instagram.com/reel/DhTuHFKhO0M/
-- 2026-12-23T22:39:08+00:00 info instagram: 6 of 100 API posts used in the last 24 hours
-- 2026-12-23T22:39:08+00:00 info qa: passed
 
