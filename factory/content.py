@@ -114,64 +114,86 @@ UNSAFE_HI = ("आत्महत्या|ख़ुदकुशी|खुदक�
 TAGS = ["hindikahani", "horrorstory", "suspense", "darawnikahani", "kahani", "mystery"]
 VOICE_FOR = {"man": {"voice": "hm_omega"}, "man_old": {"voice": "hm_psi", "speed": .9}, "woman": {"voice": "hf_beta"}, "woman_old": {"voice": "hf_alpha", "speed": .86}}
 STORY_SETTINGS = ["haveli", "corridor", "oldroom", "forest", "road", "station", "desk"]
-SEEDS = ["a lift that stops at a floor the building does not have", "a tailor who receives a measurement slip from a customer he once buried the order of",
-         "a night watchman whose torch shows one shadow too many", "a new tenant who finds tomorrow's newspaper under the door every night",
-         "a wedding photographer who finds an uninvited guest in every frame", "a taxi driver whose last passenger of the night gives an address that burned down years ago",
-         "a village well where a bucket comes up dry but heavier each night", "a school bell that rings in an abandoned school exactly at four",
-         "a lighthouse keeper who answers a radio call from his own boat", "a courier who keeps delivering a parcel to a house that sends it back unopened",
-         "a hill station guest house where the register already has tomorrow's signature", "an old cinema where one seat is always warm",
-         "a barber whose mirror shows a customer the chair does not hold", "a night train that stops at a platform missing from the timetable",
-         "a grandmother's sewing machine that runs by itself at midnight", "a museum guard who notices a painting has one more person each morning",
-         "a phone that keeps receiving voice notes sent from itself", "a ferryman who counts one passenger more than the tickets he sold",
-         "a library book that is always returned by a member who died", "a clock repairer whose clocks all stop at the minute he was born",
-         "a tea stall on a highway that only night drivers can find", "a hospital bed whose patient tag keeps changing to the nurse's own name",
-         "a street lamp that flickers a pattern only one child's old teacher understands", "a wedding hall booked every year by a family nobody has ever seen",
-         "a postman's bag that always holds one letter addressed to himself", "a farmer whose scarecrow is found in a new place every dawn",
-         "a hostel mess where one extra plate is always laid", "a radio show caller who describes the host's room in detail",
-         "a house painter who keeps finding the same handprint under every fresh coat", "a bus conductor whose ticket roll prints yesterday's date",
-         "a river bridge where a toll keeper collects coins no bank will accept", "a locksmith called to open a door from the inside",
-         "a photo studio where an old negative develops a face of the person holding it", "a mountain echo that answers a second too early",
-         "a rented car whose GPS keeps saying 'you have arrived' on an empty road", "a temple-town lodge where room keys return to the hook by themselves",
-         "a typist in an old court who finds her own name in a fifty-year-old file", "a new teacher whose attendance register has a student nobody else sees",
-         "a puppeteer whose oldest puppet is found facing the door each morning", "an apartment intercom that buzzes from a flat sealed for years"]
+# Premises for the cloud writer are put together from these lists, so that thousands of different
+# starting points exist and two requests rarely get the same one. (The hand-written stories in
+# content/stories_hi.json used up the first list of ready-made premises.)
+SEED_WHO = ["a night guard", "a nurse on the late shift", "a court typist", "an electrician", "a milkman", "a lift operator", "a radio announcer", "a studio photographer",
+            "a bank clerk", "a bus conductor", "a librarian", "a watch repairer", "a wedding caterer", "a cab driver", "a new school teacher", "a new tenant", "a newly married woman",
+            "a courier", "a hotel receptionist", "a tailor", "a signalman", "a cinema projectionist", "a house painter", "a locksmith", "a tea-stall owner", "a college student in a hostel",
+            "a retired postmaster", "a call-centre worker", "a ferry ticket seller", "a museum cleaner", "a sweet-shop owner", "a typesetter in an old press"]
+SEED_WHERE = ["an old post office", "a night bus depot", "a tea-estate bungalow", "railway staff quarters", "a hill-road guest house", "an old printing press", "a closed spinning mill",
+              "a single-screen cinema", "a hospital's night ward", "a college hostel", "a lane of tailoring shops", "a small-town railway station", "an apartment block with a broken lift",
+              "a village at the edge of a forest", "a highway dhaba", "a rented room above a shop", "a government office full of old files", "a photo studio", "a wedding hall",
+              "a river crossing", "a school after closing time", "an ancestral haveli", "a lodge near a bus stand", "a library reading room", "a telephone exchange", "a market after midnight"]
+SEED_WHAT = ["an object that keeps coming back to the same place", "a sound that comes at exactly the same minute every night", "a person only one of them can see",
+             "a message that describes tomorrow", "a count that is always one too many", "a room that is on no plan of the building", "a photograph that changes a little every day",
+             "an old debt or favour that was never repaid", "a voice on the line that is exactly their own", "wet footprints or a handprint that returns", "a date or a clock that does not match",
+             "a letter addressed to whoever finds it", "a seat, a bed or a plate that is always kept for someone", "a key that opens a door nobody remembers", "a customer who always pays with old coins",
+             "a name that appears on a list by itself", "a light in a window of a house that is locked", "a reflection that is a moment late", "a signature that is already there",
+             "a tune somebody hums in an empty corridor", "a register whose last page fills itself", "a parcel nobody will accept", "a call that comes from a number long disconnected"]
+SEED_END = ["the stranger was the one protecting them from a real danger", "the character we trusted to explain things is the one who is not really there",
+            "it is a loop: the one who was warned must now send the same warning", "a warm ending: an old promise is finally kept", "the thing belonged to the main character all along",
+            "the witness everybody quotes is someone nobody else has ever seen", "the date is the twist: it has not happened yet", "the main character has been gone for days and does not know it",
+            "what looked like a haunting was a goodbye", "the kindness shown tonight was owed from forty years ago", "the place itself has been closed for years",
+            "the helper asks for one small thing in return, and it is already given", "two people each thought the other one was doing it", "the answer was written down long before the question"]
 
 
-def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None = None, short: bool = False) -> tuple[str, str]:
-    """The instructions for one new story. short=True leaves out the long example, for services with small limits."""
+def seeds(n: int) -> list[str]:
     import random
+    return [f"{random.choice(SEED_WHO)} at {random.choice(SEED_WHERE)}; {random.choice(SEED_WHAT)}; one possible ending: {random.choice(SEED_END)}" for _ in range(n)]
+
+
+def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None = None, short: bool = False, n: int = 1) -> tuple[str, str]:
+    """The instructions for n new stories in one request (the free tier counts requests, so
+    several stories are asked for at once). short=True leaves out the long example."""
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
-    taken = [s["title"] + " - " + s["caption"] for s in bank] + [r["title"] for r in db.q("SELECT title FROM reels WHERE is_test=0 ORDER BY rowid DESC LIMIT 60")]
+    taken = [s["title"] + " - " + s["caption"] for s in bank] + [r["title"] for r in db.q("SELECT title FROM reels WHERE is_test=0 ORDER BY rowid DESC LIMIT 80")]
     ex = bank[1]
-    sample = {"title": ex["title"], "hook_text": ex["caption"].split("।")[0], "cast": {k: {"look": c["look"], "name": c.get("name", k), "art": "..."} for k, c in ex["cast"].items()},
-              "scenes": [{**{k: s.get(k, "") for k in ("who", "say", "show", "setting", "mood", "shot")}, "art": "..."} for s in ex["scenes"]],
-              "caption": ex["caption"], "caption_roman": ex.get("caption_roman", "")}
+    sample = {"title": ex["title"], "hook_text": ex["caption"].split("।")[0], "cast": {k: {"look": c["look"], "name": c.get("name", k)} for k, c in ex["cast"].items()},
+              "scenes": [{k: s.get(k, "") for k in ("who", "say", "show", "setting", "mood", "shot")} for s in ex["scenes"]],
+              "caption": ex["caption"], "caption_roman": ex.get("caption_roman", ""),
+              "twist": "One or two English sentences: what the last scene reveals, and which earlier line it gives a new meaning."}
+    many = n > 1
     system = (
-        "You write short, original Hindi suspense and horror micro-stories for a 60-second vertical video. Reply with ONE JSON object and nothing else.\n"
-        "STORY: everyday Indian setting with invented names; eerie and atmospheric, never graphic. A real twist in the last scene that changes the meaning of what came before. "
-        "The very first sentence must state the strange thing at once, so a scrolling viewer stays.\n"
+        "You write short, original Hindi suspense and horror micro-stories for a 60-second vertical video. "
+        + (f"Reply with ONE JSON object {{\"stories\": [ ... ]}} holding exactly {n} stories and nothing else.\n" if many else "Reply with ONE JSON object and nothing else.\n") +
+        "STORY: everyday Indian setting with invented names; eerie and atmospheric, never graphic. A real twist in the last scene that changes the meaning of what came before; "
+        "plan the twist first, then write towards it, and plant one small clue early. The very first sentence must state the strange thing at once, so a scrolling viewer stays. "
+        "Every line must move the story; never repeat a line or an idea. Warm or bittersweet endings are as welcome as frightening ones.\n"
+        + ("Make the stories different from each other: different places, names, kinds of mystery and kinds of ending (not every ending may be 'the person had died long ago').\n" if many else "") +
         "NEVER: gore, blood, shown violence, weapons, children in danger, suicide or self-harm, sexual content, religion, caste, politics, real people, brands, real incidents, "
         "or any claim that the story is true.\n"
-        "FORMAT: 10 to 12 scenes; 125 to 145 spoken words in total; exactly 2 characters, both adults, who speak 3 to 5 lines between them; everything else is the narrator.\n"
-        "Each scene: {\"who\": \"narrator\" or a cast key, \"say\": natural spoken Hindi in Devanagari only (no Latin letters; write English loan words in Devanagari), 1-2 short sentences, at most 22 words, "
+        "FORMAT of each story: 10 or 11 scenes; 125 to 145 spoken words in total; exactly 2 characters, both adults, who speak 3 to 5 lines between them; everything else is the narrator.\n"
+        "Each scene: {\"who\": \"narrator\" or a cast key, \"say\": natural spoken Hindi in Devanagari only (no Latin letters and no digits; write numbers as words and English loan words in Devanagari), "
+        "1-2 short sentences, at most 22 words, "
         "\"show\": \"\" except scene 1 (a 2-3 word label, Devanagari) and the last scene (a 2-3 word sting, Devanagari), "
-        f"\"setting\": one of {STORY_SETTINGS}, \"mood\": one of {MOODS}, \"shot\": \"medium\" or \"close\", "
-        "\"art\": English, 20-35 words: exactly what the picture for this scene shows (who, where, key objects, light); no text in the picture}.\n"
-        "\"cast\": {lowercase ascii key: {\"look\": \"man\"|\"woman\"|\"man_old\"|\"woman_old\", \"name\": short Devanagari display name, \"art\": English, at most 18 words: age, clothes, hair}}.\n"
+        f"\"setting\": one of {STORY_SETTINGS}, \"mood\": one of {MOODS}, \"shot\": \"medium\" or \"close\"}}. The last scene is the narrator's, at most 18 words.\n"
+        "\"cast\": {lowercase ascii key: {\"look\": \"man\"|\"woman\"|\"man_old\"|\"woman_old\", \"name\": short Devanagari display name}}.\n"
         "\"title\": Devanagari, 2-4 words. \"hook_text\": Devanagari, at most 12 words, the single most intriguing fact, no spoiler. "
         "\"caption\": Devanagari, 2 sentences that tease without giving the twist away. "
-        "\"caption_roman\": the same caption in Hindi typed in Latin letters the way people write on WhatsApp, e.g. \"Har raat 2:10 par ek band kamre se phone aata tha.\"")
+        "\"caption_roman\": the same caption in Hindi typed in Latin letters the way people write on WhatsApp, e.g. \"Har raat 2:10 par ek band kamre se phone aata tha.\" "
+        "\"twist\": English, one or two sentences: what the last scene reveals and which earlier line it gives a new meaning.")
     fix = f"\nYour last draft was rejected for: {'; '.join(problems)}. Fix every point." if problems else ""
+    start = [seed] if seed else seeds(n)
+    premise = (f"Premise to build on (change it freely): {start[0]}" if not many else
+               "Premises to build on, one per story (change them freely): " + json.dumps(start, ensure_ascii=False))
     if short:
-        return system, f"Premise to build on (change it freely): {seed or random.choice(SEEDS)}\nDo not reuse these titles: {json.dumps([t.split(' - ')[0] for t in taken], ensure_ascii=False)}{fix}"
-    return system, (f"Premise to build on (change it freely): {seed or random.choice(SEEDS)}\n"
+        return system, f"{premise}\nDo not reuse these titles: {json.dumps([t.split(' - ')[0] for t in taken], ensure_ascii=False)}{fix}"
+    return system, (f"{premise}\n"
                     f"Do not reuse these titles or premises: {json.dumps(taken, ensure_ascii=False)}\n"
-                    f"Shape example (never copy its content): {json.dumps(sample, ensure_ascii=False)}{fix}")
+                    f"Shape example of one story (never copy its content): {json.dumps(sample, ensure_ascii=False)}{fix}")
+
+
+def write_stories(cfg: dict, n: int = 1, problems: list[str] | None = None, seed: str | None = None) -> tuple[list[dict], str]:
+    """New suspense stories from the cloud writer in one request, shaped like the bundled ones."""
+    raw, model = llm.ask_cloud(cfg, *story_prompt(cfg, problems, seed, n=n))
+    items = raw.get("stories") if isinstance(raw.get("stories"), list) else [raw]
+    return [tidy_story(x) for x in items if isinstance(x, dict)], model
 
 
 def write_story(cfg: dict, problems: list[str] | None = None, seed: str | None = None) -> tuple[dict, str]:
-    """One new suspense story from the cloud writer, shaped like the bundled ones."""
-    raw, model = llm.ask_cloud(cfg, *story_prompt(cfg, problems, seed))
-    return tidy_story(raw), model
+    stories, model = write_stories(cfg, 1, problems, seed)
+    return stories[0], model
 
 
 def tidy_story(raw: dict) -> dict:
@@ -195,69 +217,107 @@ def tidy_story(raw: dict) -> dict:
         scenes[0]["host"] = True
     return {"kind": "story", "lang": "hi", "title": str(raw.get("title") or "").strip()[:40], "hook": scenes[0]["say"] if scenes else "",
             "hook_text": str(raw.get("hook_text") or "").strip()[:90], "cast": cast, "scenes": scenes, "cta": "अगली कहानी के लिए फ़ॉलो करें।",
-            "cta_roman": "Agli kahani ke liye follow karein.", "caption": str(raw.get("caption") or "").strip(), "caption_roman": str(raw.get("caption_roman") or "").strip(), "hashtags": list(TAGS)}
+            "cta_roman": "Agli kahani ke liye follow karein.", "caption": str(raw.get("caption") or "").strip(), "caption_roman": str(raw.get("caption_roman") or "").strip(), "hashtags": list(TAGS),
+            "twist": str(raw.get("twist") or "").strip()[:400]}
 
 
 def auto_problems(script: dict, others: list[dict]) -> list[str]:
-    """Extra checks for a story nobody has read before it is posted."""
+    """Extra checks for a story nobody has read before it is posted. They catch what a weak
+    writer gets wrong (wrong script, one voice, repeated lines, no ending worth the name, a
+    length the video cannot hold); they cannot tell a good twist from a dull one, which is why
+    a writer is read first (./factoryctl writer-probe) and only then switched on."""
     bad = []
     deva = lambda t: len(re.findall(r"[\u0900-\u097F]", t))
-    for s in script["scenes"]:
+    scenes = script["scenes"]
+    for s in scenes:
         if re.search(r"[A-Za-z]{2,}", s["say"]) or deva(s["say"]) < .6 * len(re.sub(r"[\s\W\d]", "", s["say"]) or "x"):
             bad.append("a spoken line is not in Devanagari"); break
-    if len({s["who"] for s in script["scenes"]} - {"narrator"}) < 2:
+    if any(re.search(r"\d", s["say"]) for s in scenes):
+        bad.append("a spoken line has digits; numbers must be written as words")
+    if len({s["who"] for s in scenes} - {"narrator"}) < 2:
         bad.append("needs two characters who both speak")
+    if not 9 <= len(scenes) <= 12:
+        bad.append(f"{len(scenes)} scenes; needs 10 or 11")
+    n, chars = sum(len(s["say"].split()) for s in scenes), sum(len(s["say"]) for s in scenes)
+    if not 105 <= n <= 160 or chars > 730:
+        bad.append(f"{n} spoken words ({chars} letters); needs 125 to 145 words to fit sixty seconds")
+    if any(len(s["say"].split()) > 26 for s in scenes):
+        bad.append("a line is longer than 26 words")
     if not script["title"] or deva(script["title"]) < 3:
         bad.append("title missing or not in Devanagari")
     if not script.get("caption_roman") or deva(script["caption_roman"]) or len(script["caption_roman"]) < 40:
         bad.append("caption_roman missing or not in Latin letters")
     if not script["caption"] or len(script["caption"]) > 320 or len(script.get("caption_roman", "")) > 340:
         bad.append("caption missing or too long")
-    if len(script["scenes"][-1]["say"].split()) > 18:
+    if not scenes[0].get("show") or not scenes[-1].get("show"):
+        bad.append("the first and the last scene each need their short on-screen words")
+    if len(scenes[-1]["say"].split()) > 18:
         bad.append("the last line is too long to land as a twist")
-    mine = " ".join(s["say"] for s in script["scenes"]).lower()
+    if len(script.get("twist", "")) < 30:
+        bad.append("the twist is not explained")
+    lines = [s["say"] for s in scenes]
+    if any(similarity(a, b) > .7 for i, a in enumerate(lines) for b in lines[i + 1:] if len(a.split()) > 4):
+        bad.append("lines repeat each other")
+    mine = " ".join(lines).lower()
     for o in others:
         if o["title"].strip() == script["title"].strip() or similarity(mine, " ".join(s["say"] for s in o["scenes"]).lower()) > .5:
             bad.append(f"too close to '{o['title']}'"); break
     return bad
 
 
-def make_stories(cfg: dict, n: int, is_test: bool = False) -> list[str]:
-    """Bundled stories first; when they are used up, new ones from the cloud writer."""
+def _from_bank(cfg: dict, n: int, is_test: bool) -> list[str]:
     made: list[str] = []
-    bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
-    for s in bank:
+    for s in json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text()):
         if len(made) >= n:
             break
         if not quality(s):
             rid = save(s, "bundled script", is_test)
             if rid:
                 made.append(rid)
-    if len(made) >= n or is_test:
+    return made
+
+
+def _from_writer(cfg: dict, n: int) -> list[str]:
+    """One request to the cloud writer for a batch of stories; every one that passes the checks is queued."""
+    bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
+    others = bank + [json.loads(r["script"]) for r in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
+    want = max(n, int((cfg.get("writer") or {}).get("batch", 3)))
+    made: list[str] = []
+    try:
+        stories, model = write_stories(cfg, want)
+    except llm.LLMUnavailable as e:
+        db.log("script", f"cloud writer: {e}", "warn")
         return made
-    ok, why = llm.cloud_ready(cfg)
-    if not ok:
-        db.log("script", f"Out of bundled stories and the cloud writer is not available: {why}", "error")
-        return made
-    others = bank + [json.loads(r["script"]) for r in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 80")]
-    problems: list[str] = []
-    for _ in range(3 * (n - len(made))):
-        if len(made) >= n:
-            break
+    for s in stories:
         try:
-            s, model = write_story(cfg, problems)
             problems = quality(s) or auto_problems(s, others)
-        except llm.LLMUnavailable as e:
-            db.log("script", e, "error"); break
         except (KeyError, TypeError, IndexError) as e:
             problems = [f"draft was missing {e}"]
         if problems:
-            db.log("script", f"draft dropped: {'; '.join(problems)[:200]}", "warn")
+            db.log("script", f"draft '{str(s.get('title'))[:30]}' dropped: {'; '.join(problems)[:200]}", "warn")
             continue
-        rid = save(s, f"written by {model}", is_test)
+        rid = save(s, f"written by {model}")
         if rid:
             made.append(rid); others.append(s)
             db.log("script", f"new story written: '{s['title']}' ({model})")
+    return made
+
+
+def make_stories(cfg: dict, n: int, is_test: bool = False) -> list[str]:
+    """Stories for the queue. With `writer.when: first` the cloud writer is asked first and the
+    bundled stories stay in reserve for the hours it cannot be reached; otherwise the bundled
+    ones go first and the writer takes over when they are used up."""
+    w = cfg.get("writer") or {}
+    ok, why = llm.cloud_ready(cfg) if not is_test else (False, "test videos use the bundled stories")
+    made: list[str] = []
+    if ok and w.get("when") == "first":
+        made = _from_writer(cfg, n)
+    if len(made) < n:
+        made += _from_bank(cfg, n - len(made), is_test)
+    if len(made) < n and ok and w.get("when") != "first":
+        made += _from_writer(cfg, n - len(made))
+    if len(made) < n and not is_test:
+        db.log("script", "No story for the queue: " + ("the writer gave none and the bundled ones are used up" if ok else f"the bundled ones are used up and the cloud writer is not available ({why})"), "error")
     return made
 
 

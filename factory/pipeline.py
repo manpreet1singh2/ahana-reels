@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import pathlib
+import re
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -187,6 +189,117 @@ def cloud_run(cfg: dict) -> dict:
     out["publish"] = publisher.tick(cfg) if secrets.get("ig_token") else {"did": "nothing", "why": "no token"}
     out["blocked_by"], out["next_slot"] = publisher.gates(cfg), publisher.next_slot(cfg)
     return out
+
+
+PROBE_PAUSE = 61
+
+
+def writer_probe(cfg: dict, out_dir=None) -> dict:
+    """A careful look at the cloud writer before it is switched on: does the key answer, which
+    request shape does the API accept, what do three stories written with the real instructions
+    look like, and is the key limited like the free tier. Posts nothing and queues nothing;
+    the result is written to state/writer_probe.md for a person to read."""
+    from . import llm, secrets
+    w = cfg.get("writer") or {}
+    out: dict = {"at": db.now(), "model": w.get("model", "gemini-4-hydrogen"), "key": bool(secrets.get("gemini_key")), "calls": 0}
+    md = ["# Writer test", "", f"Run at {out['at']} UTC with model `{out['model']}`. Nothing was posted or queued by this test.", ""]
+
+    def call(*a, **k):
+        out["calls"] += 1
+        return llm.gemini_call(cfg, *a, **k)
+
+    def finish():
+        used, cap = llm.writer_calls(cfg)
+        md.extend(["", f"Requests sent by this test: {out['calls']}. Requests counted today: {used} (the writer allows itself {cap} a day; the free tier allows this model 20)."])
+        d = pathlib.Path(out_dir) if out_dir else config.CODE / "state"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "writer_probe.md").write_text(secrets.redact("\n".join(md)) + "\n")
+        return out
+
+    if not out["key"]:
+        md.append("**No key.** The secret FACTORY_GEMINI_KEY is not set, so nothing could be tested.")
+        return finish()
+
+    # 1. The plainest request there is, the same one as the quick-start example.
+    r = call("", "Explain how AI works in a few words", shape="bare", timeout=90)
+    out["hello"] = {k: r[k] for k in ("status", "seconds", "model", "usage", "error")} | {"text": r["text"][:300]}
+    md += ["## 1. Does the key answer?", "", f"- HTTP {r['status']} in {r['seconds']} s, model reported: `{r['model']}`",
+           f"- Answer: {r['text'][:300] or '(none)'}", f"- Tokens: {json.dumps(r['usage'])[:300]}"] + ([f"- Error: {r['error'][:500]}"] if r["error"] else [])
+    if r["status"] != 200:
+        md += ["", "**Stopped here:** the key or the model did not answer, so the rest was not tried."]
+        return finish()
+
+    # 2. How much of a full request the API accepts (system instruction, thinking level, JSON answers).
+    md += ["", "## 2. Which request shape is accepted?", ""]
+    shape = None
+    for sh in llm.SHAPES:
+        r = call("Reply with JSON only.", 'Return exactly {"ok": true}', shape=sh, thinking="low", timeout=90)
+        md.append(f"- `{sh}`: HTTP {r['status']} in {r['seconds']} s, answer: {r['text'][:80] or '(none)'}" + (f", error: {r['error'][:260]}" if r["error"] else ""))
+        if r["status"] == 200 and r["text"]:
+            shape = sh; break
+        if r["status"] != 400:
+            break
+    out["shape"] = shape
+    if not shape:
+        md += ["", "**Stopped here:** no request shape was accepted."]
+        return finish()
+
+    # 3. Three stories with the real instructions, and what the automatic checks say about each.
+    if out["calls"] >= 4:
+        time.sleep(PROBE_PAUSE)      # a fresh minute, so the story request is not the one that meets the per-minute limit
+    system, user = content.story_prompt(cfg, n=3)
+    r = call(system, user, shape=shape, timeout=300)
+    out["stories"] = {"status": r["status"], "seconds": r["seconds"], "usage": r["usage"], "error": r["error"], "titles": [], "passed": 0}
+    md += ["", "## 3. Three stories written with the real instructions", "", f"- HTTP {r['status']} in {r['seconds']} s, tokens: {json.dumps(r['usage'])[:300]}"]
+    stories = []
+    if r["status"] == 200 and r["text"]:
+        try:
+            raw = llm.loose_json(r["text"])
+            stories = [content.tidy_story(x) for x in (raw.get("stories") if isinstance(raw.get("stories"), list) else [raw]) if isinstance(x, dict)]
+        except ValueError as e:
+            md += [f"- The answer was not JSON ({e}). First part of it:", "", "```", r["text"][:1500], "```"]
+    else:
+        md.append(f"- Error: {r['error'][:600]}")
+    bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
+    others = bank + [json.loads(x["script"]) for x in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
+    for i, st in enumerate(stories, 1):
+        try:
+            problems = content.quality(st) or content.auto_problems(st, others)
+        except (KeyError, TypeError, IndexError) as e:
+            problems = [f"missing {e}"]
+        n, chars = sum(len(x["say"].split()) for x in st["scenes"]), sum(len(x["say"]) for x in st["scenes"])
+        out["stories"]["titles"].append(st["title"]); out["stories"]["passed"] += not problems
+        md += ["", f"### Story {i}: {st['title']}", "", f"- Automatic checks: {'passed' if not problems else 'REJECTED: ' + '; '.join(problems)}",
+               f"- {len(st['scenes'])} scenes, {n} spoken words, {chars} letters", f"- Opening card: {st.get('hook_text', '')}",
+               f"- Cast: " + ", ".join(f"{k} = {c.get('name', '')} ({c.get('look')})" for k, c in st["cast"].items()),
+               f"- Caption: {st['caption']}", f"- Caption (Roman): {st.get('caption_roman', '')}", f"- Twist, in the writer's words: {st.get('twist', '')}", ""]
+        md += [f"{j}. **{x['who']}**: {x['say']}" + (f"  _[on screen: {x['show']}]_" if x.get("show") else "") for j, x in enumerate(st["scenes"], 1)]
+    if stories:
+        others_titles = len(stories)
+        md += ["", f"{out['stories']['passed']} of {others_titles} passed the automatic checks. Whether the twists are any good is for a person to judge by reading them."]
+
+    # 4. Is the key limited like the free tier? The free tier takes 5 requests a minute for this
+    #    model; a project with billing takes far more. Tiny requests are sent until one is refused.
+    md += ["", "## 4. Is this key on the free tier?", ""]
+    seen, refused = [], None
+    for _ in range(8):
+        r = call("", "Reply with the single word OK.", shape=shape if shape != "full" else "plain", thinking="low", timeout=60)
+        seen.append(r["status"])
+        if r["status"] == 429:
+            refused = r["error"]; break
+        if r["status"] != 200:
+            break
+    out["tier"] = {"statuses": seen, "refused": bool(refused), "free_named": bool(refused and re.search(r"free", refused, re.I))}
+    md.append(f"- Answers to quick requests in a row: {seen}")
+    if refused:
+        md += [f"- Refused after {len(seen) - 1} accepted: the limits of the free tier apply" + (" (Google's refusal names the free tier)." if out["tier"]["free_named"] else "."),
+               f"- Google's words: {refused[:600]}"]
+        # The refusal belongs to this test, not to the writer: do not leave the writer resting because of it.
+    elif seen and all(x == 200 for x in seen):
+        md.append(f"- **{len(seen)} quick requests were all accepted. The free tier would have refused the sixth: this key's project very probably has billing switched on. Do not switch the writer on with this key.**")
+    else:
+        md.append("- Not conclusive: a request failed for another reason.")
+    return finish()
 
 
 def status_markdown(cfg: dict) -> str:

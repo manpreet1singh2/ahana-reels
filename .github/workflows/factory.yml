@@ -59,6 +59,10 @@ jobs:
       cancel-in-progress: false
     env:
       FACTORY_IG_TOKEN: ${{ secrets.FACTORY_IG_TOKEN }}
+      # Story writer (Gemini API, free tier). Unused while writer.enabled is false in config/config.yaml.
+      FACTORY_GEMINI_KEY: ${{ secrets.FACTORY_GEMINI_KEY }}
+      # A push whose message has [writer-probe] only tests the writer and posts nothing.
+      FACTORY_WRITER_PROBE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[writer-probe]') }}
       # This copy posts only once the file .github/live exists in the repository (see
       # docs/CLOUD_DEPLOY.md). Until then it runs, keeps time and posts nothing. It is switched
       # on only after the owner's token is in this repository's secrets and the older private
@@ -144,6 +148,11 @@ jobs:
       - name: Run one cycle
         run: |
           printf 'llm: {enabled: false}\nschedule: {engine: builtin}\n' > config/local.yaml
+          if [ "$FACTORY_WRITER_PROBE" = "true" ]; then
+            ./factoryctl writer-probe > /dev/null     # the result goes to state/writer_probe.md
+            cat state/writer_probe.md >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           ./factoryctl wait-for-slot        # a chained run wakes a few minutes early
           ./factoryctl cloud-run
           # When the next post is only minutes away, too soon for any timer, this run stays,

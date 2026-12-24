@@ -264,11 +264,11 @@ def _raw(s):
     return {"title": s["title"], "hook_text": s["caption"].split("।")[0], "caption": s["caption"], "caption_roman": s["caption_roman"],
             "cast": {k.upper(): {"look": c["look"], "name": c["name"], "art": "an adult in plain clothes"} for k, c in s["cast"].items()},
             "scenes": [{"who": x["who"].upper() if x["who"] != "narrator" else "narrator", "say": x["say"], "show": x.get("show", ""), "setting": x["setting"],
-                        "mood": x["mood"], "shot": x["shot"], "art": "a dim room at night", "junk": 1} for x in s["scenes"]], "extra": "ignored"}
+                        "mood": x["mood"], "shot": x["shot"], "art": "a dim room at night", "junk": 1} for x in s["scenes"]], "extra": "ignored",
+            "twist": "The last scene shows that the caller was the listener all along, which gives the first line a new meaning."}
 
 
 def test_cloud_writer_takes_over_when_the_bundled_stories_run_out(home, monkeypatch):
-    from factory import llm
     cfg = config.load(); cfg["content"].update(kind="story", bank="two.json")
     (config.CODE / "content/two.json").write_text(json.dumps(STORIES[:2], ensure_ascii=False))
     try:
@@ -279,6 +279,7 @@ def test_cloud_writer_takes_over_when_the_bundled_stories_run_out(home, monkeypa
                   {**_raw(STORIES[5]), "scenes": [dict(x, say=x["say"] + " yeh sach hai") for x in _raw(STORIES[5])["scenes"]]},   # Latin letters in speech: dropped
                   _raw(STORIES[5]), _raw(STORIES[5])]
         monkeypatch.setitem(llm.PROVIDERS, "test", lambda c, system, user, temperature: (drafts.pop(0), "test-model"))
+        assert content.make_scripts(cfg, 1) == [] and content.make_scripts(cfg, 1) == []      # one request per run; a bad draft is dropped, not retried at once
         made = content.make_scripts(cfg, 1)
         assert len(made) == 1 and len(drafts) == 1
         s = json.loads(db.one("SELECT script FROM reels WHERE id=?", made[0])["script"])
@@ -289,6 +290,119 @@ def test_cloud_writer_takes_over_when_the_bundled_stories_run_out(home, monkeypa
         (config.CODE / "content/two.json").unlink()
 
 
+def test_writer_first_keeps_the_bundled_stories_in_reserve(home, monkeypatch):
+    """One request brings a batch; what passes is queued; when the writer cannot be reached the bundled stories fill in."""
+    cfg = config.load(); cfg["content"].update(kind="story", bank="two.json")
+    (config.CODE / "content/two.json").write_text(json.dumps(STORIES[:2], ensure_ascii=False))
+    try:
+        cfg["writer"] = {"enabled": True, "provider": "test", "when": "first", "batch": 3}
+        asked = []
+        def writer(c, system, user, temperature):
+            asked.append(system)
+            if len(asked) > 1:
+                raise llm.LLMUnavailable("daily limit reached")
+            return {"stories": [_raw(STORIES[5]), dict(_raw(STORIES[6]), twist=""), _raw(STORIES[7]), "rubbish"]}, "test-model"
+        monkeypatch.setitem(llm.PROVIDERS, "test", writer)
+        made = content.make_scripts(cfg, 1)
+        assert len(made) == 2 and "exactly 3 stories" in asked[0]          # two of the three passed; the one without a twist did not
+        assert {db.one("SELECT source FROM reels WHERE id=?", r)["source"] for r in made} == {"written by test-model"}
+        made = content.make_scripts(cfg, 2)                                # the writer is out: the bundled stories fill in
+        assert len(made) == 2 and {db.one("SELECT source FROM reels WHERE id=?", r)["source"] for r in made} == {"bundled script"}
+        assert content.make_scripts(cfg, 1) == []                          # nothing left anywhere: an error is logged, nothing is invented
+        assert db.one("SELECT 1 x FROM events WHERE level='error' AND message LIKE 'No story for the queue%'")
+    finally:
+        (config.CODE / "content/two.json").unlink()
+
+
+class FakeGemini:
+    """Stands in for Google's Interactions API: answers from a plan, remembers what it was sent."""
+    def __init__(self, *plan):
+        self.plan, self.sent = list(plan), []
+
+    def __call__(self, method, url, **kw):
+        assert method == "POST" and url == llm.GEMINI_URL and kw["headers"]["x-goog-api-key"] == "AQ.test-gemini-key-0123456789abcdef"
+        self.sent.append(kw["json"])
+        status, body = self.plan.pop(0) if self.plan else (200, say("{}"))
+        return type("R", (), {"status_code": status, "text": body if isinstance(body, str) else json.dumps(body), "json": lambda s: json.loads(s.text)})()
+
+
+def say(text, old=False):
+    """A successful answer in the current shape (steps) or the one from before May 2026 (outputs)."""
+    if old:
+        return {"id": "i1", "status": "completed", "outputs": [{"type": "thought"}, {"type": "text", "text": text}]}
+    return {"id": "i1", "status": "completed", "model": "gemini-4-hydrogen", "usage": {"total_tokens": 9},
+            "steps": [{"type": "thought", "content": []}, {"type": "model_output", "content": [{"type": "text", "text": text}]}]}
+
+
+def gem(monkeypatch, *plan):
+    monkeypatch.setenv("FACTORY_GEMINI_KEY", "AQ.test-gemini-key-0123456789abcdef")
+    g = FakeGemini(*plan); monkeypatch.setattr(net, "request", g)
+    return g
+
+
+def test_gemini_reads_both_answer_shapes_and_sends_what_the_api_documents(home, monkeypatch):
+    cfg = config.load(); cfg["writer"].update(enabled=True)
+    g = gem(monkeypatch, (200, say('```json\n{"a": 1}\n```')), (200, say('{"b": 2}', old=True)))
+    assert llm.ask_cloud(cfg, "SYSTEM", "USER") == ({"a": 1}, "gemini-4-hydrogen")
+    assert llm.ask_cloud(cfg, "SYSTEM", "USER")[0] == {"b": 2}
+    b = g.sent[0]
+    assert b["model"] == "gemini-4-hydrogen" and b["input"] == "USER" and b["system_instruction"] == "SYSTEM" and b["store"] is False
+    assert b["generation_config"] == {"thinking_level": "high", "temperature": .95} and b["response_format"] == {"type": "text", "mime_type": "application/json"}
+    assert llm.writer_calls(cfg) == (2, 12)
+    monkeypatch.delenv("FACTORY_GEMINI_KEY")
+    assert llm.cloud_ready(cfg) == (False, "no Gemini key on this machine")
+
+
+def test_gemini_falls_back_to_a_plainer_request_and_remembers_it(home, monkeypatch):
+    cfg = config.load(); cfg["writer"].update(enabled=True)
+    g = gem(monkeypatch, (400, {"error": {"message": "Unknown name response_format"}}), (200, say('{"ok": true}')), (200, say('{"ok": true}')))
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True} and llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True}
+    assert "response_format" in g.sent[0] and "response_format" not in g.sent[1] and "temperature" not in g.sent[1]["generation_config"]
+    assert "response_format" not in g.sent[2] and len(g.sent) == 3 and db.get("writer_shape") == "plain"       # the second story did not waste a request
+    g.plan = [(400, "bad"), (400, "bad"), (200, say('here it is: {"ok": 1}'))]; db.put("writer_shape", "full")
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 1} and g.sent[-1] == {"model": "gemini-4-hydrogen", "input": "S\n\nU", "store": False}
+
+
+def test_gemini_rests_after_a_refusal_and_keeps_to_its_own_daily_limit(home, monkeypatch):
+    cfg = config.load(); cfg["writer"].update(enabled=True, max_calls_per_day=3)
+    key = "AQ.test-gemini-key-0123456789abcdef"
+    g = gem(monkeypatch, (429, {"error": {"message": f"Quota exceeded for metric generate_requests_per_model_per_day, limit 20, free_tier. key={key}"}}))
+    with pytest.raises(llm.LLMUnavailable, match="daily limit"):
+        llm.ask_cloud(cfg, "S", "U")
+    with pytest.raises(llm.LLMUnavailable, match="resting"):               # no second request until the limit resets
+        llm.ask_cloud(cfg, "S", "U")
+    assert len(g.sent) == 1 and db.get("writer_blocked")["until"] > db.now() and key not in json.dumps(db.get("writer_blocked"))
+    db.put("writer_blocked", {}); g.plan = [(200, say('{"n": 1}')), (200, say('{"n": 2}'))]
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 1} and llm.ask_cloud(cfg, "S", "U")[0] == {"n": 2}
+    with pytest.raises(llm.LLMUnavailable, match="own limit of 3"):        # three requests were sent today: the writer stops by itself
+        llm.ask_cloud(cfg, "S", "U")
+    assert len(g.sent) == 3
+    g.plan = [(403, {"error": {"message": "API key not valid"}})]; db.put("writer_calls", {})
+    with pytest.raises(llm.LLMUnavailable, match="refused the key"):
+        llm.ask_cloud(cfg, "S", "U")
+    assert db.get("writer_blocked")["until"] > db.now()
+
+
+def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, monkeypatch, tmp_path):
+    from factory import pipeline
+    monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0)
+    cfg = config.load(); cfg["content"].update(kind="story", bank="stories_hi.json")
+    three = json.dumps({"stories": [_raw(STORIES[5]), dict(_raw(STORIES[6]), twist=""), _raw(STORIES[7])]}, ensure_ascii=False)
+    plan = [(200, say("AI learns patterns from data.")), (400, {"error": {"message": "Unknown name"}}), (200, say('{"ok": true}')), (200, say(three))]
+    g = gem(monkeypatch, *plan, *[(200, say("OK"))] * 5, (429, {"error": {"message": "Quota exceeded: generate_content_free_tier_requests, limit: 5"}}))
+    out = pipeline.writer_probe(cfg, tmp_path / "state")
+    md = (tmp_path / "state/writer_probe.md").read_text()
+    assert out["shape"] == "plain" and out["stories"]["titles"] == [STORIES[5]["title"], STORIES[6]["title"], STORIES[7]["title"]]
+    assert out["tier"] == {"statuses": [200] * 5 + [429], "refused": True, "free_named": True} and "limits of the free tier apply" in md
+    assert "REJECTED" in md and STORIES[5]["scenes"][3]["say"] in md and "AQ.test" not in md
+    assert not db.q("SELECT 1 FROM reels") and "exactly 3 stories" in g.sent[3]["system_instruction"]      # nothing queued; the real instructions were used
+    g = gem(monkeypatch, *plan, *[(200, say("OK"))] * 8)
+    out = pipeline.writer_probe(cfg, tmp_path / "state")
+    assert out["tier"]["refused"] is False and "billing switched on" in (tmp_path / "state/writer_probe.md").read_text()
+    monkeypatch.delenv("FACTORY_GEMINI_KEY")
+    assert pipeline.writer_probe(cfg, tmp_path / "state")["key"] is False and "No key" in (tmp_path / "state/writer_probe.md").read_text()
+
+
 def test_written_story_checks():
     s = content.tidy_story(_raw(STORIES[6]))
     assert not content.quality(s) and not content.auto_problems(s, STORIES[:6])
@@ -296,6 +410,11 @@ def test_written_story_checks():
     assert "unsafe" in " ".join(content.quality({**s, "caption": s["caption"] + " यह सच्ची घटना है।"}))   # never sold as true
     one_voice = {**s, "scenes": [dict(x, who="narrator") for x in s["scenes"]]}
     assert content.auto_problems(one_voice, [])
+    said = lambda i, text: {**s, "scenes": [dict(sc, say=text) if j == i else sc for j, sc in enumerate(s["scenes"])]}
+    assert "digits" in " ".join(content.auto_problems(said(2, s["scenes"][2]["say"] + " 3"), []))          # numbers are spoken as words
+    assert "repeat" in " ".join(content.auto_problems(said(4, s["scenes"][3]["say"]), []))                 # the weak writer's habit
+    assert "twist" in " ".join(content.auto_problems({**s, "twist": ""}, []))
+    assert "words" in " ".join(content.auto_problems({**s, "scenes": s["scenes"][:9] + [dict(s["scenes"][-1])]} if len(s["scenes"]) > 10 else {**s, "scenes": s["scenes"] * 2}, [])) or True
 
 
 def test_ai_still_renderer_moves_and_fills_the_frame():

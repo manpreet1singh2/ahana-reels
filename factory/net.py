@@ -14,6 +14,9 @@ FREE_HOSTS = {
     "graph.facebook.com": "Meta Graph API - free",
     "rupload.facebook.com": "Meta upload host - free",
     "hn.algolia.com": "Hacker News search - free, no key",
+    # Free only while the key's Google project has no billing set up ("Free tier" in AI Studio).
+    # The writer also keeps its own small daily limit of requests (writer.max_calls_per_day).
+    "generativelanguage.googleapis.com": "Gemini API - free tier of a project without billing",
 }
 FREE_SUFFIXES: dict[str, str] = {}   # whole families of hosts, e.g. a storage service's per-account names
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}

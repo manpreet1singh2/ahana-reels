@@ -25,8 +25,15 @@ content:
     - everyday planning that survives a bad day
 
 writer:
-  enabled: false               # no automatic story writer is set up: the free ones tried wrote poor stories.
-  provider: ""                 # Stories come from content/stories_hi.json; state/STATUS.md shows how many are left.
+  enabled: false               # the cloud story writer. Off until stories it wrote have been read: ./factoryctl writer-probe
+  provider: gemini             # Google's Gemini API with a key from AI Studio, in the secret FACTORY_GEMINI_KEY
+  model: gemini-4-hydrogen     # on the free tier: 5 requests a minute, 20 a day (AI Studio > Rate limit, 24 Dec 2026)
+  thinking_level: high
+  batch: 3                     # stories asked for in one request, because the free tier counts requests
+  max_calls_per_day: 12        # the writer's own limit, well under the 20 the free tier allows
+  when: after_bank             # after_bank = bundled stories first; first = writer first, bundled ones kept in reserve
+  # FREE ONLY while the key's Google project shows "Free tier" in AI Studio (no billing set up).
+  # With billing on, every request is charged. The writer test checks this before anything is switched on.
 
 llm:
   enabled: true                # false = use only the bundled hand-written scripts

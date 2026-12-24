@@ -57,7 +57,7 @@ def doctor(cfg) -> int:
 def main() -> None:
     p = argparse.ArgumentParser(prog="factoryctl", description="AI influencer Reels factory"); s = p.add_subparsers(dest="cmd", required=True)
     for n, h in (("audit", "inspect this computer"), ("doctor", "check that everything is in place"), ("serve", "run the dashboard and API"), ("produce", "write and render today's Reels now"),
-                 ("tick", "run one publishing check now"), ("go-live", "allow real publishing"), ("go-offline", "stop real publishing"), ("post-tests", "queue the passed test videos for posting"), ("cloud-run", "one full cycle for GitHub Actions"), ("diagnose-upload", argparse.SUPPRESS), ("next-wait", argparse.SUPPRESS), ("wait-for-slot", argparse.SUPPRESS), ("status-md", argparse.SUPPRESS), ("pause", "pause everything"), ("resume", "resume"), ("status", "short summary"), ("n8n-credential", argparse.SUPPRESS)):
+                 ("tick", "run one publishing check now"), ("go-live", "allow real publishing"), ("go-offline", "stop real publishing"), ("post-tests", "queue the passed test videos for posting"), ("cloud-run", "one full cycle for GitHub Actions"), ("diagnose-upload", argparse.SUPPRESS), ("writer-probe", "test the cloud story writer; posts nothing"), ("next-wait", argparse.SUPPRESS), ("wait-for-slot", argparse.SUPPRESS), ("status-md", argparse.SUPPRESS), ("pause", "pause everything"), ("resume", "resume"), ("status", "short summary"), ("n8n-credential", argparse.SUPPRESS)):
         s.add_parser(n, help=h)
     t = s.add_parser("test-videos", help="render private test videos (never published)"); t.add_argument("-n", type=int, default=3)
     i = s.add_parser("identity", help="create or lock the influencer's face and voice"); i.add_argument("act", choices=["candidates", "lock", "lock-illustrated", "lock-voice", "check"]); i.add_argument("number", nargs="?", type=int); i.add_argument("--replace", action="store_true"); i.add_argument("--seed", type=int, default=4100)
@@ -75,6 +75,7 @@ def main() -> None:
     elif a.cmd == "post-tests": print(f"{publisher.queue_tests(cfg)} test videos are now first in the posting queue. They go out one per slot once you are live.")
     elif a.cmd == "cloud-run": show(pipeline.cloud_run(cfg))
     elif a.cmd == "diagnose-upload": show(pipeline.diagnose_upload(cfg))
+    elif a.cmd == "writer-probe": show(pipeline.writer_probe(cfg))
     elif a.cmd == "next-wait": print(publisher.next_wait(cfg))
     elif a.cmd == "wait-for-slot": print(f"slept {publisher.wait_for_slot(cfg):.0f} s")
     elif a.cmd == "status-md": print(pipeline.status_markdown(cfg))

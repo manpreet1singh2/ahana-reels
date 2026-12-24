@@ -78,6 +78,12 @@ solves both inside GitHub:
   in 24 hours). Reels come first; a Story teaser is skipped when fewer than six posts of the allowance are left.
 - **No line on the picture**: `content.screen_label: false` leaves the small "AI story, fiction" line off the video. The
   post still carries Instagram's AI label (asked for on Stories too) and the caption still says the story is fiction.
+- **Story writer (off until tested)**: `writer:` in `config/config.yaml` can ask Google's Gemini API for new stories, three
+  per request, with the key in the secret `FACTORY_GEMINI_KEY`. It is free only while the key's Google project shows
+  "Free tier" in AI Studio; that tier gives `gemini-4-hydrogen` 5 requests a minute and 20 a day, and the writer keeps to
+  12 a day by itself. A push that changes `.github/run-now` with the words writer-probe in square brackets in its message
+  runs only the writer test: it posts nothing, queues nothing and writes what it found, with three full sample stories,
+  to `state/writer_probe.md`. Read those stories before setting `writer.enabled: true`.
 - **One post right now**: a commit that changes `.github/run-now` and has `[post-now]` in its message, or "Run workflow"
   with "post_now" ticked, posts the next story at once. The daily limit and the minimum gap still apply.
 - **Since 24 December 2026 this copy is the live one.** The private copy has no trigger left except its manual button;
