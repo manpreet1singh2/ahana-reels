@@ -124,7 +124,7 @@ def motion(cfg: dict, prompt: str, seed: int, start: np.ndarray) -> list[np.ndar
 NEGATIVE = ("(deformed iris, deformed pupils, semi-realistic, cgi, 3d, render, sketch, cartoon, drawing, anime), text, watermark, cropped, out of frame, "
             "worst quality, low quality, jpeg artifacts, ugly, duplicate, mutilated, extra fingers, mutated hands, poorly drawn hands, poorly drawn face, "
             "mutation, deformed, blurry, bad anatomy, bad proportions, extra limbs, cloned face, disfigured, malformed limbs, missing arms, missing legs, "
-            "extra arms, extra legs, fused fingers, too many fingers, long neck, child, teenager, nude, nsfw, cleavage, bare legs, lingerie")
+            "extra arms, extra legs, fused fingers, too many fingers, long neck, child, teenager, nude, nsfw, cleavage, bare legs, bare midriff, bare belly, bare shoulders, sleeveless, low neckline, lingerie, revealing clothes")
 
 
 def photo_graph(c: dict, prompt: str, seed: int) -> dict:

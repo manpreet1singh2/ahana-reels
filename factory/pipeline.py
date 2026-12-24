@@ -689,9 +689,10 @@ def status_markdown(cfg: dict) -> str:
     if pc.get("enabled"):
         from . import photo
         with_photos = db.one("SELECT COUNT(*) n FROM reels WHERE is_test=0 AND state='published' AND renderer='photo'")["n"]
-        described = len(photo.keys(cfg))
+        pls = photo.plans(cfg)
         look = (f"- **Photo look (ComfyUI):** {'on for posts' if pc.get('live') else 'being prepared, posts keep the drawn look'}; "
-                f"{with_photos} Reels posted with photos so far; shot lists written for {described} of the next {pc.get('ahead', 8)} stories")
+                f"{with_photos} Reels posted with photos so far; of the next {pc.get('ahead', 8)} stories {len(pls)} have a shot list and "
+                f"{sum(pl['passed'] for pl in pls)} a set that was looked at and passed")
     return "\n".join([
         "# Reels Factory status", "", f"Updated {db.now()} UTC", "",
         f"- **Posting:** {'LIVE' if not g else 'not posting: ' + '; '.join(g)}",

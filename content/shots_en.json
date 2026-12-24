@@ -1,7 +1,7 @@
 {
  "छुट्टी की घंटी": {
   "cast": {
-   "sudha": "a 28 year old Indian woman, long black hair in a single braid, small bindi, simple mustard yellow cotton sari",
+   "sudha": "a 28 year old Indian woman, long black hair in a single braid, small bindi, simple mustard yellow cotton sari worn with a full-sleeved blouse, shoulders and midriff fully covered",
    "kaka": "a 70 year old Indian man, thin, white hair, bushy white moustache, weathered brown face, faded khaki shirt, brown woollen shawl over his shoulders"
   },
   "shots": {
@@ -119,7 +119,7 @@
  "बाहर से ताला": {
   "cast": {
    "raju": "a 30 year old Indian locksmith, short black hair, thin moustache, grey jacket over a checked shirt",
-   "amma": "an 80 year old Indian woman, white hair covered with the end of a plain white sari, deeply wrinkled gentle face"
+   "amma": "an 80 year old Indian woman, white hair covered with the end of a plain white sari, fully covered clothing, deeply wrinkled gentle face"
   },
   "shots": {
    "a": "{raju} sitting up on a cot in a tiny key-maker's stall at night, holding a mobile phone to his ear, sleepy and surprised, one bare bulb, bunches of keys hanging on the wall behind him",
@@ -175,7 +175,7 @@
  },
  "आधी पढ़ी किताब": {
   "cast": {
-   "shalini": "a 27 year old Indian woman, black hair tied in a bun, glasses with thin frames, pale blue cotton sari",
+   "shalini": "a 27 year old Indian woman, black hair tied in a bun, glasses with thin frames, pale blue cotton sari worn with a full-sleeved blouse, shoulders and midriff fully covered",
    "kaka": "a 66 year old Indian man, grey hair, thick grey moustache, brown sleeveless jacket over a white kurta"
   },
   "shots": {
@@ -204,7 +204,7 @@
  "दीवार का निशान": {
   "cast": {
    "kishan": "a 34 year old Indian house painter, short black hair, stubble, paint-stained grey shirt, a cloth tied around his head",
-   "malkin": "a 78 year old Indian woman, silver hair in a bun, thin, pale wrinkled face, plain cream silk sari, pearl earrings"
+   "malkin": "a 78 year old Indian woman, silver hair in a bun, thin, pale wrinkled face, plain cream silk sari with a full-sleeved blouse, shoulders covered, pearl earrings"
   },
   "shots": {
    "a": "{kishan} on a wooden ladder painting a tall wall with a roller inside a large room of an old mansion, peeling plaster, arched doorway, buckets of white paint, afternoon light from a tall window",
@@ -409,7 +409,7 @@
  "सिलाई मशीन": {
   "cast": {
    "meera": "a 25 year old Indian woman, long black hair left open, small nose pin, yellow cotton kurta",
-   "maa": "a 56 year old Indian woman, grey-streaked hair in a bun, red bindi, green cotton sari"
+   "maa": "a 56 year old Indian woman, grey-streaked hair in a bun, red bindi, green cotton sari worn with a full-sleeved blouse, shoulders and midriff fully covered"
   },
   "shots": {
    "a": "a closed old wooden door at the end of a dark corridor in an old Indian family house at midnight, a thin line of warm light under the door, no people, eerie",

@@ -160,10 +160,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           printf 'llm: {enabled: false}\nschedule: {engine: builtin}\n' > config/local.yaml
-          ./factoryctl photo-keys | head -3 | while IFS=$'\t' read -r k t; do
-            [ -n "$k" ] || continue
-            if timeout 60 gh release download photo-stills -p "stills-$k.zip" -D data/stills_in --clobber 2>/dev/null; then
-              ./factoryctl photo-unpack "data/stills_in/stills-$k.zip" > /dev/null && echo "photos fetched: $t"
+          ./factoryctl photo-keys | head -3 | while IFS=$'\t' read -r f t; do
+            [ -n "$f" ] || continue
+            if timeout 60 gh release download photo-stills -p "$f" -D data/stills_in --clobber 2>/dev/null; then
+              ./factoryctl photo-unpack "data/stills_in/$f" > /dev/null && echo "photos fetched: $t"
             else
               echo "no photos yet: $t"
             fi
@@ -246,18 +246,3 @@ jobs:
           done
           echo "Could not start the next run; the clock check will restart the chain." >> "$GITHUB_STEP_SUMMARY"
           exit 1
-      - name: Photos for later stories
-        # Starts a "Photos" run when a coming story has no set yet and none is running.
-        if: always() && github.ref == 'refs/heads/main'
-        continue-on-error: true
-        timeout-minutes: 3
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh release view photo-stills --json assets --jq '.assets[].name' > data/stills_have.txt 2>/dev/null || : > data/stills_have.txt
-          need=$(./factoryctl photo-need 2>/dev/null | tail -1) || need=0
-          if [ "${need:-0}" = "0" ]; then echo "Photo sets are ready for the coming stories."; exit 0; fi
-          busy=$(gh run list --workflow photos.yml --limit 10 --json status --jq '[.[] | select(.status != "completed")] | length') || busy=0
-          if [ "${busy:-0}" != "0" ]; then echo "A Photos run is already going."; exit 0; fi
-          gh workflow run photos.yml --ref main && echo "Started a Photos run: $need sets missing." >> "$GITHUB_STEP_SUMMARY"

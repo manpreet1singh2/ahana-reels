@@ -112,22 +112,22 @@ comfyui:
 
 photo:                         # the photo look: photoreal stills made by ComfyUI, one per shot of a story.
                                # See docs/CLOUD_DEPLOY.md, "The photo look". Costs nothing: open models on GitHub's free machine.
-  enabled: false               # the "Photos" workflow makes sets for the coming stories. Off while the settings are being tested
+  enabled: true                # the "Photos" workflow makes sets for the coming stories. Sets are made; posts use them only when live is true
   live: false                  # posts use them. false = sets are made and stored, posts keep the drawn look
+  review: true                 # a set is used only after it was looked at and passed ("ok" in its entry of the shots file)
   shots: shots_en.json         # what each scene shows, written per story; a story without an entry keeps the drawn look
   checkpoint: realistic-vision-v6.safetensors   # Realistic Vision 6.0 B1 (Stable Diffusion 1.5, CreativeML OpenRAIL-M licence)
   vae: vae-ft-mse-840000.safetensors
   lcm_lora: lcm-lora-sd15.safetensors            # 6 steps instead of 30: what makes this possible without a graphics card
-  width: 640
-  height: 1152
+  width: 512
+  height: 896
   steps: 6
-  guidance: 1.0                # 1 = the model runs once a step (twice above 1, so twice as slow)
+  guidance: 1.8                # tested: at 1 the model ignores who the character is; 1.8 follows the text (about 100-145 s a picture)
   style: ", cinematic lighting, 35mm photograph, film grain, natural skin texture, photorealistic"
-  retries: 1                   # a picture that should show a person's face and has none, or a different one, is made once more
-  same_face: 0.3               # how alike two pictures of the same person must be (0.363 is the face model's own "same person" line)
-  ahead: 8                     # keep sets ready for this many coming stories
-  minutes: 42                  # one Photos run works at most this long
-  seconds_per_photo: 90        # a first guess, until a run has timed its own
+  retries: 1                   # a picture that should show a person's face and shows none is made once more
+  ahead: 16                    # make sets for this many coming stories
+  minutes: 42                  # one Photos job works at most this long
+  seconds_per_photo: 140       # a first guess, until a run has timed its own
   timeout_s: 900
   fog: 0.6                     # how much of the drifting fog a photo gets (the drawn look has 1)
   version: 1                   # change this to have every set made again

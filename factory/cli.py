@@ -58,9 +58,12 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="factoryctl", description="AI influencer Reels factory"); s = p.add_subparsers(dest="cmd", required=True)
     for n, h in (("audit", "inspect this computer"), ("doctor", "check that everything is in place"), ("serve", "run the dashboard and API"), ("produce", "write and render today's Reels now"),
                  ("tick", "run one publishing check now"), ("go-live", "allow real publishing"), ("go-offline", "stop real publishing"), ("post-tests", "queue the passed test videos for posting"), ("cloud-run", "one full cycle for GitHub Actions"), ("diagnose-upload", argparse.SUPPRESS), ("writer-probe", "test the cloud story writer; posts nothing"), ("next-wait", argparse.SUPPRESS), ("wait-for-slot", argparse.SUPPRESS), ("status-md", argparse.SUPPRESS), ("pause", "pause everything"), ("resume", "resume"), ("status", "short summary"), ("n8n-credential", argparse.SUPPRESS),
-                 ("photo-keys", argparse.SUPPRESS), ("photo-need", argparse.SUPPRESS)):
+                 ("photo-keys", argparse.SUPPRESS)):
         s.add_parser(n, help=h)
     ph = s.add_parser("photos", help="make photoreal stills for the coming stories with ComfyUI; posts nothing"); ph.add_argument("--minutes", type=float)
+    for n in ("photo-need", "photo-reuse"):
+        s.add_parser(n, help=argparse.SUPPRESS).add_argument("--shard", default="")
+    ph.add_argument("--shard", default="", help="i/n: this run takes every n-th story, starting at the i-th")
     pu = s.add_parser("photo-unpack", help=argparse.SUPPRESS); pu.add_argument("file")
     t = s.add_parser("test-videos", help="render private test videos (never published)"); t.add_argument("-n", type=int, default=3)
     i = s.add_parser("identity", help="create or lock the influencer's face and voice"); i.add_argument("act", choices=["candidates", "lock", "lock-illustrated", "lock-voice", "check"]); i.add_argument("number", nargs="?", type=int); i.add_argument("--replace", action="store_true"); i.add_argument("--seed", type=int, default=4100)
@@ -82,13 +85,15 @@ def main() -> None:
     elif a.cmd == "next-wait": print(publisher.next_wait(cfg))
     elif a.cmd == "wait-for-slot": print(f"slept {publisher.wait_for_slot(cfg):.0f} s")
     elif a.cmd == "status-md": print(pipeline.status_markdown(cfg))
-    elif a.cmd in ("photos", "photo-keys", "photo-need", "photo-unpack"):
+    elif a.cmd in ("photos", "photo-keys", "photo-need", "photo-reuse", "photo-unpack"):
         from . import photo
         lst = config.DATA / "stills_have.txt"            # the sets already stored, one file name a line (written by the workflow)
         have = set(lst.read_text().split()) if lst.exists() else set()
-        if a.cmd == "photos": show(photo.run(cfg, a.minutes or float(photo.settings(cfg).get("minutes", 40)), have))
-        elif a.cmd == "photo-keys": print("\n".join(f"{k}\t{t}" for k, t in photo.keys(cfg)))
-        elif a.cmd == "photo-need": print(len(photo.missing(cfg, have)))
+        shard = tuple(map(int, a.shard.split("/"))) if getattr(a, "shard", "") else None
+        if a.cmd == "photos": show(photo.run(cfg, a.minutes or float(photo.settings(cfg).get("minutes", 40)), have, shard=shard))
+        elif a.cmd == "photo-keys": print("\n".join(f"{photo.name(pl)}\t{pl['title']}" for pl in photo.plans(cfg)))
+        elif a.cmd == "photo-need": print(len(photo.missing(cfg, have, shard)))
+        elif a.cmd == "photo-reuse": print("\n".join(photo.reusable(cfg, have, shard)))
         else: print(photo.unpack(a.file) or "not a photo set")
     elif a.cmd == "go-offline": db.put("live", False); print("Live publishing is off.")
     elif a.cmd in ("pause", "resume"): db.put("paused", a.cmd == "pause"); print(a.cmd + "d")

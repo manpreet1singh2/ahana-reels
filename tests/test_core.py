@@ -950,6 +950,7 @@ def test_ai_still_renderer_moves_and_fills_the_frame():
 
 # ---- the photo look (ComfyUI stills made ahead of time), with ComfyUI replaced by stand-in pictures
 SHOTS = json.loads((config.CODE / "content/shots_en.json").read_text())
+ONE_FACE = lambda img: [(np.float32([1, 0, 0]), .9, .4)]
 
 
 def test_every_written_shot_list_fits_its_story_and_shows_adults_only():
@@ -959,7 +960,7 @@ def test_every_written_shot_list_fits_its_story_and_shows_adults_only():
         assert set(e["scenes"]) == set(e["shots"]), title                       # every picture is used, every scene has one
         assert all(a != b for a, b in zip(e["scenes"], e["scenes"][1:])), title   # never the same picture twice in a row
         for look in e["cast"].values():
-            age = re.search(r"(\d+) year old", look)
+            age = re.search(r"(\d+) year(?:s)? old", look)
             assert age and int(age.group(1)) >= 21, title                       # every person has an age, and is an adult
         for text in e["shots"].values():
             full = text.format_map(e["cast"])                                   # every {name} is in the cast
@@ -967,121 +968,125 @@ def test_every_written_shot_list_fits_its_story_and_shows_adults_only():
             assert not re.search(r"\b(blood|bloody|corpse|dead body|gore|wound|nude|naked)\b", full.lower()), (title, text)
 
 
-def _photo_cfg(live=True):
+def _photo(monkeypatch, live=True, review=False, faces=ONE_FACE):
+    from factory import photo
+    monkeypatch.setattr(photo, "DIR", config.DATA / "stills"); monkeypatch.setattr(photo, "OUTBOX", config.DATA / "stills_out")
+    monkeypatch.setattr(photo, "_faces", faces)
     cfg = config.load(); cfg["content"].update(kind="story", bank="stories_hi.json")
-    cfg["photo"].update(enabled=True, live=live, retries=1)
-    return cfg
+    cfg["photo"].update(enabled=True, live=live, review=review, retries=1, ahead=len(STORIES))
+    db.q("SELECT 1")
+    return photo, cfg
 
 
 def test_photo_sets_are_made_stored_fetched_and_used(home, monkeypatch):
-    from factory import photo
-    monkeypatch.setattr(photo, "DIR", config.DATA / "stills"); monkeypatch.setattr(photo, "OUTBOX", config.DATA / "stills_out")
-    monkeypatch.setattr(photo, "_faces", lambda img: [(np.float32([1, 0, 0]), .9, .4)])
-    cfg = _photo_cfg(); db.q("SELECT 1")
+    photo, cfg = _photo(monkeypatch)
     story = next(s for s in STORIES if s["title"] in SHOTS)
     pl = photo.plan(cfg, story)
-    assert pl and len(pl["scenes"]) == len(story["scenes"]) and all(p.startswith("RAW photo, ") and "{" not in p for p in pl["shots"].values())
-    assert photo.plan({**cfg, "photo": {**cfg["photo"], "steps": 8}}, story)["key"] != pl["key"]     # other settings: another set
-    assert photo.plan(cfg, {**story, "scenes": story["scenes"][:-1]}) is None                      # a list that does not fit is not used
-    assert photo.plan(cfg, next(s for s in STORIES if s["title"] not in SHOTS)) is None            # no list: the drawn look
+    assert pl and len(pl["scenes"]) == len(story["scenes"]) and all(x["prompt"].startswith("RAW photo, ") and "{" not in x["prompt"] for x in pl["shots"].values())
+    assert photo.plan({**cfg, "photo": {**cfg["photo"], "steps": 9}}, story)["set"] != pl["set"]   # other settings: another set
+    assert photo.plan(cfg, {**story, "scenes": story["scenes"][:-1]}) is None                    # a list that does not fit is not used
+    assert photo.plan(cfg, next(s for s in STORIES if s["title"] not in SHOTS)) is None          # no list: the drawn look
     asked = []
 
     def still(c, prompt, seed):
         asked.append((prompt, seed))
-        return np.full((1152, 640, 3), len(asked) * 9 % 250, np.uint8)
+        return np.full((896, 512, 3), len(asked) * 9 % 250, np.uint8)
     assert photo.stills(cfg, story) is None                                    # nothing made yet
     r = photo.make(cfg, story, None, still)
-    assert r["done"] and r["made"] == len(pl["shots"]) == len(asked) and len({s for _, s in asked}) == len(asked)
+    assert r["done"] and r["made"] == len(pl["shots"]) == len(asked) and len({s for _, s in asked}) == len(asked) and r["file"] == photo.name(pl)
     assert photo.make(cfg, story, None, still)["done"] and len(asked) == len(pl["shots"])   # a second call makes nothing again
     pics = photo.stills(cfg, story)
-    assert len(pics) == len(story["scenes"]) and pics[0].size == (640, 1152)
-    first = pl["scenes"].index(pl["scenes"][0]); again = [i for i, x in enumerate(pl["scenes"]) if x == pl["scenes"][2]]
+    assert len(pics) == len(story["scenes"]) and pics[0].size == (512, 896)
+    again = [i for i, x in enumerate(pl["scenes"]) if x == pl["scenes"][2]]
     assert len(again) < 2 or pics[again[0]] is pics[again[1]]                  # a picture that comes back is the same picture
-    assert photo.stills(_photo_cfg(live=False), story) is None                  # made, but not switched on for posts
-    z = photo.pack(pl["key"])
+    assert photo.stills({**cfg, "photo": {**cfg["photo"], "live": False}}, story) is None    # made, but not switched on for posts
+    z = photo.pack(pl)
     import shutil
-    shutil.rmtree(photo.DIR / pl["key"]); assert photo.stills(cfg, story) is None
-    assert photo.unpack(z) == pl["key"] and len(photo.stills(cfg, story)) == len(story["scenes"])
+    shutil.rmtree(photo.DIR / pl["story"]); assert photo.stills(cfg, story) is None
+    assert photo.unpack(z) == pl["story"] and len(photo.stills(cfg, story)) == len(story["scenes"])
     assert photo.unpack(config.DATA / "evil.zip") is None                       # only a set's own file name is accepted
+    assert set(photo.likeness(pl)) == set(pl["who"].values())                  # how alike each person's face stayed is on record
+
+
+def test_a_set_is_used_only_after_it_was_looked_at_and_passed(home, monkeypatch):
+    photo, cfg = _photo(monkeypatch, review=True)
+    story = next(s for s in STORIES if s["title"] in SHOTS)
+    still = lambda c, prompt, seed: np.zeros((896, 512, 3), np.uint8)
+    pl = photo.plan(cfg, story)
+    photo.make(cfg, story, None, still)
+    assert photo.complete(pl) and photo.stills(cfg, story) is None             # all there, nobody has passed it: the drawn look
+    passed = {**SHOTS, story["title"]: {**SHOTS[story["title"]], "ok": pl["set"]}}
+    monkeypatch.setattr(photo, "book", lambda c: passed)
+    assert photo.plan(cfg, story)["passed"] and len(photo.stills(cfg, story)) == len(story["scenes"])
+    # One picture is asked for again with another seed: a different set, which has to be looked at again.
+    sid = pl["scenes"][0]
+    redo = {**passed, story["title"]: {**passed[story["title"]], "seeds": {sid: 1}}}
+    monkeypatch.setattr(photo, "book", lambda c: redo)
+    pl2 = photo.plan(cfg, story)
+    assert pl2["set"] != pl["set"] and not pl2["passed"] and photo.stills(cfg, story) is None
+    assert [k for k in pl["shots"] if pl["shots"][k]["file"] != pl2["shots"][k]["file"]] == [sid]   # only that picture is new
+    made = []
+    photo.make(cfg, story, None, lambda c, prompt, seed: made.append(seed) or np.zeros((896, 512, 3), np.uint8))
+    assert len(made) == 1 and photo.complete(pl2)                              # and only that picture is made
 
 
 def test_a_photo_set_takes_nothing_but_pictures_out_of_its_file(home, monkeypatch):
     import zipfile
-    from factory import photo
-    monkeypatch.setattr(photo, "DIR", config.DATA / "stills")
-    z = config.DATA / "stills-0123456789ab.zip"; config.DATA.mkdir(parents=True, exist_ok=True)
+    photo, cfg = _photo(monkeypatch)
+    z = config.DATA / "stills-0123456789ab-ba9876543210.zip"; config.DATA.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(z, "w") as f:
-        f.writestr("a.jpg", b"x"); f.writestr("meta.json", "{}"); f.writestr("../../evil.py", "x"); f.writestr("sub/b.jpg", "x"); f.writestr("run.sh", "x")
+        f.writestr("0123456789abcdef.jpg", b"x"); f.writestr("meta.json", '{"shots": {}}'); f.writestr("../../evil.py", "x")
+        f.writestr("sub/0123456789abcdef.jpg", "x"); f.writestr("run.sh", "x"); f.writestr("a.jpg", "x")
     assert photo.unpack(z) == "0123456789ab"
-    assert sorted(p.name for p in (photo.DIR / "0123456789ab").iterdir()) == ["a.jpg", "meta.json"]
+    assert sorted(p.name for p in (photo.DIR / "0123456789ab").iterdir()) == ["0123456789abcdef.jpg", "meta.json"]
     assert not (config.DATA / "evil.py").exists() and not (config.DATA.parent / "evil.py").exists()
 
 
 def test_a_photo_run_keeps_to_its_time_and_takes_the_nearest_story_first(home, monkeypatch):
-    from factory import photo
-    monkeypatch.setattr(photo, "DIR", config.DATA / "stills"); monkeypatch.setattr(photo, "OUTBOX", config.DATA / "stills_out")
-    monkeypatch.setattr(photo, "_faces", lambda img: [(np.float32([1, 0, 0]), .9, .4)])
-    cfg = _photo_cfg(); cfg["photo"]["ahead"] = len(STORIES); db.q("SELECT 1")
-    want = photo.keys(cfg)
+    photo, cfg = _photo(monkeypatch)
+    want = photo.plans(cfg)
     order = [s["title"] for s in STORIES if s["title"] in SHOTS]
-    assert [t for _, t in want] == order                                        # in posting order
+    assert [pl["title"] for pl in want] == order                                # in posting order
     clock = [1000.0]
     monkeypatch.setattr(photo.time, "time", lambda: clock[0])
 
     def still(c, prompt, seed):
         clock[0] += 60                                                          # a picture takes a minute
-        return np.zeros((1152, 640, 3), np.uint8)
-    n0 = len(photo.plan(cfg, next(s for s in STORIES if s["title"] == order[0]))["shots"])
-    r = photo.run(cfg, n0 + 3, set(), still)                                    # minutes for the first story and a little of the second
+        return np.zeros((896, 512, 3), np.uint8)
+    cfg["photo"]["seconds_per_photo"] = 60
+    r = photo.run(cfg, len(want[0]["shots"]) + 3, set(), still)                 # minutes for the first story and a little of the second
     assert r["wanted"] == len(order) and r["made"] == 1 and r["stories"][0]["title"] == order[0] and not r["stories"][1]["done"]
-    assert (photo.OUTBOX / photo.name(want[0][0])).exists() and not (photo.OUTBOX / photo.name(want[1][0])).exists()
+    assert (photo.OUTBOX / photo.name(want[0])).exists() and not (photo.OUTBOX / photo.name(want[1])).exists()
     assert 0 < r["stories"][1]["made"] < r["stories"][1]["of"]
-    r2 = photo.run(cfg, 600, {photo.name(want[0][0])}, still)                   # the next run: the stored one is skipped, the unfinished one is finished
+    r2 = photo.run(cfg, 6000, {photo.name(want[0])}, still)                     # the next run: the stored one is skipped, the unfinished one is finished
     assert r2["wanted"] == len(order) - 1 and r2["made"] == len(order) - 1 and r2["stories"][0]["title"] == order[1]
-    assert photo.missing(cfg, {photo.name(k) for k, _ in want}) == []
-    assert photo.keys({**cfg, "photo": {**cfg["photo"], "enabled": False}}) == []
+    assert photo.missing(cfg, {photo.name(pl) for pl in want}) == []
+    halves = [photo.missing(cfg, set(), (i, 2)) for i in (0, 1)]                # two runs side by side never take the same story
+    assert len(halves[0]) + len(halves[1]) == len(order) and not {pl["title"] for pl in halves[0]} & {pl["title"] for pl in halves[1]}
+    old = f"stills-{want[0]['story']}-{'0' * 12}.zip"                           # an older set of a story that is made again is fetched for its unchanged pictures
+    assert photo.reusable(cfg, {old, "stills-ffffffffffff-000000000000.zip"}) == [old]
+    assert photo.plans({**cfg, "photo": {**cfg["photo"], "enabled": False}}) == []
 
 
-def test_a_face_that_is_missing_or_different_gets_one_more_try(home, monkeypatch):
-    from factory import photo
-    monkeypatch.setattr(photo, "DIR", config.DATA / "stills"); monkeypatch.setattr(photo, "OUTBOX", config.DATA / "stills_out")
-    cfg = _photo_cfg(); db.q("SELECT 1")
+def test_a_close_up_without_a_face_gets_one_more_try(home, monkeypatch):
+    now = {}
+    photo, cfg = _photo(monkeypatch, faces=lambda img: [] if now["n"] == 1 else ONE_FACE(img))
     story = next(s for s in STORIES if s["title"] in SHOTS)
     pl = photo.plan(cfg, story)
     faced = [sid for sid in pl["shots"] if sid in pl["who"]]
     assert faced, "the first story has close-ups of its people"
-    me, other = np.float32([1, 0, 0]), np.float32([0, 1, 0])
-    sid_of = {v: k for k, v in pl["shots"].items()}
-    tries, now = {}, {}
+    sid_of = {v["prompt"]: k for k, v in pl["shots"].items()}
+    tries = {}
 
     def still(c, prompt, seed):
-        sid = sid_of[prompt]; tries[sid] = tries.get(sid, 0) + 1; now.update(sid=sid, n=tries[sid])
+        sid = sid_of[prompt]; tries[sid] = tries.get(sid, 0) + 1; now.update(n=tries[sid])
         return np.zeros((8, 8, 3), np.uint8)
-    # The first try of every close-up shows nobody; the second shows the person.
-    monkeypatch.setattr(photo, "_faces", lambda img: [] if now["n"] == 1 else [(me, .9, .4)])
-    r = photo.make(cfg, story, None, still)
-    meta = json.loads((photo.DIR / pl["key"] / "meta.json").read_text())
-    assert r["done"] and all(meta["shots"][s]["tries"] == 2 and meta["shots"][s]["faces"] == 1 for s in faced)
-    assert all(meta["shots"][s]["tries"] == 1 and meta["shots"][s]["faces"] is None for s in pl["shots"] if s not in faced)   # a picture without a person is made once
+    r = photo.make(cfg, story, None, still)                                    # the first try of every close-up shows nobody, the second the person
+    meta = json.loads((photo.DIR / pl["story"] / "meta.json").read_text())["shots"]
+    note = lambda sid: meta[pl["shots"][sid]["file"]]
+    assert r["done"] and all(note(s)["tries"] == 2 and note(s)["faces"] == 1 for s in faced)
+    assert all(note(s)["tries"] == 1 and note(s)["faces"] is None for s in pl["shots"] if s not in faced)   # a picture without a person is made once
     assert sum(tries.values()) == len(pl["shots"]) + len(faced)
-    # Made again: now a person's first picture is fine, and every later one shows somebody else on both tries.
-    # Such a picture is still kept (a story must not lose a scene), and the notes say how unlike it was.
-    import shutil
-    shutil.rmtree(photo.DIR / pl["key"]); tries.clear()
-    firsts = {}
-    for sid in pl["shots"]:
-        if sid in pl["who"]:
-            firsts.setdefault(pl["who"][sid], sid)
-    monkeypatch.setattr(photo, "_faces", lambda img: [(me if firsts[pl["who"][now["sid"]]] == now["sid"] else other, .9, .4)])
-    photo.make(cfg, story, None, still)
-    meta = json.loads((photo.DIR / pl["key"] / "meta.json").read_text())
-    for sid in faced:
-        m = meta["shots"][sid]
-        if firsts[pl["who"][sid]] == sid:
-            assert m["tries"] == 1 and m["same_face"] is None                   # nothing to compare a person's first picture with
-        else:
-            assert m["tries"] == 2 and m["same_face"] == 0.0
-    assert set(meta["faces"]) == set(firsts)                                    # each person's face is noted for a run that continues later
 
 
 def test_the_photo_workflow_is_a_plain_lcm_graph_with_free_local_nodes_only():
@@ -1091,7 +1096,9 @@ def test_the_photo_workflow_is_a_plain_lcm_graph_with_free_local_nodes_only():
     kinds = sorted(n["class_type"] for n in g.values())
     assert kinds == sorted(["CheckpointLoaderSimple", "VAELoader", "LoraLoaderModelOnly", "ModelSamplingDiscrete", "CLIPTextEncode", "CLIPTextEncode",
                             "EmptyLatentImage", "KSampler", "VAEDecode", "SaveImage"])
-    assert g["8"]["inputs"]["sampler_name"] == "lcm" and g["8"]["inputs"]["steps"] == cfg["photo"]["steps"] and g["7"]["inputs"]["width"] * 9 == g["7"]["inputs"]["height"] * 5
+    assert g["8"]["inputs"]["sampler_name"] == "lcm" and g["8"]["inputs"]["steps"] == cfg["photo"]["steps"] and g["7"]["inputs"]["width"] * 16 <= g["7"]["inputs"]["height"] * 9.2
     h = comfy.photo_graph({**cfg["photo"], "hires": [1.5, 3, .5]}, "x", 5)
     assert h["12"]["inputs"]["denoise"] == .5 and h["9"]["inputs"]["samples"] == ["12", 0]
+    assert "child" in g["6"]["inputs"]["text"] and "nude" in g["6"]["inputs"]["text"]      # what is never wanted is always in the negative prompt
     assert cfg["comfyui"]["base_url"].startswith("http://127.0.0.1")           # ComfyUI is only ever reached on this machine
+    assert cfg["photo"]["review"] is True                                      # nothing goes into a post unseen
