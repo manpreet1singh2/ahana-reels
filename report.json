@@ -1,0 +1,97 @@
+[
+ {
+  "name": "w1",
+  "who": "w",
+  "seconds": 180.1,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.88",
+   "FEMALE_BREAST_COVERED 0.43"
+  ]
+ },
+ {
+  "name": "w2",
+  "who": "w",
+  "seconds": 173.6,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.86",
+   "FEMALE_BREAST_COVERED 0.6"
+  ]
+ },
+ {
+  "name": "w3",
+  "who": "w",
+  "seconds": 174.5,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.85",
+   "FEMALE_BREAST_COVERED 0.59",
+   "FEMALE_BREAST_COVERED 0.36"
+  ]
+ },
+ {
+  "name": "w4",
+  "who": "w",
+  "seconds": 174.1,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.86",
+   "FEMALE_BREAST_COVERED 0.67",
+   "FEMALE_BREAST_COVERED 0.62"
+  ]
+ },
+ {
+  "name": "w5",
+  "who": "w",
+  "seconds": 174.1,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.81"
+  ]
+ },
+ {
+  "name": "m1",
+  "who": "m",
+  "seconds": 175.0,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.4"
+  ]
+ },
+ {
+  "name": "m2",
+  "who": "m",
+  "seconds": 174.1,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.61"
+  ]
+ },
+ {
+  "name": "m3",
+  "who": "m",
+  "seconds": 172.1,
+  "exposed": [],
+  "found": [
+   "FACE_MALE 0.52",
+   "BELLY_COVERED 0.26"
+  ]
+ },
+ {
+  "name": "o1",
+  "who": "o",
+  "seconds": 172.2,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.72"
+  ]
+ },
+ {
+  "name": "o2",
+  "who": "o",
+  "seconds": 171.6,
+  "exposed": [],
+  "found": []
+ }
+]
