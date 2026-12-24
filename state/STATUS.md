@@ -1,13 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-24T15:46:16+00:00 UTC
+Updated 2026-12-24T16:01:06+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-24T22:00+05:30
 - **Published:** 21  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
 - **Stories left to post:** 47 (about 2 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
-- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 13 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 19 posted
 - **Paid expenditure:** Rs 0
 
@@ -33,6 +32,8 @@ Updated 2026-12-24T15:46:16+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-24T16:01:06+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-24T15:53:20+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T15:46:16+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
 - 2026-12-24T15:38:26+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-24T15:36:22+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -56,6 +57,4 @@ Updated 2026-12-24T15:46:16+00:00 UTC
 - 2026-12-24T13:30:21+00:00 info render: started 'छुट्टी की घंटी'
 - 2026-12-24T13:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T12:36:59+00:00 info story: teaser posted to Stories (18133289884636500)
-- 2026-12-24T12:36:28+00:00 info publish: published https://www.instagram.com/reel/DhVNpLPMBXu/
-- 2026-12-24T12:34:29+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 
