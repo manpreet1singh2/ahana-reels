@@ -1,23 +1,24 @@
 # Reels Factory status
 
-Updated 2026-12-24T19:31:02+00:00 UTC
+Updated 2026-12-24T20:00:17+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-25T02:00+05:30
-- **Published:** 25  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 44 (about 2 days at 24 a day)
+- **Published:** 26  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 43 (about 2 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
-- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 18 have a shot list and 0 a set that was looked at and passed
-- **Story teasers:** 23 posted
+- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 19 have a shot list and 0 a set that was looked at and passed
+- **Story teasers:** 24 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| डाकिये की चिट्ठी | scripted |  |  |
+| दीवार का निशान | published | 2026-12-24T19:59:44+00:00 | https://www.instagram.com/reel/DhWAjaYhuyc/ |
 | रात का कॉलर | scripted |  |  |
 | आधी पढ़ी किताब | published | 2026-12-24T19:12:27+00:00 | https://www.instagram.com/reel/DhV7JqyzFeB/ |
-| दीवार का निशान | scripted |  |  |
 | ग्यारहवीं सवारी | published | 2026-12-24T18:27:22+00:00 | https://www.instagram.com/reel/DhV1aG9yiWp/ |
 | बाहर से ताला | published | 2026-12-24T17:35:07+00:00 | https://www.instagram.com/reel/DhVwB30B8m3/ |
 | बिजूका | published | 2026-12-24T16:48:01+00:00 | https://www.instagram.com/reel/DhVqbW3sZOl/ |
@@ -29,10 +30,16 @@ Updated 2026-12-24T19:31:02+00:00 UTC
 | पाँचवीं मंज़िल | published | 2026-12-24T10:37:56+00:00 | https://www.instagram.com/reel/DhVAGJ4C_Tc/ |
 | पुराना रेडियो | published | 2026-12-24T09:38:50+00:00 | https://www.instagram.com/reel/DhU5VxjtV2V/ |
 | नींद में चलना | published | 2026-12-24T08:36:49+00:00 | https://www.instagram.com/reel/DhUyal7BqOo/ |
-| पड़ोसी की बत्ती | published | 2026-12-24T07:38:51+00:00 | https://www.instagram.com/reel/DhUrm7rpnou/ |
 
 ## Recent activity
 
+- 2026-12-24T20:00:16+00:00 info story: teaser posted to Stories (18123328606966928)
+- 2026-12-24T19:59:44+00:00 info publish: published https://www.instagram.com/reel/DhWAjaYhuyc/
+- 2026-12-24T19:59:20+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T19:58:45+00:00 info instagram: 44 of 100 API posts used in the last 24 hours
+- 2026-12-24T19:58:45+00:00 info qa: passed
+- 2026-12-24T19:52:48+00:00 info render: started 'दीवार का निशान'
+- 2026-12-24T19:52:48+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T19:31:01+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T19:28:52+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T19:12:59+00:00 info story: teaser posted to Stories (17937492540430818)
@@ -51,11 +58,4 @@ Updated 2026-12-24T19:31:02+00:00 UTC
 - 2026-12-24T18:15:28+00:00 info render: started 'ग्यारहवीं सवारी'
 - 2026-12-24T18:15:28+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T17:51:38+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T17:35:39+00:00 info story: teaser posted to Stories (18036863705858393)
-- 2026-12-24T17:35:07+00:00 info publish: published https://www.instagram.com/reel/DhVwB30B8m3/
-- 2026-12-24T17:34:23+00:00 info instagram: 38 of 100 API posts used in the last 24 hours
-- 2026-12-24T17:34:23+00:00 info qa: passed
-- 2026-12-24T17:28:22+00:00 info render: started 'बाहर से ताला'
-- 2026-12-24T17:28:22+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T16:48:31+00:00 info story: teaser posted to Stories (17995142367106619)
 
