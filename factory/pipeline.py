@@ -308,11 +308,12 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
     #    plan: the Free plan's figures, or larger ones, which mean a paid plan where requests are charged.
     md += ["", "## 1. Each key and model: a small request, and the plan read from its limits", "",
            f"The Free plan allows these models {g.get('free_requests_per_day', 100)} requests a day and {g.get('free_tokens_per_minute', 8000)} tokens a minute (console.groq.com/docs/rate-limits, read 23 Dec 2026).", ""]
+    judge = llm.groq_judge(cfg) if (cfg.get("writer") or {}).get("judge") else None
     for key in present:
         k = out["keys"][key]
         if not k["accepted"]:
             continue
-        for model in models:
+        for model in models + ([judge["id"]] if judge and judge["id"] not in models else []):
             r = None
             for shape in llm.GROQ_SHAPES:
                 r = call(key, model, "", "Reply with the single word OK.", shape=shape, as_json=False, max_tokens=300, effort="low", timeout=30)
@@ -375,7 +376,15 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
                 md += lines
                 rec.update(title=st.get("title"), passed=passed)
                 others.append(st)
-                if passed:
+                if judge:                           # the editor reads every one here, so that its verdicts can be compared with a person's
+                    try:
+                        found = content.judge_story(cfg, st, plot)
+                        rec["editor"] = not found
+                        md += ["", "- The editor: " + ("**let it through**" if not found else "**held it back**: " + "; ".join(found))]
+                    except llm.LLMUnavailable as e:
+                        rec["editor"] = None
+                        md += ["", f"- The editor could not be asked: {str(e)[:300]}"]
+                if passed and (not judge or rec.get("editor")):
                     samples.append(st)
             except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
                 md += [f"- The answer could not be read as a story ({type(e).__name__}: {e}). First part of it:", "", "```", r["text"][:1200], "```"]
@@ -391,6 +400,9 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
         md.append(f"- {llm.key_label(key).capitalize()}: " + ("not set" if not k["present"] else "not accepted by Groq" if not k["accepted"] else
                   {True: "accepted, on the Free plan", False: "accepted, but NOT on the Free plan (not used)", None: "accepted, plan not known (not used)"}[k["plan"]]))
     md.append(f"- Stories: {good} of {len(out['stories'])} passed the automatic checks. Whether the twists are any good is for a person to judge by reading them.")
+    if judge:
+        md.append(f"- The editor (`{judge['id']}`) let through {sum(1 for s in out['stories'] if s.get('editor'))} of {sum(1 for s in out['stories'] if 'editor' in s)} it read; "
+                  f"{len(samples)} passed both and would have been queued.")
     return finish()
 
 

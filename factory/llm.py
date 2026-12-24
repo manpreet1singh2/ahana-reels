@@ -406,10 +406,16 @@ def groq_models(cfg: dict) -> list[str]:
     return [m["id"] for m in _groq_entries(cfg)]
 
 
+def groq_judge(cfg: dict) -> dict | None:
+    """The model that reads a written story as an editor (groq.judge), or None."""
+    j = groq_cfg(cfg).get("judge")
+    return (j if isinstance(j, dict) else {"id": str(j)}) if j else None
+
+
 def groq_model(cfg: dict, model: str) -> dict:
     """A model's own settings: effort (how much it thinks first), max_tokens (room for thinking
     and answer), gap_s (seconds to leave it alone after an answer)."""
-    return next((m for m in _groq_entries(cfg) if m["id"] == model), {"id": model})
+    return next((m for m in _groq_entries(cfg) + ([groq_judge(cfg)] if groq_judge(cfg) else []) if m["id"] == model), {"id": model})
 
 
 def groq_effort(cfg: dict, model: str) -> str:
@@ -447,10 +453,15 @@ def groq_plan(cfg: dict, headers: dict) -> bool | None:
     return rpd <= int(g.get("free_requests_per_day", 100)) and tpm <= int(g.get("free_tokens_per_minute", 8000))
 
 
-def groq_used() -> tuple[int, int]:
-    """(requests, tokens) the writer has used on Groq today (UTC), both keys together."""
+def groq_used(model: str | None = None) -> tuple[int, int]:
+    """(requests, tokens) used on Groq today (UTC), both keys together: in all, or by one model."""
     d = db.get("groq_calls") or {}
-    return (int(d.get("n", 0)), int(d.get("tokens", 0))) if d.get("day") == db.now()[:10] else (0, 0)
+    if d.get("day") != db.now()[:10]:
+        return 0, 0
+    if model is None:
+        return int(d.get("n", 0)), int(d.get("tokens", 0))
+    n, tok = (d.get("models") or {}).get(model) or (0, 0)
+    return int(n), int(tok)
 
 
 def groq_list(key: str, timeout: int = 30) -> dict:
@@ -519,18 +530,20 @@ def groq_call(cfg: dict, key: str, model: str, system: str, user: str, shape: st
         out["error"] = secrets.redact(r.text)[:700]
     if r.status_code < 500:                          # Groq counted it: the writer's own daily count
         n, tok = groq_used()
-        by = dict((db.get("groq_calls") or {}).get("by") or {}) if n else {}
+        d = (db.get("groq_calls") or {}) if n else {}
+        by, models = dict(d.get("by") or {}), dict(d.get("models") or {})
         try:
-            tok += int((out["usage"] or {}).get("total_tokens") or 0)
+            used = int((out["usage"] or {}).get("total_tokens") or 0)
         except (TypeError, ValueError):
-            pass
-        db.put("groq_calls", {"day": db.now()[:10], "n": n + 1, "tokens": tok, "by": {**by, key: by.get(key, 0) + 1}})
+            used = 0
+        mn, mt = models.get(model) or (0, 0)
+        db.put("groq_calls", {"day": db.now()[:10], "n": n + 1, "tokens": tok + used, "by": {**by, key: by.get(key, 0) + 1}, "models": {**models, model: [mn + 1, mt + used]}})
     return out
 
 
-def groq(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[dict, str]:
+def groq(cfg: dict, system: str, user: str, temperature: float = .95, models: list[str] | None = None) -> tuple[dict, str]:
     """The writer used by ask_cloud() for Groq: one answer in JSON from the first key and model
-    that give one.
+    that give one. `models`: ask these instead of the writer's (the editor's model, see ask_judge).
 
     The main key is asked first, each configured model in turn. The spare key, from a second
     account, is asked only when the main key itself fails: Groq refuses it, its organization turns
@@ -539,8 +552,8 @@ def groq(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[d
     published limits "by registering multiple accounts or orchestrating usage between multiple
     organizations" (console.groq.com/docs/legal/ai-policy). A model at its limit is left alone
     until the limit resets and the factory takes a bundled story meanwhile. For the same reason
-    both keys together stay under what one Free account allows (groq.max_calls_per_day and
-    groq.max_tokens_per_day).
+    both keys together stay, for every model, under what one Free account allows
+    (groq.max_calls_per_day and groq.max_tokens_per_day, counted per model as Groq counts).
 
     Every answer carries the plan's limits in its headers. A key whose limits are larger than the
     Free plan's is on a paid plan, where every request is charged: it is set aside at once and an
@@ -549,11 +562,9 @@ def groq(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[d
     keys = groq_keys()
     if not keys:
         raise LLMUnavailable("no Groq key on this machine")
-    n, tok = groq_used()
-    if n >= int(g.get("max_calls_per_day", 40)):
-        raise LLMUnavailable(f"the writer's own limit of {g.get('max_calls_per_day', 40)} Groq requests a day is used up")
-    if tok >= int(g.get("max_tokens_per_day", 180000)):
-        raise LLMUnavailable(f"the writer's own limit of {g.get('max_tokens_per_day', 180000)} Groq tokens a day is used up")
+    cap_n, cap_tok = int(g.get("max_calls_per_day", 90)), int(g.get("max_tokens_per_day", 180000))
+    if models is None:
+        temperature = float(g.get("temperature", temperature))
     st = db.get("groq_state") or {}
     aside, limits, shapes = dict(st.get("keys") or {}), dict(st.get("limits") or {}), dict(st.get("shapes") or {})
     save = lambda: db.put("groq_state", {"keys": aside, "limits": limits, "shapes": shapes})
@@ -565,7 +576,12 @@ def groq(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[d
             notes.append(f"{key_label(key)} is set aside until {aside[key]['until']} ({aside[key].get('why', '')[:80]})")
             continue
         at_limit = False
-        for model in groq_models(cfg):
+        for model in models or groq_models(cfg):
+            n, tok = groq_used(model)
+            if n >= cap_n or tok >= cap_tok:        # the day's allowance of one Free account for this model, whichever key is asked
+                at_limit = True
+                notes.append(f"the writer's own limit of {cap_n} Groq requests a day and {cap_tok} Groq tokens a day is used up for {model}")
+                continue
             lim = limits.get(f"{key}|{model}") or {}
             if lim.get("until", "") > db.now():
                 at_limit = True
@@ -625,6 +641,18 @@ def groq(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[d
 
 
 PROVIDERS: dict = {"gemini": gemini, "groq": groq}      # name -> function(cfg, system, user, temperature) returning (dict, model name)
+
+
+def ask_judge(cfg: dict, system: str, user: str) -> tuple[dict, str]:
+    """A second model's verdict, in JSON, on a story the writer wrote. Only Groq has an editor
+    set up (groq.judge); it answers with little freedom (a low temperature) and its own model."""
+    ok, why = cloud_ready(cfg)
+    if not ok:
+        raise LLMUnavailable(why)
+    j = groq_judge(cfg) if why == "groq" else None
+    if not j:
+        raise LLMUnavailable("no editor is set up for this writer")
+    return groq(cfg, system, user, temperature=float(j.get("temperature", .1)), models=[j["id"]])
 
 
 def ask_cloud(cfg: dict, system: str, user: str, temperature: float = 0.95) -> tuple[dict, str]:

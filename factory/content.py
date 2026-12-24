@@ -188,7 +188,8 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
                "Premises to build on, one per story (change them freely): " + json.dumps(start, ensure_ascii=False))
     if plot and not many:
         premise = ("PLOT to tell. Keep its facts, its clue and its ending exactly as given, and add no other twist. The first sentence states the HOOK. "
-                   "Give the two characters ordinary Indian names. Tell it so that somebody who hears it once understands the ending.\n" + plot)
+                   "Give the two characters ordinary Indian names. Tell it so that somebody who hears it once understands the ending. "
+                   "Keep it short: 10 scenes, 115 to 135 spoken words in all, no line longer than 16 words.\n" + plot)
     if short:
         return system, f"{premise}\nDo not reuse these titles: {json.dumps([t.split(' - ')[0] for t in taken], ensure_ascii=False)}{fix}"
     if lean:
@@ -198,6 +199,35 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
     return system, (f"{premise}\n"
                     f"Do not reuse these titles or premises: {json.dumps(taken, ensure_ascii=False)}\n"
                     f"Shape example of one story (never copy its content): {json.dumps(sample, ensure_ascii=False)}{fix}")
+
+
+JUDGE_SYSTEM = (
+    "You are a strict editor of very short Hindi audio stories. You are given the PLOT a story had to tell (when there is one) and the STORY as numbered lines, "
+    "each with its speaker. A listener hears the story once and never sees the text. Reply with ONE JSON object and nothing else: "
+    "{\"ok\": true or false, \"problems\": [short English strings, at most four]}.\n"
+    "ok is false if ANY of these is true:\n"
+    "1. A line has a garbled, misspelled, made-up or non-Hindi word, letters of another script, or grammar so broken that a listener would stumble.\n"
+    "2. A line makes no sense, or it is not clear who did what.\n"
+    "3. A character's line is not something that character would say aloud at that moment (narration put in a character's mouth, or the wrong speaker).\n"
+    "4. A character's name changes during the story.\n"
+    "5. The story contradicts the plot, leaves out its ending, or a listener would not understand the ending.\n"
+    "Be strict: a story that goes out with a mistake does harm, one that is held back does none. When in doubt, ok is false. "
+    "ok is true only for a story you would let a narrator record exactly as it is.")
+
+
+def judge_story(cfg: dict, story: dict, plot: str | None = None) -> list[str]:
+    """What a second model, reading as a strict editor, finds wrong with a written story; [] when
+    it lets the story through. The automatic checks count scenes and words; they cannot tell a
+    story that makes sense from one that does not, and the free models write both (read on
+    24 Dec 2026). Raises llm.LLMUnavailable when the editor cannot be asked."""
+    lines = "\n".join(f"{i}. {s['who']}: {s['say']}" for i, s in enumerate(story["scenes"], 1))
+    cast = ", ".join(f"{k} = {c.get('name', k)}" for k, c in story["cast"].items())
+    user = (f"PLOT: {plot}\n\n" if plot else "") + f"TITLE: {story['title']}\nCAST: {cast}\nSTORY:\n{lines}\nCAPTION: {story.get('caption', '')}"
+    verdict, _ = llm.ask_judge(cfg, JUDGE_SYSTEM, user)
+    problems = [str(p)[:140] for p in verdict.get("problems") or [] if p][:4] if isinstance(verdict.get("problems"), list) else []
+    if verdict.get("ok") is True and not problems:
+        return []
+    return problems or ["the editor did not let it through"]
 
 
 def next_plot(cfg: dict) -> tuple[int, str] | None:
@@ -333,19 +363,26 @@ def _from_writer(cfg: dict, n: int) -> list[str]:
         except llm.LLMUnavailable as e:
             db.log("script", f"cloud writer: {e}", "warn")
             break
-        before = len(made)
+        before, judged = len(made), True
         for s in stories:
             try:
                 problems = quality(s) or auto_problems(s, others)
             except (KeyError, TypeError, IndexError) as e:
                 problems = [f"draft was missing {e}"]
+            if not problems and w.get("judge"):     # a second model reads it as an editor before it may go out
+                try:
+                    problems = [f"editor: {p}" for p in judge_story(cfg, s, plot[1] if plot else None)]
+                except llm.LLMUnavailable as e:
+                    problems, judged = [f"the editor could not be asked ({str(e)[:120]})"], False
             if problems:
-                db.log("script", f"draft '{str(s.get('title'))[:30]}' dropped: {'; '.join(problems)[:200]}", "warn")
+                db.log("script", f"draft '{str(s.get('title'))[:30]}' dropped: {'; '.join(problems)[:300]}", "warn")
                 continue
             rid = save(s, f"written by {model}" + (f", plot {plot[0] + 1}" if plot else ""))
             if rid:
                 made.append(rid); others.append(s)
                 db.log("script", f"new story written: '{s['title']}' ({model})")
+        if not judged:                              # no editor this hour: nothing unread goes out, and the plot is kept for later
+            break
         if plot:
             plot_done(plot[0], len(made) > before)
     return made

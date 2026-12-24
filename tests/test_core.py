@@ -658,8 +658,8 @@ def groq(monkeypatch, *plan, keys=(K1, K2), **kw):
     for name, value in zip(("FACTORY_GROQ_KEY", "FACTORY_GROQ_KEY_2"), keys):
         monkeypatch.setenv(name, value)
     g = FakeGroq(*plan, **kw); monkeypatch.setattr(net, "request", g)
-    cfg = config.load(); cfg["writer"].update(provider="groq", enabled=True, pause_s=0, requests_per_run=2, plots=None)
-    cfg["writer"]["groq"].update(probe_variants=None, models=list(GROQ_MODELS))      # the general case: plain models, each asked with each key, inventing its own story
+    cfg = config.load(); cfg["writer"].update(provider="groq", enabled=True, pause_s=0, requests_per_run=2, plots=None, judge=False)
+    cfg["writer"]["groq"].update(probe_variants=None, models=list(GROQ_MODELS), temperature=.95)      # the general case: plain models, each asked with each key, inventing its own story
     return g, cfg
 
 
@@ -737,13 +737,15 @@ def test_the_spare_groq_key_is_not_used_to_get_around_a_rate_limit(home, monkeyp
     db.put("groq_state", {}); g.plan = [(200, chat('{"again": 1}'))]
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"again": 1} and g.sent[-1]["key"] == "groq_key"      # the limit is over: the main key again
     # The writer's own daily limits keep both keys together under what one Free account allows.
-    cfg["writer"]["groq"].update(max_calls_per_day=llm.groq_used()[0])
-    with pytest.raises(llm.LLMUnavailable, match="own limit of .* Groq requests a day"):
+    assert llm.groq_used(GROQ_MODELS[0])[0] == 2 and llm.groq_used(GROQ_MODELS[1])[0] == 2 and llm.groq_used()[0] == 4      # counted for each model, as Groq counts
+    cfg["writer"]["groq"].update(max_calls_per_day=2); n = len(g.sent)
+    with pytest.raises(llm.LLMUnavailable, match="own limit of 2 Groq requests a day.*the spare key is not used"):
         llm.ask_cloud(cfg, "S", "U")
-    cfg["writer"]["groq"].update(max_calls_per_day=40, max_tokens_per_day=llm.groq_used()[1])
+    cfg["writer"]["groq"].update(max_calls_per_day=90, max_tokens_per_day=4200)
     with pytest.raises(llm.LLMUnavailable, match="Groq tokens a day"):
         llm.ask_cloud(cfg, "S", "U")
-    assert cfg["writer"]["groq"]["max_calls_per_day"] < cfg["writer"]["groq"]["free_requests_per_day"] and config.load()["writer"]["groq"]["max_tokens_per_day"] < 200000
+    real = config.load()["writer"]["groq"]
+    assert len(g.sent) == n and real["max_calls_per_day"] < real["free_requests_per_day"] and real["max_tokens_per_day"] < 200000
 
 
 def test_a_groq_key_on_a_paid_plan_is_set_aside_at_once(home, monkeypatch):
@@ -779,7 +781,8 @@ def test_groq_tells_ready_made_plots_and_leaves_a_model_alone_after_its_answer(h
     story = lambda i: (200, chat(json.dumps(_raw(STORIES[i]), ensure_ascii=False)))
     g, cfg = groq(monkeypatch, story(5), story(6), story(7))
     real = config.load()["writer"]                                             # the settings the factory runs with
-    cfg["writer"].update(plots=real["plots"], requests_per_run=real["requests_per_run"], when="first"); cfg["writer"]["groq"]["models"] = real["groq"]["models"]
+    cfg["writer"].update(plots=real["plots"], requests_per_run=real["requests_per_run"], when="first")
+    cfg["writer"]["groq"]["models"] = [{"id": "qwen/qwen3.8-27b", "effort": "none", "max_tokens": 2000, "gap_s": 90}, {"id": "openai/gpt-oss-120b", "effort": "low", "max_tokens": 3500}]
     cfg["content"].update(kind="story", bank="two.json")
     (config.CODE / "content/two.json").write_text(json.dumps(STORIES[:2], ensure_ascii=False))
     plots = json.loads((config.CODE / "content/plots_en.json").read_text())
@@ -813,6 +816,31 @@ def test_groq_tells_ready_made_plots_and_leaves_a_model_alone_after_its_answer(h
         g.plan = [(503, "down")] * 4; g.dead.update({"groq_key_2"}); db.put("groq_state", {})
         made = content.make_scripts(cfg, 1)
         assert db.one("SELECT source FROM reels WHERE id=?", made[0])["source"] == "bundled script" and content.bank_left(cfg) == 1                 # the reserve at work
+    finally:
+        (config.CODE / "content/two.json").unlink()
+
+
+def test_a_written_story_goes_out_only_after_the_editor_lets_it_through(home, monkeypatch):
+    story = lambda i: (200, chat(json.dumps(_raw(STORIES[i]), ensure_ascii=False)))
+    verdict = lambda ok, *problems: (200, chat(json.dumps({"ok": ok, "problems": list(problems)})))
+    g, cfg = groq(monkeypatch, story(5), verdict(True), story(6), verdict(False, "line 3 has a garbled word"), story(7), (503, "down"), (503, "down"))
+    real = config.load()["writer"]
+    cfg["writer"].update(judge=real["judge"], plots=real["plots"], requests_per_run=3, when="first")
+    cfg["writer"]["groq"].update(models=[{"id": "qwen/qwen3.8-27b", "effort": "none", "max_tokens": 2000}], judge=real["groq"]["judge"], temperature=real["groq"]["temperature"])
+    cfg["content"].update(kind="story", bank="two.json")
+    (config.CODE / "content/two.json").write_text(json.dumps(STORIES[:2], ensure_ascii=False))
+    try:
+        assert real["judge"] is True and llm.groq_judge(cfg)["id"] == "openai/gpt-oss-120b" and "qwen/qwen3.8-27b" in llm.groq_models(config.load()) and "openai/gpt-oss-120b" not in llm.groq_models(config.load())
+        made = content.make_scripts(cfg, 3)
+        rows = [db.one("SELECT title,source FROM reels WHERE id=?", r) for r in made]
+        assert [r["source"] for r in rows] == ["written by openai/gpt-oss-120b (Groq), plot 1", "bundled script", "bundled script"]       # one let through; the reserve fills the rest
+        assert [b["model"] for b in g.sent] == ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"] * 3 + ["openai/gpt-oss-120b"]     # every story is read; the last reading was tried with the spare key too
+        w1, j1 = g.sent[0], g.sent[1]
+        assert w1["temperature"] == .6 and (j1["temperature"], j1["reasoning_effort"], j1["include_reasoning"], j1["max_completion_tokens"]) == (.1, "medium", False, 4000)
+        assert j1["messages"][0]["content"] == content.JUDGE_SYSTEM and "PLOT: HOOK:" in j1["messages"][1]["content"] and f"3. pooja: {STORIES[5]['scenes'][2]['say']}" in j1["messages"][1]["content"]
+        assert g.sent[-1]["key"] == "groq_key_2" and db.get("plots") == {"i": 1, "tries": 1}                # plot 2 was held back once; its second telling got no verdict, so it does not count
+        assert db.one("SELECT 1 x FROM events WHERE message LIKE '%dropped: editor: line 3 has a garbled word%'") and db.one("SELECT 1 x FROM events WHERE message LIKE '%the editor could not be asked%'")
+        assert content.judge_story(cfg, content.tidy_story(_raw(STORIES[8])), None) == ["the editor did not let it through"]     # an answer without a clear yes is a no
     finally:
         (config.CODE / "content/two.json").unlink()
 

@@ -39,28 +39,34 @@ writer:
                                # Groq's free models write fluent enough Hindi but invent muddled stories (read on 24 Dec 2026).
                                # When the plots are used up the writer goes back to inventing from a premise.
   lean_prompt: true            # shorter instructions: only the titles already used, not their premises
+  judge: true                  # a story goes out only after the editor (groq.judge) has let it through; without the editor, none does
   max_seconds: 360             # the most time one request spends on the writer; after that the bundled stories are used
   groq:
-    # Asked in this order with each key; the next one when the one before fails or is resting.
+    # The writer's models, asked in this order with each key; the next one when the one before fails or is resting.
     #   effort     how much the model thinks before it writes. Thinking is counted against the minute's tokens; with "medium"
     #              it often took everything and no story came back (24 Dec 2026).
     #   max_tokens room for thinking and answer together
     #   gap_s      seconds to leave the model alone after an answer. Qwen has 1,000 output tokens a minute on the Free plan
     #              and a story is about 1,150, so two in a row are refused.
+    # openai/gpt-oss-120b is not among them: its Hindi stories made no sense even from a given plot (read on 24 Dec 2026).
     models:
       - {id: qwen/qwen3.8-27b, effort: none, max_tokens: 2000, gap_s: 90}
-      - {id: openai/gpt-oss-120b, effort: low, max_tokens: 3500}
+    temperature: 0.6               # lower than a story-teller's usual: at 0.95 Qwen garbled words (read on 24 Dec 2026)
+    # The editor: a second model reads every story that passed the automatic checks and holds back one with garbled words,
+    # lines that make no sense or an ending that does not follow the plot (writer.judge switches it on).
+    judge: {id: openai/gpt-oss-120b, effort: medium, max_tokens: 4000, temperature: 0.1}
     reasoning_effort: low
     max_completion_tokens: 5500    # for a model without its own max_tokens; never more than the Free plan's minute leaves after the instructions
     # The Free plan's limits for these models (console.groq.com/docs/rate-limits, read 23 Dec 2026). Every answer carries
     # its key's limits in the headers; larger figures mean a paid plan, where requests are charged, and that key is set aside.
     free_requests_per_day: 100
     free_tokens_per_minute: 8000
-    # Both keys together stay under what ONE Free account allows. The spare key (a second account) is there for when the
-    # main key fails, not for more capacity: Groq's acceptable-use policy forbids going beyond the limits with several accounts.
-    max_calls_per_day: 40
+    # For each model both keys together stay under what ONE Free account allows it (100 requests and 200,000 tokens a day).
+    # The spare key (a second account) is there for when the main key fails, not for more capacity: Groq's acceptable-use
+    # policy forbids going beyond the limits with several accounts.
+    max_calls_per_day: 90
     max_tokens_per_day: 180000
-    probe_variants: [[qwen/qwen3.8-27b, none], [openai/gpt-oss-120b, low], [qwen/qwen3.8-27b, none], [openai/gpt-oss-120b, low]]   # what the writer test asks
+    probe_variants: [[qwen/qwen3.8-27b, none], [qwen/qwen3.8-27b, none], [qwen/qwen3.8-27b, none]]   # what the writer test asks
   # ---- Gemini, kept for another day ----
   models: [gemini-4-hydrogen, gemini-helium, gemini-3.8-flash]   # asked in this order; the next one only while the one before is busy,
                                # unknown or over its quota. Free tier: 5 requests a minute and 20 a day each (AI Studio > Rate limit, 24 Dec 2026).
