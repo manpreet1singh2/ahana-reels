@@ -1,13 +1,13 @@
 # Reels Factory status
 
-Updated 2026-12-24T14:50:19+00:00 UTC
+Updated 2026-12-24T15:46:16+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-24T21:00+05:30
+- **Next slot:** 2026-12-24T22:00+05:30
 - **Published:** 21  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 42 (about 2 days at 24 a day)
+- **Stories left to post:** 47 (about 2 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
-- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 16 stories 14 have a shot list and 0 a set that was looked at and passed
+- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 13 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 19 posted
 - **Paid expenditure:** Rs 0
 
@@ -15,11 +15,12 @@ Updated 2026-12-24T14:50:19+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| ग्यारहवीं सवारी | scripted |  |  |
+| रुकी हुई घड़ी | publishing |  |  |
 | बाहर से ताला | scripted |  |  |
 | दूसरी परछाईं | published | 2026-12-24T14:36:28+00:00 | https://www.instagram.com/reel/DhVbaGUT0JA/ |
 | बिजूका | scripted |  |  |
 | छुट्टी की घंटी | published | 2026-12-24T13:37:58+00:00 | https://www.instagram.com/reel/DhVUtX5o66L/ |
-| रुकी हुई घड़ी | scripted |  |  |
 | शादी की तस्वीरें | published | 2026-12-24T12:36:28+00:00 | https://www.instagram.com/reel/DhVNpLPMBXu/ |
 | दर्ज़ी का नाप | published | 2026-12-24T11:35:44+00:00 | https://www.instagram.com/reel/DhVG6L4zWEL/ |
 | पाँचवीं मंज़िल | published | 2026-12-24T10:37:56+00:00 | https://www.instagram.com/reel/DhVAGJ4C_Tc/ |
@@ -29,10 +30,16 @@ Updated 2026-12-24T14:50:19+00:00 UTC
 | ट्यूशन | published | 2026-12-24T06:34:26+00:00 | https://www.instagram.com/reel/DhUkbt2BX8P/ |
 | नक़्शे वाला घर | published | 2026-12-24T05:37:43+00:00 | https://www.instagram.com/reel/DhUdwfWpcf8/ |
 | आख़िरी मरीज़ | published | 2026-12-24T04:38:50+00:00 | https://www.instagram.com/reel/DhUXAYUSB2l/ |
-| पुराना आईना | published | 2026-12-24T03:34:44+00:00 | https://www.instagram.com/reel/DhUP0j5NtdQ/ |
 
 ## Recent activity
 
+- 2026-12-24T15:46:16+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-24T15:38:26+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T15:36:22+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T15:35:49+00:00 info instagram: 36 of 100 API posts used in the last 24 hours
+- 2026-12-24T15:35:48+00:00 info qa: passed
+- 2026-12-24T15:30:21+00:00 info render: started 'रुकी हुई घड़ी'
+- 2026-12-24T15:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T14:50:19+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T14:36:58+00:00 info story: teaser posted to Stories (17933355477437923)
 - 2026-12-24T14:36:28+00:00 info publish: published https://www.instagram.com/reel/DhVbaGUT0JA/
@@ -51,11 +58,4 @@ Updated 2026-12-24T14:50:19+00:00 UTC
 - 2026-12-24T12:36:59+00:00 info story: teaser posted to Stories (18133289884636500)
 - 2026-12-24T12:36:28+00:00 info publish: published https://www.instagram.com/reel/DhVNpLPMBXu/
 - 2026-12-24T12:34:29+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-24T12:33:55+00:00 info instagram: 33 of 100 API posts used in the last 24 hours
-- 2026-12-24T12:33:54+00:00 info qa: passed
-- 2026-12-24T12:30:20+00:00 info render: started 'शादी की तस्वीरें'
-- 2026-12-24T12:30:20+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T11:36:16+00:00 info story: teaser posted to Stories (18106492847075642)
-- 2026-12-24T11:35:44+00:00 info publish: published https://www.instagram.com/reel/DhVG6L4zWEL/
-- 2026-12-24T11:35:04+00:00 info instagram: 31 of 100 API posts used in the last 24 hours
 
