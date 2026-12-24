@@ -385,13 +385,17 @@ def test_gemini_rests_after_a_refusal_and_keeps_to_its_own_daily_limit(home, mon
 
 def test_gemini_tries_again_when_google_is_busy_and_does_not_count_those_tries(home, monkeypatch):
     cfg = config.load(); cfg["writer"].update(enabled=True)
+    assert llm.writer_models(cfg) == ["gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash"]
     busy = (503, {"error": {"message": "gemini-4-hydrogen is currently experiencing high demand", "code": "service_unavailable"}})
-    g = gem(monkeypatch, busy, busy, (200, say('{"ok": true}')))
-    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True} and len(g.sent) == 3 and llm.writer_calls(cfg)[0] == 1
-    g.plan = [busy] * 3
-    with pytest.raises(llm.LLMUnavailable, match="503 after 3 tries"):      # still busy: the bundled stories are used this hour
+    g = gem(monkeypatch, busy, (200, say('{"ok": true}')))                  # busy once, then the same model answers
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True} and [b["model"] for b in g.sent] == ["gemini-4-hydrogen"] * 2 and llm.writer_calls(cfg)[0] == 1
+    g.plan = [busy, busy, (404, {"error": {"message": "model not found"}}), (200, say('{"ok": 3}'))]   # busy twice, the next one unknown: the third is asked
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": 3} and [b["model"] for b in g.sent[2:]] == ["gemini-4-hydrogen"] * 2 + ["gemini-helium", "gemini-3.8-flash"]
+    used = llm.writer_calls(cfg)[0]
+    g.plan = [busy] * 6
+    with pytest.raises(llm.LLMUnavailable, match="503 after 2 tries"):      # every model busy: the bundled stories are used this hour
         llm.ask_cloud(cfg, "S", "U")
-    assert llm.writer_calls(cfg)[0] == 1 and not db.get("writer_blocked")    # nothing counted, and the next run may try again
+    assert llm.writer_calls(cfg)[0] == used and not db.get("writer_blocked") and not g.plan     # nothing counted, and the next run may try again
 
 
 def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, monkeypatch, tmp_path):
@@ -399,11 +403,13 @@ def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, mo
     monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0)
     cfg = config.load(); cfg["content"].update(kind="story", bank="stories_hi.json")
     three = json.dumps({"stories": [_raw(STORIES[5]), dict(_raw(STORIES[6]), twist=""), _raw(STORIES[7])]}, ensure_ascii=False)
-    start = [(200, say("AI learns patterns from data.")), (400, {"error": {"message": "Unknown name"}}), (200, say('{"ok": true}'))]
+    busy = (503, {"error": {"message": "experiencing high demand", "code": "service_unavailable"}})
+    start = [busy, busy, busy, (200, say("AI learns patterns from data.")), (400, {"error": {"message": "Unknown name"}}), (200, say('{"ok": true}'))]
     refusal = (429, {"error": {"message": "Quota exceeded: generate_content_free_tier_requests, limit: 5"}})
     g = gem(monkeypatch, *start, (200, say("OK")), (200, say("OK")), refusal, (200, say(three)))
     out = pipeline.writer_probe(cfg, tmp_path / "state")
     md = (tmp_path / "state/writer_probe.md").read_text()
+    assert out["model"] == "gemini-helium" and out["hello"]["gemini-4-hydrogen"]["status"] == 503 and all(b["model"] == "gemini-helium" for b in g.sent[3:])
     assert out["shape"] == "plain" and out["stories"]["titles"] == [STORIES[5]["title"], STORIES[6]["title"], STORIES[7]["title"]]
     assert out["tier"] == {"statuses": [200, 200, 429], "refused": True, "free_named": True} and "limits of the free tier apply" in md
     assert "REJECTED" in md and STORIES[5]["scenes"][3]["say"] in md and "AQ.test" not in md
@@ -411,7 +417,7 @@ def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, mo
     # A key that is never refused is taken for a billed one: the big story request is not sent with it.
     g = gem(monkeypatch, *start, *[(200, say("OK"))] * 12)
     out = pipeline.writer_probe(cfg, tmp_path / "state")
-    assert out["tier"]["refused"] is False and "stories" not in out and out["calls"] == 10 and len(g.sent) == 10
+    assert out["tier"]["refused"] is False and "stories" not in out and out["calls"] == 10 and len(g.sent) == 12     # 3 busy tries are one call
     assert "billing switched on" in (tmp_path / "state/writer_probe.md").read_text() and not any("stories" in str(b.get("system_instruction")) for b in g.sent)
     monkeypatch.delenv("FACTORY_GEMINI_KEY")
     assert pipeline.writer_probe(cfg, tmp_path / "state")["key"] is False and "No key" in (tmp_path / "state/writer_probe.md").read_text()

@@ -201,8 +201,8 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
     the result is written to state/writer_probe.md for a person to read."""
     from . import llm, secrets
     w = cfg.get("writer") or {}
-    out: dict = {"at": db.now(), "model": w.get("model", "gemini-4-hydrogen"), "key": bool(secrets.get("gemini_key")), "calls": 0}
-    md = ["# Writer test", "", f"Run at {out['at']} UTC with model `{out['model']}`. Nothing was posted or queued by this test.", ""]
+    out: dict = {"at": db.now(), "model": None, "key": bool(secrets.get("gemini_key")), "calls": 0}
+    md = ["# Writer test", "", f"Run at {out['at']} UTC. Models asked, in order: {', '.join('`' + m + '`' for m in llm.writer_models(cfg))}. Nothing was posted or queued by this test.", ""]
 
     def call(*a, **k):
         out["calls"] += 1
@@ -220,15 +220,25 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         md.append("**No key.** The secret FACTORY_GEMINI_KEY is not set, so nothing could be tested.")
         return finish()
 
-    t0 = time.time()
-    # 1. The plainest request there is, the same one as the quick-start example.
-    r = call("", "Explain how AI works in a few words", shape="bare", timeout=90, tries=6)
-    out["hello"] = {k: r[k] for k in ("status", "seconds", "model", "usage", "error")} | {"text": r["text"][:300]}
-    md += ["## 1. Does the key answer?", "", f"- HTTP {r['status']} in {r['seconds']} s after {r['tries']} tries (a 'high demand' answer is tried again), model reported: `{r['model']}`",
-           f"- Answer: {r['text'][:300] or '(none)'}", f"- Tokens: {json.dumps(r['usage'])[:300]}"] + ([f"- Error: {r['error'][:500]}"] if r["error"] else [])
-    if r["status"] != 200:
-        md += ["", "**Stopped here:** the key or the model did not answer, so the rest was not tried."]
+    # 1. The plainest request there is, the same one as the quick-start example, to each model in
+    #    turn. The first one that answers is used for the rest of the test.
+    md += ["## 1. Does the key answer?", ""]
+    model = None
+    for m in llm.writer_models(cfg):
+        r = call("", "Explain how AI works in a few words", shape="bare", timeout=90, tries=3, model=m)
+        out.setdefault("hello", {})[m] = {k: r[k] for k in ("status", "seconds", "tries", "usage", "error")} | {"text": r["text"][:300]}
+        md += [f"- `{m}`: HTTP {r['status'] or '(no answer)'} in {r['seconds']} s after {r['tries']} tries (a 'high demand' answer is tried again)",
+               f"  - Answer: {r['text'][:300] or '(none)'}", f"  - Tokens: {json.dumps(r['usage'])[:300]}"] + ([f"  - Error: {r['error'][:400]}"] if r["error"] else [])
+        if r["status"] == 200 and r["text"]:
+            model = m; break
+    if not model:
+        md += ["", "**Stopped here:** no model answered, so the rest was not tried."]
         return finish()
+    out["model"] = model
+    md += ["", f"The rest of this test uses `{model}`.", ""]
+    _call = call
+    call = lambda *a, **k: _call(*a, **{"model": model, **k})
+    t0 = time.time()
 
     # 2. How much of a full request the API accepts (system instruction, thinking level, JSON answers).
     md += ["", "## 2. Which request shape is accepted?", ""]

@@ -107,7 +107,14 @@ def loose_json(text: str) -> dict:
 BUSY_WAIT = 25      # seconds between tries when Google answers "high demand, try again later"
 
 
-def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, shape: str = "full", thinking: str | None = None, timeout: int = 240, tries: int = 3) -> dict:
+def writer_models(cfg: dict) -> list[str]:
+    """The models to ask, in order: the next one is used while the one before it is busy."""
+    w = cfg.get("writer") or {}
+    return list(w.get("models") or [w.get("model", "gemini-4-hydrogen")])
+
+
+def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, shape: str = "full", thinking: str | None = None, timeout: int = 240, tries: int = 3,
+                model: str | None = None) -> dict:
     """One request to the Interactions API. Never raises for an HTTP error: returns
     {"status", "text", "usage", "model", "shape", "seconds", "error", "tries"}.
 
@@ -115,7 +122,7 @@ def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, sha
     back at once and uses none of the day's requests, so it is tried again a few times, a
     little apart; only an answer from the model itself, or a refusal for quota, is counted."""
     w = cfg.get("writer") or {}
-    model = w.get("model", "gemini-4-hydrogen")
+    model = model or writer_models(cfg)[0]
     body: dict = {"model": model, "input": user, "store": False}
     if shape == "bare":
         body["input"] = f"{system}\n\n{user}" if system else user
@@ -173,15 +180,19 @@ def gemini(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple
         raise LLMUnavailable(f"Gemini is resting until {blocked['until']}: {blocked.get('why', '')[:160]}")
     start = db.get("writer_shape", SHAPES[0])
     last = None
-    for shape in SHAPES[SHAPES.index(start) if start in SHAPES else 0:]:
-        used, cap = writer_calls(cfg)
-        if used >= cap:
-            raise LLMUnavailable(f"the writer's own limit of {cap} requests a day is used up")
-        last = gemini_call(cfg, system, user, temperature, shape)
-        if last["status"] == 400:
-            db.log("script", f"Gemini did not accept the '{shape}' request shape: {last['error'][:200]}", "warn")
-            continue
-        break
+    for model in writer_models(cfg):
+        for shape in SHAPES[SHAPES.index(start) if start in SHAPES else 0:]:
+            used, cap = writer_calls(cfg)
+            if used >= cap:
+                raise LLMUnavailable(f"the writer's own limit of {cap} requests a day is used up")
+            last = gemini_call(cfg, system, user, temperature, shape, model=model, tries=2)
+            if last["status"] == 400:
+                db.log("script", f"Gemini did not accept the '{shape}' request shape: {last['error'][:200]}", "warn")
+                continue
+            break
+        if last["status"] and last["status"] < 500 and last["status"] != 404:
+            break                                   # an answer or a refusal; only a busy or unknown model passes the turn on
+        db.log("script", f"{model} is busy or not available ({last['status'] or 'no answer'}); trying the next model", "warn")
     if last["status"] == 429:
         daily = bool(re.search(r"per[\s_-]*day|daily", last["error"], re.I))
         until = _next_reset() if daily else (datetime.now(timezone.utc) + timedelta(seconds=90)).isoformat(timespec="seconds")
