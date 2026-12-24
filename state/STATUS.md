@@ -1,20 +1,22 @@
 # Reels Factory status
 
-Updated 2026-12-24T20:16:42+00:00 UTC
+Updated 2026-12-24T20:50:30+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-25T02:00+05:30
-- **Published:** 26  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 43 (about 2 days at 24 a day)
+- **Next slot:** 2026-12-25T03:00+05:30
+- **Published:** 27  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 42 (about 2 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 19 have a shot list and 0 a set that was looked at and passed
-- **Story teasers:** 24 posted
+- **Story teasers:** 25 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| कल का अख़बार | scripted |  |  |
+| रुकी हुई घड़ी | published | 2026-12-24T20:49:57+00:00 | https://www.instagram.com/reel/DhWFudkOOnX/ |
 | डाकिये की चिट्ठी | scripted |  |  |
 | दीवार का निशान | published | 2026-12-24T19:59:44+00:00 | https://www.instagram.com/reel/DhWAjaYhuyc/ |
 | रात का कॉलर | scripted |  |  |
@@ -22,17 +24,22 @@ Updated 2026-12-24T20:16:42+00:00 UTC
 | ग्यारहवीं सवारी | published | 2026-12-24T18:27:22+00:00 | https://www.instagram.com/reel/DhV1aG9yiWp/ |
 | बाहर से ताला | published | 2026-12-24T17:35:07+00:00 | https://www.instagram.com/reel/DhVwB30B8m3/ |
 | बिजूका | published | 2026-12-24T16:48:01+00:00 | https://www.instagram.com/reel/DhVqbW3sZOl/ |
-| रुकी हुई घड़ी | scripted |  | Instagram did not finish processing this video twice; it waits at the back of th |
 | दूसरी परछाईं | published | 2026-12-24T14:36:28+00:00 | https://www.instagram.com/reel/DhVbaGUT0JA/ |
 | छुट्टी की घंटी | published | 2026-12-24T13:37:58+00:00 | https://www.instagram.com/reel/DhVUtX5o66L/ |
 | शादी की तस्वीरें | published | 2026-12-24T12:36:28+00:00 | https://www.instagram.com/reel/DhVNpLPMBXu/ |
 | दर्ज़ी का नाप | published | 2026-12-24T11:35:44+00:00 | https://www.instagram.com/reel/DhVG6L4zWEL/ |
 | पाँचवीं मंज़िल | published | 2026-12-24T10:37:56+00:00 | https://www.instagram.com/reel/DhVAGJ4C_Tc/ |
 | पुराना रेडियो | published | 2026-12-24T09:38:50+00:00 | https://www.instagram.com/reel/DhU5VxjtV2V/ |
-| नींद में चलना | published | 2026-12-24T08:36:49+00:00 | https://www.instagram.com/reel/DhUyal7BqOo/ |
 
 ## Recent activity
 
+- 2026-12-24T20:50:30+00:00 info story: teaser posted to Stories (17982126497983230)
+- 2026-12-24T20:49:57+00:00 info publish: published https://www.instagram.com/reel/DhWFudkOOnX/
+- 2026-12-24T20:44:32+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T20:43:58+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
+- 2026-12-24T20:43:57+00:00 info qa: passed
+- 2026-12-24T20:40:05+00:00 info render: started 'रुकी हुई घड़ी'
+- 2026-12-24T20:40:05+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T20:16:41+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T20:00:16+00:00 info story: teaser posted to Stories (18123328606966928)
 - 2026-12-24T19:59:44+00:00 info publish: published https://www.instagram.com/reel/DhWAjaYhuyc/
@@ -51,11 +58,4 @@ Updated 2026-12-24T20:16:42+00:00 UTC
 - 2026-12-24T19:07:42+00:00 info render: started 'आधी पढ़ी किताब'
 - 2026-12-24T19:07:42+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T18:43:50+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T18:27:51+00:00 info story: teaser posted to Stories (18493728007116086)
-- 2026-12-24T18:27:22+00:00 info publish: published https://www.instagram.com/reel/DhV1aG9yiWp/
-- 2026-12-24T18:21:57+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-24T18:21:22+00:00 info instagram: 40 of 100 API posts used in the last 24 hours
-- 2026-12-24T18:21:22+00:00 info qa: passed
-- 2026-12-24T18:15:28+00:00 info render: started 'ग्यारहवीं सवारी'
-- 2026-12-24T18:15:28+00:00 info instagram: verified @ahana_vey
 
