@@ -102,10 +102,7 @@ jobs:
           path: models
           key: models-kokoro-v1.0-sface-2021dec
       - name: ComfyUI
-        run: |
-          bash scripts/comfy_cloud.sh install
-          bash scripts/download_models.sh face
-          bash scripts/comfy_cloud.sh start
+        run: bash scripts/photos_ci.sh comfy "$STORIES"
       - name: Make the photos
         run: bash scripts/photos_ci.sh make "$STORIES"
       - name: Stop ComfyUI

@@ -101,26 +101,28 @@ def plan(cfg: dict, script: dict) -> dict | None:
     from . import comfy
     try:
         cast = {k: _look(v) for k, v in e.get("cast", {}).items()}
-        for sid in dict.fromkeys(e["scenes"]):
-            kind = people(e, e["shots"][sid])
-            prompt = LEAD + e["shots"][sid].format_map(cast) + c.get("style", "")
-            negative = comfy.negative(kind)
-            # A picture with a woman in it is made the careful way (photo.careful), the others the quick way.
-            how = {**{k: c.get(k) for k in ("checkpoint", "width", "height", "steps", "guidance")}, **(c.get("careful") or {} if kind == "w" else {})}
+        kinds = {sid: people(e, e["shots"][sid]) for sid in dict.fromkeys(e["scenes"])}
+        # A story with a woman in any of its pictures is made, all of it, the way photo.with_women says
+        # (another model, which keeps people dressed as they are described); the others the usual way.
+        mode = (c.get("with_women") or {}) if "w" in kinds.values() else {}
+        if "w" in kinds.values() and not c.get("women", True):
+            return None                 # pictures of women are switched off (photo.women): the story keeps the drawn look
+        how = {**{k: c.get(k) for k in ("checkpoint", "width", "height", "steps", "guidance")}, **{k: v for k, v in mode.items() if k not in ("style", "negative")}}
+        for sid, kind in kinds.items():
+            prompt = LEAD + e["shots"][sid].format_map(cast) + mode.get("style", c.get("style", ""))
+            negative = mode.get("negative", "") + comfy.negative(kind)
             m = FACE.match(e["shots"][sid])
             if m:
                 who[sid] = m.group(1)
             # Every portrait of one person starts from the same noise: with the same words for the
-            # person in front, the face and the framing stay close from one picture to the next.
-            # (one seed for the close-ups, another for the wider framings, like two camera positions)
+            # person in front, the face and the framing stay close from one picture to the next
+            # (one seed for the close-ups, another for the wider framings, like two camera positions).
             base = f"{title}|@{m.group(1)}|{'close' if m.group(0).startswith(('close-up', 'portrait')) else 'medium'}" if m else f"{title}|{sid}"
             seed = int(hashlib.sha1(base.encode()).hexdigest()[:8], 16) + int(e.get("seeds", {}).get(sid, 0))
             shots[sid] = {"prompt": prompt, "negative": negative, "kind": kind, "how": how, "seed": seed,
                           "file": _sha([c.get("version", 1), how, prompt, negative, seed], 16)}
     except (KeyError, IndexError, ValueError):
         return None
-    if not c.get("women", True) and any(x["kind"] == "w" for x in shots.values()):
-        return None                     # pictures of women are not made for now (photo.women): the story keeps the drawn look
     key = _sha(sorted(s["file"] for s in shots.values()), 12)
     return {"title": title, "story": hashlib.sha1(title.encode()).hexdigest()[:12], "set": key, "shots": shots, "scenes": list(e["scenes"]), "who": who,
             "passed": e.get("ok") == key or not c.get("review", True)}
@@ -182,6 +184,11 @@ def jobs(cfg: dict, have: set[str], most: int) -> list[dict]:
     todo = missing(cfg, have)
     n = min(most, len(todo))
     return [{"job": j, "stories": ",".join(pl["story"] for pl in todo[j::n]), "titles": " | ".join(pl["title"] for pl in todo[j::n])} for j in range(n)]
+
+
+def checkpoints(cfg: dict, have: set[str], only: list[str] | None = None) -> list[str]:
+    """The model files the missing sets (of the named stories) are made with."""
+    return sorted({x["how"]["checkpoint"] for pl in missing(cfg, have, None, only) for x in pl["shots"].values()})
 
 
 def reusable(cfg: dict, have: set[str], shard: tuple[int, int] | None = None, only: list[str] | None = None) -> list[str]:
@@ -323,6 +330,9 @@ def run(cfg: dict, minutes: float, have: set[str], still=None, shard: tuple[int,
     todo = missing(cfg, have, shard, only)
     by = {s["title"]: s for s in upcoming(cfg, settings(cfg).get("ahead", 8))}
     for pl in todo:
+        if still is None:               # the next story may be made with another model: the one in memory is let go first
+            from . import comfy
+            comfy.free(cfg)
         r = make(cfg, by[pl["title"]], deadline, still)
         if r["done"]:
             pack(pl); r["faces_alike"] = likeness(pl)

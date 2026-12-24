@@ -1059,15 +1059,19 @@ def test_who_is_in_a_picture_decides_how_it_is_made(home, monkeypatch):
         with pytest.raises(ValueError):
             photo.people(e, wrong)
     assert comfy.negative("m").startswith("(woman, girl, female") and comfy.negative("o").startswith("(person, people") and "(nude, naked" in comfy.negative("w")
-    story = _story(photo, cfg, lambda pl: {x["kind"] for x in pl["shots"].values()} >= {"w", "o"})
-    pl = photo.plan(cfg, story)
-    for x in pl["shots"].values():
-        assert x["negative"] == comfy.negative(x["kind"])
-        assert (x["how"].get("lcm") is False and x["how"]["guidance"] >= 5) == (x["kind"] == "w")           # a woman in it: the careful way
-    quick = comfy.photo_graph(cfg["photo"], "p", 1, comfy.negative("m"), next(x["how"] for x in pl["shots"].values() if x["kind"] == "o"))
-    slow = comfy.photo_graph(cfg["photo"], "p", 1, comfy.negative("w"), next(x["how"] for x in pl["shots"].values() if x["kind"] == "w"))
-    assert quick["8"]["inputs"]["sampler_name"] == "lcm" and "3" in quick and slow["8"]["inputs"]["sampler_name"] == "dpmpp_2m" and "3" not in slow and "4" not in slow
-    assert slow["8"]["inputs"]["model"] == ["1", 0] and slow["8"]["inputs"]["cfg"] == cfg["photo"]["careful"]["guidance"] and slow["6"]["inputs"]["text"] == comfy.negative("w")
+    with_her = _story(photo, cfg, lambda pl: {x["kind"] for x in pl["shots"].values()} >= {"w", "o"})
+    without = _story(photo, cfg, lambda pl: "w" not in {x["kind"] for x in pl["shots"].values()})
+    other = cfg["photo"]["with_women"]
+    for story, gentle in ((with_her, True), (without, False)):
+        for x in photo.plan(cfg, story)["shots"].values():                      # a woman anywhere in the story: every picture of it from the other model
+            assert x["negative"].endswith(comfy.negative(x["kind"])) and (x["how"]["checkpoint"] == other["checkpoint"]) == gentle
+            assert x["negative"].startswith(other["negative"]) == gentle and x["prompt"].endswith(other["style"] if gentle else cfg["photo"]["style"])
+    assert other["checkpoint"] != cfg["photo"]["checkpoint"]
+    g = comfy.photo_graph(cfg["photo"], "p", 1, comfy.negative("w"), next(iter(photo.plan(cfg, with_her)["shots"].values()))["how"])
+    assert g["1"]["inputs"]["ckpt_name"] == other["checkpoint"] and g["8"]["inputs"]["sampler_name"] == "lcm" and "3" in g
+    slow = comfy.photo_graph(cfg["photo"], "p", 1, comfy.negative("w"), {"lcm": False, "sampler": "dpmpp_2m", "scheduler": "karras", "steps": 14, "guidance": 6.0})
+    assert slow["8"]["inputs"]["sampler_name"] == "dpmpp_2m" and "3" not in slow and "4" not in slow and slow["8"]["inputs"]["model"] == ["1", 0] and slow["8"]["inputs"]["cfg"] == 6.0
+    assert photo.plan({**cfg, "photo": {**cfg["photo"], "women": False}}, with_her) is None and photo.plan({**cfg, "photo": {**cfg["photo"], "women": False}}, without)
 
 
 def test_a_picture_that_shows_too_much_is_never_kept(home, monkeypatch):

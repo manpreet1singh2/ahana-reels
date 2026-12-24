@@ -61,7 +61,7 @@ def main() -> None:
                  ("photo-keys", argparse.SUPPRESS)):
         s.add_parser(n, help=h)
     ph = s.add_parser("photos", help="make photoreal stills for the coming stories with ComfyUI; posts nothing"); ph.add_argument("--minutes", type=float)
-    for n in ("photo-need", "photo-reuse"):
+    for n in ("photo-need", "photo-reuse", "photo-checkpoints"):
         x = s.add_parser(n, help=argparse.SUPPRESS); x.add_argument("--shard", default=""); x.add_argument("--stories", default=None)
     ph.add_argument("--shard", default="", help="i/n: this run takes every n-th story, starting at the i-th")
     ph.add_argument("--stories", default=None, help="only these stories (their keys, comma-separated)")
@@ -87,7 +87,7 @@ def main() -> None:
     elif a.cmd == "next-wait": print(publisher.next_wait(cfg))
     elif a.cmd == "wait-for-slot": print(f"slept {publisher.wait_for_slot(cfg):.0f} s")
     elif a.cmd == "status-md": print(pipeline.status_markdown(cfg))
-    elif a.cmd in ("photos", "photo-keys", "photo-need", "photo-reuse", "photo-unpack", "photo-jobs"):
+    elif a.cmd in ("photos", "photo-keys", "photo-need", "photo-reuse", "photo-unpack", "photo-jobs", "photo-checkpoints"):
         from . import photo
         lst = config.DATA / "stills_have.txt"            # the sets already stored, one file name a line (written by the workflow)
         have = set(lst.read_text().split()) if lst.exists() else set()
@@ -98,6 +98,7 @@ def main() -> None:
         elif a.cmd == "photo-need": print(len(photo.missing(cfg, have, shard, only)))
         elif a.cmd == "photo-jobs": print(json.dumps(photo.jobs(cfg, have, a.most), ensure_ascii=False))
         elif a.cmd == "photo-reuse": print("\n".join(photo.reusable(cfg, have, shard, only)))
+        elif a.cmd == "photo-checkpoints": print("\n".join(photo.checkpoints(cfg, have, only)))
         else: print(photo.unpack(a.file) or "not a photo set")
     elif a.cmd == "go-offline": db.put("live", False); print("Live publishing is off.")
     elif a.cmd in ("pause", "resume"): db.put("paused", a.cmd == "pause"); print(a.cmd + "d")

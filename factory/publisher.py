@@ -24,7 +24,10 @@ from .instagram import ApiError, Client, Processing, Unknown
 MAX_TRIES, SETTLE_S = 3, 600
 UPLOAD_RETRY_S = 20
 POLL_S, POLLS = 20, 24
-RESCUE_POLL_S, RESCUE_POLLS = 6, 15   # after 'processing failed': watch the same container this long before sending the bytes again
+# After 'processing failed': watch the same container this long (five minutes) before sending the bytes again. It was a
+# minute and a half until 24 Dec 2026; that evening Instagram needed longer, the second send came while it was still
+# working, and every container that got the bytes twice then stayed "in progress" for good.
+RESCUE_POLL_S, RESCUE_POLLS = 6, 50
 AGAIN_POLLS = 9                       # a container an earlier run left with Instagram is watched this many times more, then given up
 
 

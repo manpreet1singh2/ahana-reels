@@ -3,7 +3,7 @@
 # fails does fail: the first three Photos runs reported "0 sets to make" because the factory had
 # not started at all (a system library was missing) and the workflow took silence for zero.
 # Nothing here posts anything or writes the factory's state.
-# Usage: photos_ci.sh setup | detector | have | plan [most] | make <stories> | after
+# Usage: photos_ci.sh setup | detector | have | plan [most] | comfy <stories> | make <stories> | after
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REL=photo-stills
@@ -82,6 +82,21 @@ for j in json.loads(sys.argv[1]):
   } | tee -a "$GITHUB_STEP_SUMMARY"
 }
 
+SD15="checkpoints/v1-5-pruned-emaonly-fp16.safetensors|https://huggingface.co/Comfy-Org/stable-diffusion-v1-5-archive/resolve/main/v1-5-pruned-emaonly-fp16.safetensors|"
+
+comfy() {   # ComfyUI with the models this job's stories are made with, started
+  local stories="$1"
+  have
+  bash scripts/comfy_cloud.sh install
+  # Stories with a woman in a picture are made with plain Stable Diffusion 1.5 (photo.with_women). It is fetched
+  # only by the jobs that have such a story: 2 GB that the others do not need.
+  if ./factoryctl photo-checkpoints --stories "$stories" | grep -qx "v1-5-pruned-emaonly-fp16.safetensors"; then
+    COMFY_EXTRA_MODELS="$SD15" bash scripts/comfy_cloud.sh install
+  fi
+  bash scripts/download_models.sh face
+  bash scripts/comfy_cloud.sh start
+}
+
 make() {   # one job: the sets of its own stories
   local stories="$1" made=0 blocked=0 ok=1 f z s old i
   have
@@ -136,6 +151,6 @@ after() {  # once, after all the jobs: tidy the release, and go on if sets are s
 }
 
 case "${1:-}" in
-  setup) setup;; detector) detector;; have) have;; plan) plan "${2:-14}";; make) make "${2:-}";; after) after;;
-  *) echo "Usage: photos_ci.sh setup | detector | have | plan [most] | make <stories> | after"; exit 1;;
+  setup) setup;; detector) detector;; have) have;; plan) plan "${2:-14}";; comfy) comfy "${2:-}";; make) make "${2:-}";; after) after;;
+  *) echo "Usage: photos_ci.sh setup | detector | have | plan [most] | comfy <stories> | make <stories> | after"; exit 1;;
 esac

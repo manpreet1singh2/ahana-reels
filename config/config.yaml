@@ -127,15 +127,14 @@ photo:                         # the photo look: photoreal stills made by ComfyU
   height: 896
   steps: 6
   guidance: 1.8                # the quick way (LCM), for pictures of men and of things: about 100-145 s a picture
-  women: false                 # false = a story with a woman in any picture gets no photos and keeps the drawn look. The model
-                               # draws women in tight or revealing clothes far too readily (24 Dec 2026); until the careful
-                               # way below is proven on test pictures, only stories of men and of things are made.
-  careful:                     # the careful way, for every picture with a woman in it. With LCM the model drew women in
-    lcm: false                 # revealing clothes or none whatever the prompt said (read on 24 Dec 2026); without it the
-    sampler: dpmpp_2m          # negative prompt has its full weight. About three times as slow.
-    scheduler: karras
-    steps: 14
-    guidance: 6.0
+  women: false                 # false = a story with a woman in any picture gets no photos and keeps the drawn look
+  with_women:                  # how a story with a woman in any of its pictures is made, all of it. Realistic Vision drew
+                               # women in tight or revealing clothes, or without clothes, whatever the prompt said and with
+                               # every setting tried; plain Stable Diffusion 1.5 kept all of them dressed as described
+                               # (tests of 24 Dec 2026, docs/CLOUD_DEPLOY.md). Its pictures are a little less polished.
+    checkpoint: v1-5-pruned-emaonly-fp16.safetensors    # Stable Diffusion 1.5 (CreativeML OpenRAIL-M licence)
+    style: ", colour photograph, cinematic lighting, 35mm, film grain, natural skin texture, photorealistic"
+    negative: "(black and white, monochrome, oversaturated:1.2), "
   style: ", cinematic lighting, 35mm photograph, film grain, natural skin texture, photorealistic"
   retries: 2                   # a picture that fails a check (exposed skin, a face where nobody should be, no face in a portrait)
                                # is made again from another seed, this many times
