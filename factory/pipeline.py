@@ -176,17 +176,23 @@ def cloud_run(cfg: dict) -> dict:
             publisher.go_live(cfg)
         except PermissionError as e:
             out["live"] = str(e)
-    stuck = db.one("SELECT 1 x FROM reels WHERE state IN ('uncertain','publishing')")
-    if not stuck and not publisher.gates(cfg) and publisher.due_slot(cfg):
-        if not db.one("SELECT 1 x FROM reels WHERE state IN ('ready','scripted') AND is_test=0"):
-            content.research(cfg)
-            # A slot is due and nothing is waiting. A bundled story is there at once; a cloud writer can take minutes, so it is
-            # asked here only when no bundled story is left.
-            quick = cfg["content"].get("kind") == "story" and content.bank_left(cfg) > 0
-            content.make_scripts({**cfg, "writer": {**(cfg.get("writer") or {}), "enabled": False}} if quick else cfg, 1)
-        if not db.one("SELECT 1 x FROM reels WHERE state='ready' AND is_test=0"):
-            out["render"] = render_pending(cfg, test=False, limit=1)
-    out["publish"] = publisher.tick(cfg) if secrets.get("ig_token") else {"did": "nothing", "why": "no token"}
+    def post() -> dict:
+        stuck = db.one("SELECT 1 x FROM reels WHERE state IN ('uncertain','publishing')")
+        if not stuck and not publisher.gates(cfg) and publisher.due_slot(cfg):
+            if not db.one("SELECT 1 x FROM reels WHERE state IN ('ready','scripted') AND is_test=0"):
+                content.research(cfg)
+                # A slot is due and nothing is waiting. A bundled story is there at once; a cloud writer can take minutes, so it is
+                # asked here only when no bundled story is left.
+                quick = cfg["content"].get("kind") == "story" and content.bank_left(cfg) > 0
+                content.make_scripts({**cfg, "writer": {**(cfg.get("writer") or {}), "enabled": False}} if quick else cfg, 1)
+            if not db.one("SELECT 1 x FROM reels WHERE state='ready' AND is_test=0"):
+                out["render"] = render_pending(cfg, test=False, limit=1)
+        return publisher.tick(cfg) if secrets.get("ig_token") else {"did": "nothing", "why": "no token"}
+    out["publish"] = post()
+    if out["publish"].get("did") == "will retry" and out["publish"].get("why") == "video file is missing":
+        # A container an earlier run left with Instagram was dead or stuck and the video is not on this machine: nothing
+        # was sent, so the video is made again and posted in this same run instead of an hour later.
+        out["publish"] = post()
     if cfg["content"].get("kind") == "story":      # stories are written ahead of the slots that need them, after
         short = cfg["content"].get("stories_ahead", 3) - db.one("SELECT COUNT(*) n FROM reels WHERE state IN ('ready','scripted') AND is_test=0")["n"]
         if short > 0:                              # this slot's post is out, so that a slow writer never delays a Reel

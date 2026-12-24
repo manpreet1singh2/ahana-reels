@@ -134,9 +134,19 @@ def test_slow_container_is_finished_by_a_later_run_without_the_file(rig, monkeyp
     r = db.one("SELECT * FROM reels WHERE state='publishing'")
     assert r["publish_step"] == "uploaded" and r["container_id"] and r["publish_attempts"] == 0
     Path(r["video_path"]).unlink()                        # a cloud runner keeps no video between runs
-    assert publisher.tick(cfg)["did"] == "waiting"        # still processing: nothing new is created
-    m.containers[r["container_id"]]["polls_left"] = 1
+    m.containers[r["container_id"]]["polls_left"] = 1     # Instagram finishes while the later run watches
     assert publisher.tick(cfg)["did"] == "published" and m.calls.count("create") == 1 and len(m.posts) == 1
+
+
+def test_container_still_processing_in_a_later_run_is_given_up(rig, monkeypatch):
+    """24 Dec 2026: a container stayed 'in progress' for over twenty minutes and nothing else was posted meanwhile."""
+    m, cfg = rig; live(cfg); due(monkeypatch); m.fail.update(slow=1, finish_after=10 ** 6)
+    monkeypatch.setattr(publisher, "RESCUE_POLLS", 2); monkeypatch.setattr(publisher, "POLLS", 2)
+    assert publisher.tick(cfg)["did"] == "waiting" and not m.posts
+    r = db.one("SELECT * FROM reels WHERE state='publishing'")
+    assert publisher.tick(cfg)["did"] == "published"      # the later run: still not processed, so a new container takes the video
+    assert m.calls.count("create") == 2 and len(m.posts) == 1
+    assert any("given up" in e["message"] for e in db.q("SELECT message FROM events WHERE reel_id=?", r["id"]))
 
 
 def test_dead_container_from_an_earlier_run_starts_again(rig, monkeypatch):
@@ -323,6 +333,34 @@ def test_cloud_run_keeps_a_slow_container_between_runs(rig, monkeypatch):
     at[0] += timedelta(minutes=40); rig_now[0] = at[0]; n = len(rendered)
     assert pipeline.cloud_run(cfg)["publish"]["did"] == "published"
     assert len(m.posts) == 1 and m.calls.count("create") == 1 and len(rendered) == n      # same container, nothing rendered again
+
+
+def test_cloud_run_gives_up_a_stuck_container_and_posts_in_the_same_run(rig, monkeypatch):
+    """The container never finishes and the runner kept no video: the next run makes the video again and posts it itself."""
+    from factory import pipeline, render
+    m, cfg = rig
+    cfg["llm"]["enabled"] = False; db.put("cloud_tests_ok:illustrated", True); db.put("fix_processing_v1", True)
+    db.run("DELETE FROM reels WHERE is_test=1")
+    monkeypatch.setenv("FACTORY_LIVE", "true")
+    monkeypatch.setattr(pipeline.identity, "check", lambda c: {"ok": True, "problems": []})
+    rendered = []
+    def fake_render(c, rid):
+        v = config.OUT / f"{rid}.mp4"; v.parent.mkdir(parents=True, exist_ok=True); v.write_bytes(b"x" * 4000); rendered.append(rid)
+        db.update_reel(rid, state="ready", renderer=c["renderer"], video_path=str(v)); return True
+    monkeypatch.setattr(render, "render_reel", fake_render)
+    real_due, real_tick, at = publisher.due_slot, publisher.tick, [datetime(2026, 12, 24, 7, 5, tzinfo=timezone.utc)]
+    monkeypatch.setattr(publisher, "due_slot", lambda c, a=None: real_due(c, at[0]))
+    monkeypatch.setattr(publisher, "tick", lambda c, a=None, client=None: real_tick(c, at[0]))
+    monkeypatch.setattr(publisher, "RESCUE_POLLS", 2); monkeypatch.setattr(publisher, "POLLS", 2)
+    m.fail.update(slow=1, finish_after=10 ** 6); rig_now[0] = at[0]
+    assert pipeline.cloud_run(cfg)["publish"]["did"] == "waiting"
+    stuck = db.one("SELECT id, container_id c FROM reels WHERE state='publishing'")
+    for f in config.OUT.glob("*.mp4"): f.unlink()         # the runner is thrown away
+    at[0] += timedelta(minutes=20); rig_now[0] = at[0]; n = len(rendered)
+    out = pipeline.cloud_run(cfg)
+    assert out["publish"]["did"] == "published" and out["publish"]["reel"] == stuck["id"]      # the same story, in this run
+    assert len(m.posts) == 1 and m.calls.count("create") == 2 and len(rendered) == n + 1       # a new container, the video made once more
+    assert db.one("SELECT state s FROM reels WHERE id=?", stuck["id"])["s"] == "published"
 
 
 def test_a_run_github_starts_late_still_posts(rig, monkeypatch):

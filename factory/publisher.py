@@ -25,6 +25,7 @@ MAX_TRIES, SETTLE_S = 3, 600
 UPLOAD_RETRY_S = 20
 POLL_S, POLLS = 20, 24
 RESCUE_POLL_S, RESCUE_POLLS = 6, 15   # after 'processing failed': watch the same container this long before sending the bytes again
+AGAIN_POLLS = 9                       # a container an earlier run left with Instagram is watched this many times more, then given up
 
 
 def _dt(s: str) -> datetime:
@@ -339,14 +340,22 @@ def _publish(cfg: dict, c: Client, r: dict) -> dict:
         cid, code, detail = None, "", ""
         if r["container_id"] and r["publish_step"] == "uploaded":   # an earlier run left Instagram processing this one
             try:
-                code, detail = _wait(c, r["container_id"], POLLS, POLL_S)
+                code, detail = _wait(c, r["container_id"], min(POLLS, AGAIN_POLLS), POLL_S)
                 cid = r["container_id"]
             except Unknown as e:
                 return {"did": "waiting", "reel": r["id"], "why": f"cannot check the container yet: {e}"}
             except ApiError as e:
                 if e.auth or e.limited or e.transient:
                     raise
-            if code not in ("FINISHED", "IN_PROGRESS"):
+            if code == "IN_PROGRESS":
+                # The run that uploaded it waited about ten minutes, and this run has waited again: the
+                # container is stuck (24 Dec 2026: one stayed "in progress" for over twenty minutes, and
+                # because a Reel in this state is dealt with before anything else, nothing was posted
+                # meanwhile). It was never sent for publishing, so nothing can appear from it; the video
+                # goes into a new container.
+                db.log("publish", "the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again", "warn", r["id"])
+                cid, code = None, ""
+            elif code != "FINISHED":
                 db.log("publish", f"the earlier container ended as {code or 'gone'}; starting again", "warn", r["id"])
                 cid = None
         if not cid:
