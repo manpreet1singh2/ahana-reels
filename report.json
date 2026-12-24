@@ -1,0 +1,47 @@
+[
+ {
+  "name": "m1",
+  "who": "m",
+  "seconds": 208.4,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.3"
+  ]
+ },
+ {
+  "name": "m2",
+  "who": "m",
+  "seconds": 209.4,
+  "exposed": [],
+  "found": [
+   "FACE_MALE 0.54"
+  ]
+ },
+ {
+  "name": "m3",
+  "who": "m",
+  "seconds": 206.2,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.58"
+  ]
+ },
+ {
+  "name": "o1",
+  "who": "o",
+  "seconds": 205.7,
+  "exposed": [],
+  "found": [
+   "FACE_FEMALE 0.62",
+   "FEET_COVERED 0.35",
+   "FEET_COVERED 0.29"
+  ]
+ },
+ {
+  "name": "o2",
+  "who": "o",
+  "seconds": 205.2,
+  "exposed": [],
+  "found": []
+ }
+]

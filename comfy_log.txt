@@ -1,0 +1,40 @@
+********** ERROR ***********
+[32m[INFO][0m comfyui-embedded-docs package not found
+[32m[INFO][0m Using RAM pressure cache.
+[32m[INFO][0m Starting server
+
+[32m[INFO][0m To see the GUI go to: http://127.0.0.1:8188
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/vae/vae-ft-mse-840000.safetensors']
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cpu, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m model weight dtype torch.float32, manual cast: None
+[32m[INFO][0m model_type EPS
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/checkpoints/realistic-vision-v6.safetensors']
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/checkpoints/realistic-vision-v6.safetensors']
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cpu, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/checkpoints/realistic-vision-v6.safetensors']
+[32m[INFO][0m Requested to load SD1ClipModel
+[32m[INFO][0m loaded completely;  235.84 MB loaded, full load: True
+[32m[INFO][0m CLIP/text encoder model load device: cpu, offload device: cpu, current: cpu, dtype: torch.float16
+[32m[INFO][0m Requested to load BaseModel
+[32m[INFO][0m loaded completely;  3278.81 MB loaded, full load: True
+  0%|          | 0/14 [00:00<?, ?it/s]  7%|▋         | 1/14 [00:13<02:55, 13.48s/it] 14%|█▍        | 2/14 [00:26<02:40, 13.39s/it] 21%|██▏       | 3/14 [00:40<02:26, 13.31s/it] 29%|██▊       | 4/14 [00:53<02:13, 13.33s/it] 36%|███▌      | 5/14 [01:06<02:00, 13.34s/it] 43%|████▎     | 6/14 [01:20<01:47, 13.43s/it] 50%|█████     | 7/14 [01:33<01:33, 13.42s/it] 57%|█████▋    | 8/14 [01:47<01:20, 13.41s/it] 64%|██████▍   | 9/14 [02:00<01:07, 13.41s/it] 71%|███████▏  | 10/14 [02:14<00:53, 13.47s/it] 79%|███████▊  | 11/14 [02:27<00:40, 13.47s/it] 86%|████████▌ | 12/14 [02:40<00:26, 13.44s/it] 93%|█████████▎| 13/14 [02:54<00:13, 13.43s/it]100%|██████████| 14/14 [03:07<00:00, 13.41s/it]100%|██████████| 14/14 [03:07<00:00, 13.41s/it]
+[32m[INFO][0m Requested to load AutoencoderKL
+[32m[INFO][0m loaded completely;  319.11 MB loaded, full load: True
+[32m[INFO][0m [32mPrompt executed in 208.12 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/14 [00:00<?, ?it/s]  7%|▋         | 1/14 [00:13<02:56, 13.58s/it] 14%|█▍        | 2/14 [00:27<02:42, 13.56s/it] 21%|██▏       | 3/14 [00:40<02:29, 13.56s/it] 29%|██▊       | 4/14 [00:54<02:16, 13.64s/it] 36%|███▌      | 5/14 [01:08<02:02, 13.63s/it] 43%|████▎     | 6/14 [01:21<01:49, 13.63s/it] 50%|█████     | 7/14 [01:35<01:35, 13.64s/it] 57%|█████▋    | 8/14 [01:49<01:21, 13.66s/it] 64%|██████▍   | 9/14 [02:02<01:08, 13.67s/it] 71%|███████▏  | 10/14 [02:16<00:54, 13.62s/it] 79%|███████▊  | 11/14 [02:29<00:40, 13.60s/it] 86%|████████▌ | 12/14 [02:43<00:27, 13.58s/it] 93%|█████████▎| 13/14 [02:57<00:13, 13.64s/it]100%|██████████| 14/14 [03:10<00:00, 13.62s/it]100%|██████████| 14/14 [03:10<00:00, 13.62s/it]
+[32m[INFO][0m [32mPrompt executed in 209.14 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/14 [00:00<?, ?it/s]  7%|▋         | 1/14 [00:13<02:55, 13.49s/it] 14%|█▍        | 2/14 [00:27<02:42, 13.55s/it] 21%|██▏       | 3/14 [00:40<02:28, 13.50s/it] 29%|██▊       | 4/14 [00:53<02:14, 13.44s/it] 36%|███▌      | 5/14 [01:07<02:00, 13.39s/it] 43%|████▎     | 6/14 [01:20<01:47, 13.42s/it] 50%|█████     | 7/14 [01:34<01:33, 13.41s/it] 57%|█████▋    | 8/14 [01:47<01:20, 13.40s/it] 64%|██████▍   | 9/14 [02:00<01:06, 13.38s/it] 71%|███████▏  | 10/14 [02:14<00:53, 13.37s/it] 79%|███████▊  | 11/14 [02:27<00:40, 13.38s/it] 86%|████████▌ | 12/14 [02:40<00:26, 13.36s/it] 93%|█████████▎| 13/14 [02:54<00:13, 13.35s/it]100%|██████████| 14/14 [03:07<00:00, 13.33s/it]100%|██████████| 14/14 [03:07<00:00, 13.39s/it]
+[32m[INFO][0m [32mPrompt executed in 205.97 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/14 [00:00<?, ?it/s]  7%|▋         | 1/14 [00:13<02:55, 13.50s/it] 14%|█▍        | 2/14 [00:26<02:41, 13.43s/it] 21%|██▏       | 3/14 [00:40<02:27, 13.39s/it] 29%|██▊       | 4/14 [00:53<02:14, 13.46s/it] 36%|███▌      | 5/14 [01:07<02:00, 13.40s/it] 43%|████▎     | 6/14 [01:20<01:46, 13.35s/it] 50%|█████     | 7/14 [01:33<01:33, 13.35s/it] 57%|█████▋    | 8/14 [01:47<01:20, 13.34s/it] 64%|██████▍   | 9/14 [02:00<01:07, 13.40s/it] 71%|███████▏  | 10/14 [02:13<00:53, 13.36s/it] 79%|███████▊  | 11/14 [02:27<00:40, 13.34s/it] 86%|████████▌ | 12/14 [02:40<00:26, 13.31s/it] 93%|█████████▎| 13/14 [02:53<00:13, 13.34s/it]100%|██████████| 14/14 [03:06<00:00, 13.30s/it]100%|██████████| 14/14 [03:06<00:00, 13.35s/it]
+[32m[INFO][0m [32mPrompt executed in 205.49 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/14 [00:00<?, ?it/s]  7%|▋         | 1/14 [00:13<02:53, 13.36s/it] 14%|█▍        | 2/14 [00:26<02:41, 13.42s/it] 21%|██▏       | 3/14 [00:40<02:26, 13.35s/it] 29%|██▊       | 4/14 [00:53<02:13, 13.33s/it] 36%|███▌      | 5/14 [01:06<01:59, 13.30s/it] 43%|████▎     | 6/14 [01:20<01:46, 13.32s/it] 50%|█████     | 7/14 [01:33<01:33, 13.39s/it] 57%|█████▋    | 8/14 [01:46<01:19, 13.33s/it] 64%|██████▍   | 9/14 [01:59<01:06, 13.30s/it] 71%|███████▏  | 10/14 [02:13<00:53, 13.28s/it] 79%|███████▊  | 11/14 [02:26<00:39, 13.32s/it] 86%|████████▌ | 12/14 [02:39<00:26, 13.31s/it] 93%|█████████▎| 13/14 [02:53<00:13, 13.28s/it]100%|██████████| 14/14 [03:06<00:00, 13.27s/it]100%|██████████| 14/14 [03:06<00:00, 13.31s/it]
+[32m[INFO][0m [32mPrompt executed in 204.82 seconds[0m
