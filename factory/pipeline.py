@@ -179,14 +179,22 @@ def cloud_run(cfg: dict) -> dict:
     stuck = db.one("SELECT 1 x FROM reels WHERE state IN ('uncertain','publishing')")
     if not stuck and not publisher.gates(cfg) and publisher.due_slot(cfg):
         if not db.one("SELECT 1 x FROM reels WHERE state IN ('ready','scripted') AND is_test=0"):
-            content.research(cfg); content.make_scripts(cfg, 1)
+            content.research(cfg)
+            # A slot is due and nothing is waiting. A bundled story is there at once; a cloud writer can take minutes, so it is
+            # asked here only when no bundled story is left.
+            quick = cfg["content"].get("kind") == "story" and content.bank_left(cfg) > 0
+            content.make_scripts({**cfg, "writer": {**(cfg.get("writer") or {}), "enabled": False}} if quick else cfg, 1)
         if not db.one("SELECT 1 x FROM reels WHERE state='ready' AND is_test=0"):
             out["render"] = render_pending(cfg, test=False, limit=1)
     out["publish"] = publisher.tick(cfg) if secrets.get("ig_token") else {"did": "nothing", "why": "no token"}
     if cfg["content"].get("kind") == "story":      # stories are written ahead of the slots that need them, after
         short = cfg["content"].get("stories_ahead", 3) - db.one("SELECT COUNT(*) n FROM reels WHERE state IN ('ready','scripted') AND is_test=0")["n"]
         if short > 0:                              # this slot's post is out, so that a slow writer never delays a Reel
-            out["written"] = len(content.make_scripts(cfg, min(short, 2)))
+            try:
+                out["written"] = len(content.make_scripts(cfg, min(short, 2)))
+            except Exception as e:                 # whatever a writer does wrong, the run that has just posted must end well and save its state
+                db.log("script", f"filling the story queue failed: {type(e).__name__}: {e}", "error")
+                out["written"] = 0
     out["blocked_by"], out["next_slot"] = publisher.gates(cfg), publisher.next_slot(cfg)
     return out
 
@@ -327,8 +335,10 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
 
     # 2. Stories with the real instructions, one a request: two from each model with the first usable
     #    key, and one with the other key, to see that it works from end to end.
-    lean = bool((cfg.get("writer") or {}).get("lean_prompt"))
-    md += ["", "## 2. Stories written with the real instructions (one a request" + (", the shorter instructions" if lean else "") + ")", ""]
+    w = cfg.get("writer") or {}
+    lean = bool(w.get("lean_prompt"))
+    plots = json.loads((config.CODE / "content" / w["plots"]).read_text()) if w.get("plots") else []
+    md += ["", "## 2. Stories written with the real instructions (one a request" + (", the shorter instructions" if lean else "") + (", each from a ready-made plot" if plots else "") + ")", ""]
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
     others = bank + [json.loads(x["script"]) for x in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
     first = usable[0]
@@ -338,21 +348,24 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
     else:
         jobs = [(key, m, llm.groq_effort(cfg, m)) for key, m in [(first, m) for m in ok_models(first)] + [(key, ok_models(key)[0]) for key in usable[1:] if ok_models(key)] + [(first, m) for m in ok_models(first)]]
     last: dict = {}
+    samples: list[dict] = []
     for i, (key, model, effort) in enumerate(jobs, 1):
         if left() < 150:
             md += [f"### Story {i}", "", "- Not asked: the test ran out of time.", ""]
             continue
-        if (key, model) in last:                    # a fresh minute for this key's token limit on this model
-            time.sleep(max(0, min(last[(key, model)] + PROBE_PAUSE - time.time(), left() - 140)))
+        if (key, model) in last:                    # a fresh minute for this key's token limit on this model, and the model's own pause
+            gap = max(PROBE_PAUSE, float(llm.groq_model(cfg, model).get("gap_s") or 0) + 5) if PROBE_PAUSE else 0
+            time.sleep(max(0, min(last[(key, model)] + gap - time.time(), left() - 140)))
         save(["", "_The test was cut off before it finished._"])
-        system, user = content.story_prompt(cfg, n=1, lean=lean)
+        plot = plots[(i - 1) % len(plots)] if plots else None
+        system, user = content.story_prompt(cfg, n=1, lean=lean, plot=plot)
         r = call(key, model, system, user, shape=out["keys"][key]["models"][model]["shape"], timeout=120, effort=effort)
         last[(key, model)] = time.time()
         rec = {"key": key, "model": model, "effort": effort, "status": r["status"], "seconds": r["seconds"], "title": None, "passed": False}
         out["stories"].append(rec)
         md += [f"### Story {i}: `{model}` (thinking: {effort}) with {llm.key_label(key)}", "",
                f"- HTTP {r['status'] or 'no answer'} in {r['seconds']} s, finished: {r['finish'] or '-'}, tokens: {json.dumps(r['usage'])[:300]}",
-               f"- Instructions: {len(system) + len(user)} characters. Limits after it: {limits(r['headers'])}"]
+               f"- Instructions: {len(system) + len(user)} characters. Limits after it: {limits(r['headers'])}"] + ([f"- Plot given: {plot}"] if plot else [])
         if r["status"] == 200 and r["text"]:
             try:
                 raw = llm.loose_json(r["text"])
@@ -362,6 +375,8 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
                 md += lines
                 rec.update(title=st.get("title"), passed=passed)
                 others.append(st)
+                if passed:
+                    samples.append(st)
             except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
                 md += [f"- The answer could not be read as a story ({type(e).__name__}: {e}). First part of it:", "", "```", r["text"][:1200], "```"]
         else:
@@ -369,6 +384,7 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
         md.append("")
 
     good = sum(1 for s in out["stories"] if s["passed"])
+    (d / "writer_samples.json").write_text(json.dumps(samples, ensure_ascii=False, indent=1) + "\n")     # the stories that passed, as they would be queued
     md += ["## In short", ""]
     for key in llm.GROQ_KEYS:
         k = out["keys"][key]

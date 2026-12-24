@@ -144,11 +144,13 @@ def seeds(n: int) -> list[str]:
     return [f"{random.choice(SEED_WHO)} at {random.choice(SEED_WHERE)}; {random.choice(SEED_WHAT)}; one possible ending: {random.choice(SEED_END)}" for _ in range(n)]
 
 
-def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None = None, short: bool = False, n: int = 1, lean: bool = False) -> tuple[str, str]:
+def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None = None, short: bool = False, n: int = 1, lean: bool = False,
+                 plot: str | None = None) -> tuple[str, str]:
     """The instructions for n new stories in one request (the free tier counts requests, so
     several stories are asked for at once). short=True leaves out the long example. lean=True
     keeps the example but lists only the titles already used, not their premises: a third of the
-    size, for a model that is slow or often busy."""
+    size, for a model that is slow or often busy. plot: a ready-made plot (hook, clue, ending) for
+    one story, for a model that tells a story well enough but cannot be trusted to invent one."""
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
     taken = [s["title"] + " - " + s["caption"] for s in bank] + [r["title"] for r in db.q("SELECT title FROM reels WHERE is_test=0 ORDER BY rowid DESC LIMIT 80")]
     ex = bank[1]
@@ -163,6 +165,7 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
         "STORY: everyday Indian setting with invented names; eerie and atmospheric, never graphic. A real twist in the last scene that changes the meaning of what came before; "
         "plan the twist first, then write towards it, and plant one small clue early. The very first sentence must state the strange thing at once, so a scrolling viewer stays. "
         "Every line must move the story; never repeat a line or an idea. Warm or bittersweet endings are as welcome as frightening ones.\n"
+        "A character's line holds only the words that character says aloud, never a description of them; the narrator tells the rest and uses the names given in \"cast\".\n"
         "LANGUAGE: think in Hindi, do not translate from English. Everyday spoken Hindi, the way a friend tells a story aloud: short plain sentences and common words "
         "(कमरा, दरवाज़ा, फ़ोन, चाबी, होटल, ड्यूटी). No bookish or Sanskritised words (स्थित, उद्धृत, अज्ञात, उजागर, प्रतीत, व्यक्ति). "
         "The story is heard once: each line must be clear the first time, saying plainly who did or saw what; no vague hints, and nothing that needs explaining afterwards.\n"
@@ -170,7 +173,7 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
         "NEVER: gore, blood, shown violence, weapons, children in danger, suicide or self-harm, sexual content, religion, caste, politics, real people, brands, real incidents, "
         "or any claim that the story is true.\n"
         "FORMAT of each story: 10 or 11 scenes; 125 to 145 spoken words in total; exactly 2 characters, both adults, who speak 3 to 5 lines between them; everything else is the narrator.\n"
-        "Each scene: {\"who\": \"narrator\" or a cast key, \"say\": natural spoken Hindi in Devanagari only (no Latin letters and no digits; write numbers as words and English loan words in Devanagari), "
+        "Each scene: {\"who\": \"narrator\" or a cast key, \"say\": natural spoken Hindi in Devanagari only (no Latin letters, and no digits of any kind, not even Devanagari ones like १२: write every number as a word; English loan words in Devanagari), "
         "1-2 short sentences, at most 22 words, "
         "\"show\": \"\" except scene 1 (a 2-3 word label, Devanagari) and the last scene (a 2-3 word sting, Devanagari), "
         f"\"setting\": one of {STORY_SETTINGS}, \"mood\": one of {MOODS}, \"shot\": \"medium\" or \"close\"}}. The last scene is the narrator's, at most 18 words.\n"
@@ -183,6 +186,9 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
     start = [seed] if seed else seeds(n)
     premise = (f"Premise to build on (change it freely): {start[0]}" if not many else
                "Premises to build on, one per story (change them freely): " + json.dumps(start, ensure_ascii=False))
+    if plot and not many:
+        premise = ("PLOT to tell. Keep its facts, its clue and its ending exactly as given, and add no other twist. The first sentence states the HOOK. "
+                   "Give the two characters ordinary Indian names. Tell it so that somebody who hears it once understands the ending.\n" + plot)
     if short:
         return system, f"{premise}\nDo not reuse these titles: {json.dumps([t.split(' - ')[0] for t in taken], ensure_ascii=False)}{fix}"
     if lean:
@@ -194,9 +200,28 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
                     f"Shape example of one story (never copy its content): {json.dumps(sample, ensure_ascii=False)}{fix}")
 
 
-def write_stories(cfg: dict, n: int = 1, problems: list[str] | None = None, seed: str | None = None) -> tuple[list[dict], str]:
+def next_plot(cfg: dict) -> tuple[int, str] | None:
+    """The next ready-made plot (writer.plots names the file in content/), or None when there is
+    none left. A plot is used for one story; one that twice gives no usable story is passed over."""
+    name = (cfg.get("writer") or {}).get("plots")
+    if not name:
+        return None
+    plots = json.loads((config.CODE / "content" / name).read_text())
+    i = int((db.get("plots") or {}).get("i", 0))
+    return (i, plots[i]) if i < len(plots) else None
+
+
+def plot_done(i: int, ok: bool) -> None:
+    st = db.get("plots") or {}
+    if int(st.get("i", 0)) != i:
+        return
+    tries = int(st.get("tries", 0)) + 1
+    db.put("plots", {"i": i + 1, "tries": 0} if ok or tries >= 2 else {"i": i, "tries": tries})
+
+
+def write_stories(cfg: dict, n: int = 1, problems: list[str] | None = None, seed: str | None = None, plot: str | None = None) -> tuple[list[dict], str]:
     """New suspense stories from the cloud writer in one request, shaped like the bundled ones."""
-    raw, model = llm.ask_cloud(cfg, *story_prompt(cfg, problems, seed, n=n, lean=bool((cfg.get("writer") or {}).get("lean_prompt"))))
+    raw, model = llm.ask_cloud(cfg, *story_prompt(cfg, problems, seed, n=n, lean=bool((cfg.get("writer") or {}).get("lean_prompt")), plot=plot))
     items = raw.get("stories") if isinstance(raw.get("stories"), list) else [raw]
     return [tidy_story(x) for x in items if isinstance(x, dict)], model
 
@@ -301,11 +326,14 @@ def _from_writer(cfg: dict, n: int) -> list[str]:
             break
         if i:
             time.sleep(float(w.get("pause_s", 61)))
+        want = batch if w.get("batch_fixed") else max(n - len(made), batch)
+        plot = next_plot(cfg) if want == 1 else None
         try:
-            stories, model = write_stories(cfg, batch if w.get("batch_fixed") else max(n - len(made), batch))
+            stories, model = write_stories(cfg, want, plot=plot[1] if plot else None)
         except llm.LLMUnavailable as e:
             db.log("script", f"cloud writer: {e}", "warn")
             break
+        before = len(made)
         for s in stories:
             try:
                 problems = quality(s) or auto_problems(s, others)
@@ -314,25 +342,36 @@ def _from_writer(cfg: dict, n: int) -> list[str]:
             if problems:
                 db.log("script", f"draft '{str(s.get('title'))[:30]}' dropped: {'; '.join(problems)[:200]}", "warn")
                 continue
-            rid = save(s, f"written by {model}")
+            rid = save(s, f"written by {model}" + (f", plot {plot[0] + 1}" if plot else ""))
             if rid:
                 made.append(rid); others.append(s)
                 db.log("script", f"new story written: '{s['title']}' ({model})")
+        if plot:
+            plot_done(plot[0], len(made) > before)
     return made
+
+
+def bank_left(cfg: dict) -> int:
+    """Bundled stories that have not been queued or posted yet."""
+    seen = {r["title"] for r in db.q("SELECT title FROM reels WHERE is_test=0 AND state!='rejected'")}
+    bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
+    return sum(1 for b in bank if b["title"] not in seen)
 
 
 def make_stories(cfg: dict, n: int, is_test: bool = False) -> list[str]:
     """Stories for the queue. With `writer.when: first` the cloud writer is asked first and the
-    bundled stories stay in reserve for the hours it cannot be reached; otherwise the bundled
-    ones go first and the writer takes over when they are used up."""
+    bundled stories stay in reserve for the hours it cannot be reached. Otherwise the bundled
+    ones go first, and the writer takes over when only `writer.bank_reserve` of them are left:
+    those are kept back for the hours in which the writer cannot be reached."""
     w = cfg.get("writer") or {}
     ok, why = llm.cloud_ready(cfg) if not is_test else (False, "test videos use the bundled stories")
+    first = ok and (w.get("when") == "first" or bank_left(cfg) <= int(w.get("bank_reserve", 0) or 0))
     made: list[str] = []
-    if ok and w.get("when") == "first":
+    if first:
         made = _from_writer(cfg, n)
     if len(made) < n:
         made += _from_bank(cfg, n - len(made), is_test)
-    if len(made) < n and ok and w.get("when") != "first":
+    if len(made) < n and ok and not first:
         made += _from_writer(cfg, n - len(made))
     if len(made) < n and not is_test:
         db.log("script", "No story for the queue: " + ("the writer gave none and the bundled ones are used up" if ok else f"the bundled ones are used up and the cloud writer is not available ({why})"), "error")

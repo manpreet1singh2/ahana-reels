@@ -29,19 +29,29 @@ writer:
   provider: groq               # groq = Groq's Free plan (secrets FACTORY_GROQ_KEY and FACTORY_GROQ_KEY_2)
                                # gemini = Google's Gemini API (secret FACTORY_GEMINI_KEY); tested on 24 Dec 2026 and not used, see docs/CLOUD_DEPLOY.md
   when: after_bank             # after_bank = bundled stories first; first = writer first, bundled ones kept in reserve
+  bank_reserve: 12             # with after_bank: the writer takes over when this many bundled stories are left; they are kept
+                               # for the hours in which the writer cannot be reached, so that a Reel still goes out
   batch: 1                     # stories asked for in one request. Groq's Free plan counts 8,000 tokens a minute: one story fits, three do not
   batch_fixed: true            # never more than `batch` stories in one request
-  requests_per_run: 2          # at most this many requests in one hourly run ...
-  pause_s: 61                  # ... this far apart, a fresh minute for the token limit
+  requests_per_run: 3          # at most this many requests in one hourly run ...
+  pause_s: 95                  # ... this far apart: a fresh minute for the token limit, and Qwen's pause
+  plots: plots_en.json         # ready-made plots (hook, clue, ending) in content/: the model tells them in Hindi, one story each.
+                               # Groq's free models write fluent enough Hindi but invent muddled stories (read on 24 Dec 2026).
+                               # When the plots are used up the writer goes back to inventing from a premise.
   lean_prompt: true            # shorter instructions: only the titles already used, not their premises
   max_seconds: 360             # the most time one request spends on the writer; after that the bundled stories are used
   groq:
-    models: [openai/gpt-oss-120b, qwen/qwen3.8-27b]   # asked in this order with each key; the next one when the one before fails or is at its limit
-    reasoning_effort: low      # how much a model thinks before it writes. Thinking is counted against the minute's tokens;
-                               # with "medium" it often took everything and no story came back (24 Dec 2026).
-    efforts: {}                # per model, when one needs another setting than reasoning_effort
-    probe_variants: [[qwen/qwen3.8-27b, low], [openai/gpt-oss-120b, low], [qwen/qwen3.8-27b, none], [qwen/qwen3.8-27b, low]]   # what the writer test asks
-    max_completion_tokens: 5500    # thinking included; never more than the Free plan's minute leaves after the instructions
+    # Asked in this order with each key; the next one when the one before fails or is resting.
+    #   effort     how much the model thinks before it writes. Thinking is counted against the minute's tokens; with "medium"
+    #              it often took everything and no story came back (24 Dec 2026).
+    #   max_tokens room for thinking and answer together
+    #   gap_s      seconds to leave the model alone after an answer. Qwen has 1,000 output tokens a minute on the Free plan
+    #              and a story is about 1,150, so two in a row are refused.
+    models:
+      - {id: qwen/qwen3.8-27b, effort: none, max_tokens: 2000, gap_s: 90}
+      - {id: openai/gpt-oss-120b, effort: low, max_tokens: 3500}
+    reasoning_effort: low
+    max_completion_tokens: 5500    # for a model without its own max_tokens; never more than the Free plan's minute leaves after the instructions
     # The Free plan's limits for these models (console.groq.com/docs/rate-limits, read 23 Dec 2026). Every answer carries
     # its key's limits in the headers; larger figures mean a paid plan, where requests are charged, and that key is set aside.
     free_requests_per_day: 100
@@ -50,6 +60,7 @@ writer:
     # main key fails, not for more capacity: Groq's acceptable-use policy forbids going beyond the limits with several accounts.
     max_calls_per_day: 40
     max_tokens_per_day: 180000
+    probe_variants: [[qwen/qwen3.8-27b, none], [openai/gpt-oss-120b, low], [qwen/qwen3.8-27b, none], [openai/gpt-oss-120b, low]]   # what the writer test asks
   # ---- Gemini, kept for another day ----
   models: [gemini-4-hydrogen, gemini-helium, gemini-3.8-flash]   # asked in this order; the next one only while the one before is busy,
                                # unknown or over its quota. Free tier: 5 requests a minute and 20 a day each (AI Studio > Rate limit, 24 Dec 2026).

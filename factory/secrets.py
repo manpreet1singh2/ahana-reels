@@ -40,4 +40,4 @@ def redact(text: object) -> str:
         v = os.environ.get(NAMES[n])
         if v:
             s = s.replace(v, "[secret]")
-    return _PAT.sub("[secret]", s)
+    return re.sub(r"\borg_[a-z0-9]{16,}", "[organization]", _PAT.sub("[secret]", s))      # an account's id is no password, but it has no business in a public report

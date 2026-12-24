@@ -658,8 +658,8 @@ def groq(monkeypatch, *plan, keys=(K1, K2), **kw):
     for name, value in zip(("FACTORY_GROQ_KEY", "FACTORY_GROQ_KEY_2"), keys):
         monkeypatch.setenv(name, value)
     g = FakeGroq(*plan, **kw); monkeypatch.setattr(net, "request", g)
-    cfg = config.load(); cfg["writer"].update(provider="groq", enabled=True, pause_s=0)
-    cfg["writer"]["groq"].update(probe_variants=None, efforts={})      # the general case: every configured model, with each key
+    cfg = config.load(); cfg["writer"].update(provider="groq", enabled=True, pause_s=0, requests_per_run=2, plots=None)
+    cfg["writer"]["groq"].update(probe_variants=None, models=list(GROQ_MODELS))      # the general case: plain models, each asked with each key, inventing its own story
     return g, cfg
 
 
@@ -670,8 +670,9 @@ def test_groq_sends_what_the_api_documents_and_counts_what_it_used(home, monkeyp
     b = g.sent[0]
     assert b == {"model": "openai/gpt-oss-120b", "messages": [{"role": "system", "content": "SYSTEM says JSON"}, {"role": "user", "content": "USER"}], "max_completion_tokens": 5500,
                  "temperature": .95, "response_format": {"type": "json_object"}, "reasoning_effort": "low", "include_reasoning": False, "key": "groq_key"}
-    cfg["writer"]["groq"]["efforts"] = {"qwen/qwen3.8-27b": "none"}
-    assert (llm.groq_effort(cfg, "qwen/qwen3.8-27b"), llm.groq_effort(cfg, "openai/gpt-oss-120b")) == ("none", "low")
+    cfg["writer"]["groq"]["models"] = [{"id": "qwen/qwen3.8-27b", "effort": "none", "max_tokens": 2000}, "openai/gpt-oss-120b"]
+    assert (llm.groq_effort(cfg, "qwen/qwen3.8-27b"), llm.groq_effort(cfg, "openai/gpt-oss-120b")) == ("none", "low") and llm.groq_models(cfg) == GROQ_MODELS[::-1]
+    assert "org_" not in secrets.redact("in organization `org_01makk9pyheb6v513rxxcg98dr` service tier")
     assert llm.groq_used() == (2, 8400) and db.get("groq_calls")["by"] == {"groq_key": 2} and not g.lists        # the main key did all of it
     assert llm.groq_plan(cfg, FREE) is True and llm.groq_plan(cfg, PAID) is False and llm.groq_plan(cfg, {}) is None
     assert "gsk_" not in secrets.redact(f"key {K1} and Bearer {K2}") and "gsk_" not in json.dumps(db.get("groq_calls"))
@@ -774,6 +775,48 @@ def test_the_writer_asks_groq_for_one_story_at_a_time(home, monkeypatch):
         (config.CODE / "content/two.json").unlink()
 
 
+def test_groq_tells_ready_made_plots_and_leaves_a_model_alone_after_its_answer(home, monkeypatch):
+    story = lambda i: (200, chat(json.dumps(_raw(STORIES[i]), ensure_ascii=False)))
+    g, cfg = groq(monkeypatch, story(5), story(6), story(7))
+    real = config.load()["writer"]                                             # the settings the factory runs with
+    cfg["writer"].update(plots=real["plots"], requests_per_run=real["requests_per_run"], when="first"); cfg["writer"]["groq"]["models"] = real["groq"]["models"]
+    cfg["content"].update(kind="story", bank="two.json")
+    (config.CODE / "content/two.json").write_text(json.dumps(STORIES[:2], ensure_ascii=False))
+    plots = json.loads((config.CODE / "content/plots_en.json").read_text())
+    assert len(plots) >= 40 and all(all(k in p for k in ("HOOK:", "CHARACTERS:", "CLUE:", "ENDING:")) for p in plots) and real["pause_s"] > real["groq"]["models"][0]["gap_s"]
+    try:
+        made = content.make_scripts(cfg, 3)
+        assert len(made) == 3 and len(g.sent) == 3 and db.get("plots") == {"i": 3, "tries": 0}
+        assert [db.one("SELECT source FROM reels WHERE id=?", r)["source"] for r in made] == [f"written by openai/gpt-oss-120b (Groq), plot {i}" for i in (1, 2, 3)]
+        a, b, c = g.sent
+        assert all(plots[i] in s["messages"][1]["content"] and "PLOT to tell" in s["messages"][1]["content"] and "Premise to build on" not in s["messages"][1]["content"] for i, s in enumerate(g.sent))
+        assert (a["model"], a["reasoning_effort"], a["reasoning_format"], a["max_completion_tokens"]) == ("qwen/qwen3.8-27b", "none", "hidden", 2000)
+        assert (b["model"], b["reasoning_effort"], b["include_reasoning"], b["max_completion_tokens"]) == ("openai/gpt-oss-120b", "low", False, 3500) and c["model"] == b["model"]   # Qwen rests after its answer
+        assert {x["key"] for x in g.sent} == {"groq_key"} and "a pause after its last answer" in json.dumps(db.get("groq_state"))
+        # A plot that twice gives no usable story is passed over; when the plots are used up the writer invents from a premise again.
+        db.put("groq_state", {}); cfg["writer"]["requests_per_run"] = 1
+        g.plan = [(200, chat("no story here")), (200, chat(json.dumps(dict(_raw(STORIES[8]), twist=""), ensure_ascii=False)))]
+        assert content.make_scripts(cfg, 4) != [] and db.get("plots") == {"i": 3, "tries": 1}      # the bank filled in; the plot gets one more chance
+        db.put("groq_state", {})
+        content.make_scripts(cfg, 5)
+        assert db.get("plots") == {"i": 4, "tries": 0} and plots[3] in g.sent[-1]["messages"][1]["content"]
+        db.put("plots", {"i": len(plots)}); db.put("groq_state", {}); g.plan = [story(9)]
+        content.make_scripts(cfg, 6)
+        assert "Premise to build on" in g.sent[-1]["messages"][1]["content"] and db.get("plots") == {"i": len(plots)}
+        # Bundled stories first, the writer once only the reserve is left; the reserve fills in when the writer cannot be reached.
+        (config.CODE / "content/two.json").write_text(json.dumps(STORIES[20:24], ensure_ascii=False))
+        cfg["writer"].update(when="after_bank", bank_reserve=2, plots=None); db.put("groq_state", {}); n = len(g.sent)
+        assert content.bank_left(cfg) == 4 and len(content.make_scripts(cfg, 2)) == 2 and len(g.sent) == n and content.bank_left(cfg) == 2      # two from the bank, the writer not asked
+        g.plan = [story(10)]
+        made = content.make_scripts(cfg, 1)
+        assert len(g.sent) == n + 1 and db.one("SELECT source FROM reels WHERE id=?", made[0])["source"].startswith("written by") and content.bank_left(cfg) == 2
+        g.plan = [(503, "down")] * 4; g.dead.update({"groq_key_2"}); db.put("groq_state", {})
+        made = content.make_scripts(cfg, 1)
+        assert db.one("SELECT source FROM reels WHERE id=?", made[0])["source"] == "bundled script" and content.bank_left(cfg) == 1                 # the reserve at work
+    finally:
+        (config.CODE / "content/two.json").unlink()
+
+
 def test_groq_probe_reads_the_plan_and_sample_stories(home, monkeypatch, tmp_path):
     from factory import pipeline
     monkeypatch.setattr(pipeline, "PROBE_PAUSE", 0)
@@ -793,6 +836,8 @@ def test_groq_probe_reads_the_plan_and_sample_stories(home, monkeypatch, tmp_pat
                                                                               ("groq_key", GROQ_MODELS[0], False), ("groq_key", GROQ_MODELS[1], False)]     # a repeat and a non-story are caught
         assert "**Free plan**" in md() and "100 requests a day (97 left)" in md() and STORIES[6]["scenes"][2]["say"] in md() and "could not be read as a story" in md()
         assert "3 of 5 passed" in md() and "gsk_" not in md() and "on the Free plan" in md() and not db.q("SELECT 1 FROM reels")         # nothing queued
+        kept = json.loads((tmp_path / "state/writer_samples.json").read_text())
+        assert [s["title"] for s in kept] == [STORIES[i]["title"] for i in (5, 6, 7)] and kept[0]["cast"]["pooja"]["voice"]            # the passed ones, ready to render
         # Told which models to ask and how much each may think, the test asks exactly those, with the main key.
         db.put("groq_calls", {})
         g, cfgv = groq(monkeypatch, okay, okay, okay, okay, story(5), story(6), story(7))

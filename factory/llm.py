@@ -397,15 +397,25 @@ def key_label(key: str) -> str:
     return "the spare Groq key" if key == GROQ_KEYS[1] else "the main Groq key"
 
 
+def _groq_entries(cfg: dict) -> list[dict]:
+    """groq.models as a list of {"id", ...}: each entry is a model's name or its settings."""
+    return [m if isinstance(m, dict) else {"id": str(m)} for m in groq_cfg(cfg).get("models") or ["openai/gpt-oss-120b"]]
+
+
 def groq_models(cfg: dict) -> list[str]:
-    return list(groq_cfg(cfg).get("models") or ["openai/gpt-oss-120b"])
+    return [m["id"] for m in _groq_entries(cfg)]
+
+
+def groq_model(cfg: dict, model: str) -> dict:
+    """A model's own settings: effort (how much it thinks first), max_tokens (room for thinking
+    and answer), gap_s (seconds to leave it alone after an answer)."""
+    return next((m for m in _groq_entries(cfg) if m["id"] == model), {"id": model})
 
 
 def groq_effort(cfg: dict, model: str) -> str:
     """How much a model thinks before it writes. Thinking is counted against the minute's tokens
     like the answer; too much of it and nothing is left for the story (seen on 24 Dec 2026)."""
-    g = groq_cfg(cfg)
-    return str((g.get("efforts") or {}).get(model) or g.get("reasoning_effort", "low"))
+    return str(groq_model(cfg, model).get("effort") or groq_cfg(cfg).get("reasoning_effort", "low"))
 
 
 def _seconds(text: str | None) -> float | None:
@@ -473,7 +483,7 @@ def groq_call(cfg: dict, key: str, model: str, system: str, user: str, shape: st
     # instructions, which are about 2.9 characters a token (2.6 is used, to be on the safe side).
     room = int(g.get("free_tokens_per_minute", 8000)) - 400 - int((len(system) + len(user)) / 2.6)
     body: dict = {"model": model, "messages": ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": user}],
-                  "max_completion_tokens": int(max_tokens or max(1200, min(int(g.get("max_completion_tokens", 5500)), room)))}
+                  "max_completion_tokens": int(max_tokens or max(1200, min(int(groq_model(cfg, model).get("max_tokens") or g.get("max_completion_tokens", 5500)), room)))}
     if shape != "bare":
         body["temperature"] = temperature
         if as_json:
@@ -587,9 +597,11 @@ def groq(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple[d
                 except ValueError as e:
                     notes.append(f"{model}'s answer was not JSON ({e}; finish: {r['finish']})")
                     continue
-                if shapes.get(model) != r["shape"]:
-                    shapes[model] = r["shape"]
-                    save()
+                shapes[model] = r["shape"]
+                gap = float(groq_model(cfg, model).get("gap_s") or 0)
+                if gap:                             # a model with a small output allowance a minute is left alone for a while
+                    limits[f"{key}|{model}"] = {"until": later(gap), "why": "a pause after its last answer"}
+                save()
                 return data, f"{r['model']} (Groq)"
             if r["status"] == 429:
                 wait = _seconds(r["headers"].get("retry-after")) or 90

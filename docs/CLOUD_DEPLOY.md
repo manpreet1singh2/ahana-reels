@@ -35,12 +35,11 @@ The run commits `state/factory.db` after every cycle. That file is what prevents
 
 ## What a run does now (Hindi stories)
 
-- **Five slots a day** (08:30, 11:30, 14:30, 17:30, 20:30 IST) plus a late run that settles anything unconfirmed.
-- **Stories**: 28 bundled ones in `content/stories_hi.json`, posted in order, three always kept ready ahead of their slot.
-  `state/STATUS.md` shows how many are left. There is **no automatic writer**: two free services were tried on 23 Dec 2026.
-  GitHub Models answered every request with a bare `OK` and wrote nothing; the anonymous Pollinations text model wrote
-  repetitive stories without a twist that still passed every automatic check. The code path for a writer exists
-  (`writer:` in `config/config.yaml`, checks in `content.auto_problems`) and stays off until a model's stories have been read.
+- **A Reel every hour** (see "The public copy and its own clock" below for the schedule and how it keeps time).
+- **Stories**: the bundled ones in `content/stories_hi.json` (54 on 24 Dec 2026), posted in order, three always kept ready
+  ahead of their slot; `state/STATUS.md` shows how many are left. A cloud writer adds new ones: see "The story writer" at
+  the end. Two other free services were tried on 23 Dec 2026 and dropped: GitHub Models answered every request with a
+  bare `OK`, and the anonymous Pollinations text model wrote repetitive stories without a twist.
 - **Look**: fog, dust, rain when the story says it rains, lightning and a jolt on the twist, a large opening line on the first
   frame, subtitles in the speaker's colour with a name tag, and a closing "follow" card.
 - **Caption**: Hindi in Latin letters (`caption_roman`). On-screen text stays in Devanagari.
@@ -78,12 +77,7 @@ solves both inside GitHub:
   in 24 hours). Reels come first; a Story teaser is skipped when fewer than six posts of the allowance are left.
 - **No line on the picture**: `content.screen_label: false` leaves the small "AI story, fiction" line off the video. The
   post still carries Instagram's AI label (asked for on Stories too) and the caption still says the story is fiction.
-- **Story writer (off until tested)**: `writer:` in `config/config.yaml` can ask Google's Gemini API for new stories, three
-  per request, with the key in the secret `FACTORY_GEMINI_KEY`. It is free only while the key's Google project shows
-  "Free tier" in AI Studio; that tier gives `gemini-4-hydrogen` 5 requests a minute and 20 a day, and the writer keeps to
-  12 a day by itself. A push that changes `.github/run-now` with the words writer-probe in square brackets in its message
-  runs only the writer test: it posts nothing, queues nothing and writes what it found, with three full sample stories,
-  to `state/writer_probe.md`. Read those stories before setting `writer.enabled: true`.
+- **Story writer**: `writer:` in `config/config.yaml`; see "The story writer" below.
 - **One post right now**: a commit that changes `.github/run-now` and has `[post-now]` in its message, or "Run workflow"
   with "post_now" ticked, posts the next story at once. The daily limit and the minimum gap still apply.
 - **Since 24 December 2026 this copy is the live one.** The private copy has no trigger left except its manual button;
@@ -95,3 +89,44 @@ solves both inside GitHub:
   run that waited in a timer was started hours earlier.
 - **Accounts that must never be used** are listed in `config/config.yaml` by the SHA-256 of their username, so the names
   themselves are not in this repository.
+
+## The story writer
+
+New stories come from a cloud model so that the bundled ones never run out. What is written here was measured on
+24 December 2026 from GitHub Actions; `./factoryctl writer-probe` repeats the measurement at any time (a push that changes
+`.github/run-now` with the word writer-probe in square brackets in its message runs only that test: it posts nothing,
+queues nothing and writes what it found, with full sample stories, to `state/writer_probe.md`).
+
+**Groq (in use).** Two keys, pasted by the owner into the secrets `FACTORY_GROQ_KEY` (the main key) and
+`FACTORY_GROQ_KEY_2` (a spare key from a second account).
+
+- *Free or not.* Every answer from Groq carries its key's limits in the headers. Both keys showed the Free plan's:
+  100 requests a day and 8,000 tokens a minute for each model. The writer reads them on every answer; a key whose limits
+  are larger is on a paid plan, where requests are charged, and it is set aside at once with an error in the status page.
+- *When the spare key is used.* When the main key itself fails: Groq refuses it, its plan is not the Free plan, or Groq or
+  the network give errors on every model. It is **not** used because the main key reached a rate limit. Groq's
+  acceptable-use policy forbids use beyond the published limits "by registering multiple accounts or orchestrating usage
+  between multiple organizations" (console.groq.com/docs/legal/ai-policy). A model at its limit is left alone until the
+  limit resets, and the factory takes a bundled story meanwhile. For the same reason both keys together keep to 40
+  requests and 180,000 tokens a day, under what one Free account allows; the factory needs about 24 stories a day.
+- *The minute's tokens.* Groq sets the instructions plus the whole of `max_completion_tokens` against the 8,000 tokens
+  a minute before it answers, and thinking counts like the answer. So one story is asked for in a request, with the
+  shorter instructions (`lean_prompt`), little or no thinking, and a pause between requests. `qwen/qwen3.8-27b` also has
+  1,000 output tokens a minute; a story is about 1,150, so it is left alone for 90 seconds after an answer.
+- *The models.* `qwen/qwen3.8-27b` without thinking, then `openai/gpt-oss-120b` with little thinking. Left to invent a
+  story, both wrote muddled ones that still passed the automatic checks, gpt-oss the worse of the two. So the writer is
+  given a ready-made plot (the hook, a clue and the ending) from `content/plots_en.json` and tells it in Hindi; a plot is
+  used once. When the plots are used up it invents from a premise again: add plots before that happens
+  (`state/STATUS.md` shows the story queue; the kv value `plots` in the database holds the number of the next plot).
+- *Which stories go out.* The bundled stories first. The writer takes over when `bank_reserve` (12) of them are left;
+  those are kept for the hours in which Groq cannot be reached, so that a Reel still goes out. A slot that finds the
+  queue empty takes a bundled story at once and does not wait for the writer.
+
+**Gemini (tested, not used).** With the owner's key in `FACTORY_GEMINI_KEY`: `gemini-4-hydrogen`, `gemini-helium` and
+`gemini-3.8-flash` answered "high demand" (503) to nearly every request over two hours, which is what the free tier's
+lower priority looks like. The Flash-Lite models answered every time, but they are charged for once a project has billing,
+and the key's free tier could not be kept in sight: one refusal named it ("limit: 15 requests per minute on Free Tier"),
+and later 31 requests within a minute were all accepted. Gemma 4, which has no paid tier at all, answered small questions
+and refused or timed out on story-sized ones. The code stays (`provider: gemini`): models that can be billed are asked
+only with `billable_ok: true` and after a daily check that the key is still held to the free tier's limits.
+
