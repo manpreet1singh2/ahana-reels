@@ -1,22 +1,23 @@
 # Reels Factory status
 
-Updated 2026-12-24T00:38:39+00:00 UTC
+Updated 2026-12-24T01:35:03+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-24T07:00+05:30
-- **Published:** 7  |  **Queued:** 2  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 48 (about 2 days at 24 a day)
-- **Story teasers:** 5 posted
+- **Next slot:** 2026-12-24T08:00+05:30
+- **Published:** 8  |  **Queued:** 2  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 47 (about 2 days at 24 a day)
+- **Story teasers:** 6 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| रेलवे फाटक | published | 2026-12-24T01:34:30+00:00 | https://www.instagram.com/reel/DhUCEbwxlBO/ |
+| पुराना आईना | scripted |  |  |
 | ग़लत नंबर | published | 2026-12-24T00:38:01+00:00 | https://www.instagram.com/reel/DhT7cauqikX/ |
 | हॉस्टल का कमरा | scripted |  |  |
 | दादी की आख़िरी चिट्ठी | published | 2026-12-23T23:37:16+00:00 | https://www.instagram.com/reel/DhT0qfcpYz1/ |
-| रेलवे फाटक | scripted |  |  |
 | रात की शिफ़्ट | published | 2026-12-23T22:39:50+00:00 | https://www.instagram.com/reel/DhTuHFKhO0M/ |
 | ऊपर वाला किरायेदार | published | 2026-12-23T21:16:11+00:00 | https://www.instagram.com/reel/DhTkXHfufAo/ |
 | कमरा नंबर तेरह | published | 2026-12-23T15:30:52+00:00 | https://www.instagram.com/reel/DhS81XlBTHO/ |
@@ -27,6 +28,13 @@ Updated 2026-12-24T00:38:39+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-24T01:35:02+00:00 info story: teaser posted to Stories (18106191062183782)
+- 2026-12-24T01:34:30+00:00 info publish: published https://www.instagram.com/reel/DhUCEbwxlBO/
+- 2026-12-24T01:34:06+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-24T01:33:32+00:00 info instagram: 12 of 100 API posts used in the last 24 hours
+- 2026-12-24T01:33:32+00:00 info qa: passed
+- 2026-12-24T01:30:21+00:00 info render: started 'रेलवे फाटक'
+- 2026-12-24T01:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T00:38:38+00:00 info story: teaser posted to Stories (18040070309913539)
 - 2026-12-24T00:38:01+00:00 info publish: published https://www.instagram.com/reel/DhT7cauqikX/
 - 2026-12-24T00:36:13+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -45,11 +53,4 @@ Updated 2026-12-24T00:38:39+00:00 UTC
 - 2026-12-23T22:39:50+00:00 info publish: published https://www.instagram.com/reel/DhTuHFKhO0M/
 - 2026-12-23T22:39:08+00:00 info instagram: 6 of 100 API posts used in the last 24 hours
 - 2026-12-23T22:39:08+00:00 info qa: passed
-- 2026-12-23T22:32:31+00:00 info render: started 'रात की शिफ़्ट'
-- 2026-12-23T22:32:31+00:00 info instagram: verified @ahana_vey
-- 2026-12-23T21:16:41+00:00 info story: teaser posted to Stories (18138073042762446)
-- 2026-12-23T21:16:11+00:00 info publish: published https://www.instagram.com/reel/DhTkXHfufAo/
-- 2026-12-23T21:14:31+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-23T21:13:56+00:00 info qa: passed
-- 2026-12-23T21:08:05+00:00 info render: started 'ऊपर वाला किरायेदार'
 
