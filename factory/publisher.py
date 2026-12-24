@@ -357,7 +357,7 @@ def _publish(cfg: dict, c: Client, r: dict) -> dict:
                 cid, code = None, ""
                 stuck = int(db.get(f"stuck:{r['id']}", 0)) + 1
                 db.put(f"stuck:{r['id']}", stuck)
-                if stuck >= 2:
+                if stuck >= 2 or r["publish_attempts"] >= 1:       # (attempts: a run before this rule existed already gave one container up)
                     # The second container of the same video that Instagram did not finish. Whatever the reason,
                     # the hour's post must not wait for it a third time: this story goes to the back of the queue
                     # (it is tried again later) and the next one is posted in this run.
