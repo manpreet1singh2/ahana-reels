@@ -37,7 +37,10 @@ writer:
   max_seconds: 360             # the most time one request spends on the writer; after that the bundled stories are used
   groq:
     models: [openai/gpt-oss-120b, qwen/qwen3.8-27b]   # asked in this order with each key; the next one when the one before fails or is at its limit
-    reasoning_effort: medium   # how much the model thinks before it writes (low | medium | high)
+    reasoning_effort: low      # how much a model thinks before it writes. Thinking is counted against the minute's tokens;
+                               # with "medium" it often took everything and no story came back (24 Dec 2026).
+    efforts: {}                # per model, when one needs another setting than reasoning_effort
+    probe_variants: [[qwen/qwen3.8-27b, low], [openai/gpt-oss-120b, low], [qwen/qwen3.8-27b, none], [qwen/qwen3.8-27b, low]]   # what the writer test asks
     max_completion_tokens: 5500    # thinking included; never more than the Free plan's minute leaves after the instructions
     # The Free plan's limits for these models (console.groq.com/docs/rate-limits, read 23 Dec 2026). Every answer carries
     # its key's limits in the headers; larger figures mean a paid plan, where requests are charged, and that key is set aside.

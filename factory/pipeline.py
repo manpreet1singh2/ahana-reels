@@ -333,9 +333,12 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
     others = bank + [json.loads(x["script"]) for x in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
     first = usable[0]
     ok_models = lambda key: [m for m in models if out["keys"][key]["models"].get(m, {}).get("status") == 200]
-    jobs = [(first, m) for m in ok_models(first)] + [(key, ok_models(key)[0]) for key in usable[1:] if ok_models(key)] + [(first, m) for m in ok_models(first)]
+    if g.get("probe_variants"):                 # the test is told which models to ask, and how much each may think
+        jobs = [(first, m, e) for m, e in g["probe_variants"] if m in ok_models(first)]
+    else:
+        jobs = [(key, m, llm.groq_effort(cfg, m)) for key, m in [(first, m) for m in ok_models(first)] + [(key, ok_models(key)[0]) for key in usable[1:] if ok_models(key)] + [(first, m) for m in ok_models(first)]]
     last: dict = {}
-    for i, (key, model) in enumerate(jobs, 1):
+    for i, (key, model, effort) in enumerate(jobs, 1):
         if left() < 150:
             md += [f"### Story {i}", "", "- Not asked: the test ran out of time.", ""]
             continue
@@ -343,11 +346,11 @@ def groq_probe(cfg: dict, out_dir=None) -> dict:
             time.sleep(max(0, min(last[(key, model)] + PROBE_PAUSE - time.time(), left() - 140)))
         save(["", "_The test was cut off before it finished._"])
         system, user = content.story_prompt(cfg, n=1, lean=lean)
-        r = call(key, model, system, user, shape=out["keys"][key]["models"][model]["shape"], timeout=120)
+        r = call(key, model, system, user, shape=out["keys"][key]["models"][model]["shape"], timeout=120, effort=effort)
         last[(key, model)] = time.time()
-        rec = {"key": key, "model": model, "status": r["status"], "seconds": r["seconds"], "title": None, "passed": False}
+        rec = {"key": key, "model": model, "effort": effort, "status": r["status"], "seconds": r["seconds"], "title": None, "passed": False}
         out["stories"].append(rec)
-        md += [f"### Story {i}: `{model}` with {llm.key_label(key)}", "",
+        md += [f"### Story {i}: `{model}` (thinking: {effort}) with {llm.key_label(key)}", "",
                f"- HTTP {r['status'] or 'no answer'} in {r['seconds']} s, finished: {r['finish'] or '-'}, tokens: {json.dumps(r['usage'])[:300]}",
                f"- Instructions: {len(system) + len(user)} characters. Limits after it: {limits(r['headers'])}"]
         if r["status"] == 200 and r["text"]:

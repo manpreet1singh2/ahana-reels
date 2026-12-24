@@ -659,6 +659,7 @@ def groq(monkeypatch, *plan, keys=(K1, K2), **kw):
         monkeypatch.setenv(name, value)
     g = FakeGroq(*plan, **kw); monkeypatch.setattr(net, "request", g)
     cfg = config.load(); cfg["writer"].update(provider="groq", enabled=True, pause_s=0)
+    cfg["writer"]["groq"].update(probe_variants=None, efforts={})      # the general case: every configured model, with each key
     return g, cfg
 
 
@@ -668,7 +669,9 @@ def test_groq_sends_what_the_api_documents_and_counts_what_it_used(home, monkeyp
     assert llm.ask_cloud(cfg, "SYSTEM says JSON", "USER") == ({"a": 1}, "openai/gpt-oss-120b (Groq)") and llm.ask_cloud(cfg, "S", "U")[0] == {"b": 2}
     b = g.sent[0]
     assert b == {"model": "openai/gpt-oss-120b", "messages": [{"role": "system", "content": "SYSTEM says JSON"}, {"role": "user", "content": "USER"}], "max_completion_tokens": 5500,
-                 "temperature": .95, "response_format": {"type": "json_object"}, "reasoning_effort": "medium", "include_reasoning": False, "key": "groq_key"}
+                 "temperature": .95, "response_format": {"type": "json_object"}, "reasoning_effort": "low", "include_reasoning": False, "key": "groq_key"}
+    cfg["writer"]["groq"]["efforts"] = {"qwen/qwen3.8-27b": "none"}
+    assert (llm.groq_effort(cfg, "qwen/qwen3.8-27b"), llm.groq_effort(cfg, "openai/gpt-oss-120b")) == ("none", "low")
     assert llm.groq_used() == (2, 8400) and db.get("groq_calls")["by"] == {"groq_key": 2} and not g.lists        # the main key did all of it
     assert llm.groq_plan(cfg, FREE) is True and llm.groq_plan(cfg, PAID) is False and llm.groq_plan(cfg, {}) is None
     assert "gsk_" not in secrets.redact(f"key {K1} and Bearer {K2}") and "gsk_" not in json.dumps(db.get("groq_calls"))
@@ -790,6 +793,13 @@ def test_groq_probe_reads_the_plan_and_sample_stories(home, monkeypatch, tmp_pat
                                                                               ("groq_key", GROQ_MODELS[0], False), ("groq_key", GROQ_MODELS[1], False)]     # a repeat and a non-story are caught
         assert "**Free plan**" in md() and "100 requests a day (97 left)" in md() and STORIES[6]["scenes"][2]["say"] in md() and "could not be read as a story" in md()
         assert "3 of 5 passed" in md() and "gsk_" not in md() and "on the Free plan" in md() and not db.q("SELECT 1 FROM reels")         # nothing queued
+        # Told which models to ask and how much each may think, the test asks exactly those, with the main key.
+        db.put("groq_calls", {})
+        g, cfgv = groq(monkeypatch, okay, okay, okay, okay, story(5), story(6), story(7))
+        cfgv["content"].update(kind="story", bank="five.json"); cfgv["writer"]["groq"]["probe_variants"] = [[GROQ_MODELS[1], "none"], [GROQ_MODELS[0], "low"], [GROQ_MODELS[1], "low"]]
+        out = pipeline.writer_probe(cfgv, tmp_path / "state")
+        assert [(b["key"], b["model"], b["reasoning_effort"]) for b in g.sent[4:]] == [("groq_key", GROQ_MODELS[1], "none"), ("groq_key", GROQ_MODELS[0], "low"), ("groq_key", GROQ_MODELS[1], "low")]
+        assert "(thinking: none)" in md() and [s["passed"] for s in out["stories"]] == [True, True, True]
         # The spare key on a paid plan: said plainly, and no story is asked for with it.
         db.put("groq_calls", {})
         g, cfg2 = groq(monkeypatch, okay, okay, okay, story(5), story(6), story(7), story(8), paid={"groq_key_2"})

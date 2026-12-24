@@ -401,6 +401,13 @@ def groq_models(cfg: dict) -> list[str]:
     return list(groq_cfg(cfg).get("models") or ["openai/gpt-oss-120b"])
 
 
+def groq_effort(cfg: dict, model: str) -> str:
+    """How much a model thinks before it writes. Thinking is counted against the minute's tokens
+    like the answer; too much of it and nothing is left for the story (seen on 24 Dec 2026)."""
+    g = groq_cfg(cfg)
+    return str((g.get("efforts") or {}).get(model) or g.get("reasoning_effort", "low"))
+
+
 def _seconds(text: str | None) -> float | None:
     """'7.66s', '2m59.56s', '1h2m3s' or a bare number of seconds, as Groq writes waiting times."""
     if not text:
@@ -472,7 +479,7 @@ def groq_call(cfg: dict, key: str, model: str, system: str, user: str, shape: st
         if as_json:
             body["response_format"] = {"type": "json_object"}
     if shape == "full":                             # thinking, kept out of the answer; the two model families name the switch differently
-        effort = effort or g.get("reasoning_effort", "medium")
+        effort = effort or groq_effort(cfg, model)
         if model.startswith("openai/gpt-oss"):
             body.update(reasoning_effort=effort, include_reasoning=False)
         elif model.startswith("qwen/"):
