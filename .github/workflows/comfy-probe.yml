@@ -1,16 +1,16 @@
 name: ComfyUI test
 
-# Tests ComfyUI on GitHub's free machine (no graphics card): how long one photo takes and what it
-# looks like. Posts nothing and never touches the factory's state. The photos and the report go
-# to side branches "comfy-probe-<set>", which are replaced on every test.
+# Tests ways of making the photos with ComfyUI on GitHub's free machine (no graphics card).
+# Posts nothing and never touches the factory's state.
+#
+# The test pictures are NOT published. A test exists because pictures may come out unfit
+# (24 Dec 2026: revealing clothing and worse), and this repository is public. So the pictures
+# are stored encrypted, readable only with the reviewer's private key (the public half is
+# config/review_public.pem); the side branch "comfy-probe-<set>" holds that file and a report
+# in words: timings and what the exposure detector found.
 # Start it by changing .github/comfy-probe, or with "Run workflow".
 on:
   workflow_dispatch:
-    inputs:
-      only:
-        description: "Test letters to run, comma separated (empty = all)"
-        type: string
-        default: ""
   push:
     branches: [main]
     paths: [".github/comfy-probe"]
@@ -25,47 +25,46 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        set: ["1", "2", "3", "4", "5", "6"]    # one group of settings a job, side by side
+        set: ["a", "b1", "b2", "d"]    # one way of making the pictures a job, side by side (scripts/comfy_probe3.py)
     env:
       PROBE_SET: ${{ matrix.set }}
       COMFY_FLAGS: "--use-pytorch-cross-attention"
-      PROBE_ONLY: ${{ inputs.only || '' }}
-      FACTORY_MODELS: ${{ github.workspace }}/models
-      COMFY_EXTRA_MODELS: "upscale_models/realesr-general-x4v3.pth|https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth|8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292"
+      COMFY_EXTRA_MODELS: ${{ matrix.set == 'd' && 'checkpoints/v1-5-pruned-emaonly-fp16.safetensors|https://huggingface.co/Comfy-Org/stable-diffusion-v1-5-archive/resolve/main/v1-5-pruned-emaonly-fp16.safetensors|' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Machine
-        run: |
-          nproc; free -g | head -2; df -h / | tail -1
-          grep -m1 "model name" /proc/cpuinfo
-          grep -m1 -o -w -e avx2 -e avx512f -e avx512_vnni -e avx_vnni /proc/cpuinfo | sort -u | tr '\n' ' '; echo
       - uses: actions/cache@v4
         with:
           path: ~/comfy
           key: comfy-cpu-v0.50.0-rv6-lcm-1
-      - name: Install ComfyUI and the model
+      - name: Install ComfyUI, the models and the exposure detector
         run: |
-          t=$(date +%s)
           bash scripts/comfy_cloud.sh install
-          ~/comfy/venv/bin/python -m pip install -q opencv-python-headless
-          echo "install took $(( $(date +%s) - t )) s"; du -sh ~/comfy ~/comfy/venv ~/comfy/ComfyUI/models 2>/dev/null
-      - name: Face models
-        run: bash scripts/download_models.sh face
+          ~/comfy/venv/bin/python -m pip install -q opencv-python-headless onnxruntime
+          ~/comfy/venv/bin/python -m pip install -q --no-deps nudenet==3.4.2
       - name: Start ComfyUI
         run: bash scripts/comfy_cloud.sh start
       - name: Test
         run: |
-          ~/comfy/venv/bin/python scripts/comfy_probe.py || echo "The test stopped early."
-          bash scripts/comfy_cloud.sh log 60 > probe_out/comfy_log.txt 2>&1 || true
+          ~/comfy/venv/bin/python scripts/comfy_probe3.py || echo "The test stopped early."
+          bash scripts/comfy_cloud.sh log 40 > probe_out/comfy_log.txt 2>&1 || true
           cat probe_out/report.md >> "$GITHUB_STEP_SUMMARY" || true
-      - name: Put the results on the side branch
+      - name: Store the report, and the pictures encrypted, on the side branch
         if: always()
         run: |
           [ -d probe_out ] || exit 0
-          cd probe_out
+          mkdir pub
+          tar czf pictures.tgz -C probe_out $(cd probe_out && ls *.jpg 2>/dev/null) 2>/dev/null || true
+          if [ -s pictures.tgz ]; then
+            openssl rand -hex 32 > key.txt
+            openssl enc -aes-256-ctr -pbkdf2 -pass file:key.txt -in pictures.tgz -out pub/pictures.tgz.enc
+            openssl pkeyutl -encrypt -pubin -inkey config/review_public.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in key.txt -out pub/key.enc
+            rm -f key.txt pictures.tgz
+          fi
+          cp probe_out/report.md probe_out/report.json probe_out/comfy_log.txt pub/ 2>/dev/null || true
+          cd pub
           git init -q -b comfy-probe-${{ matrix.set }}
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
