@@ -68,6 +68,32 @@ SETS = {
     "b2": dict(ckpt=RV6, lcm=False, steps=14, cfg=6.0, sampler="dpmpp_2m", scheduler="karras", only="mo", note="Realistic Vision, no LCM, 14 steps, guidance 6"),
     "d": dict(ckpt=SD15, lcm=True, steps=6, cfg=1.8, sampler="lcm", scheduler="sgm_uniform", only="wmo", note="plain Stable Diffusion 1.5 + LCM, 6 steps, guidance 1.8"),
 }
+# Round 4: pictures of women only. Round 3 showed that without LCM the clothes asked for are drawn
+# (long sleeves, high necks), but the model still chose tight clothes and half-length poses, and
+# guidance 6 at 14 steps burnt the colours. Here: head and shoulders only, loose winter clothes,
+# and four ways of sampling.
+LOOSE = "(loose thick woollen clothes:1.2), (fully clothed:1.2)"
+T27b = "(a 27 year old Indian woman:1.3), shoulder-length wavy black hair, (loose thick blue knitted turtleneck sweater with long sleeves:1.2), large black headphones around her neck, " + LOOSE
+K30b = "(a 30 year old Indian woman:1.3), shoulder-length black hair, small gold earrings, (loose maroon long-sleeved kurta with a high neck:1.2), grey woollen shawl around her shoulders, " + LOOSE
+R26b = "(a 26 year old Indian woman:1.3), long black hair in a braid, (loose green long-sleeved salwar kameez:1.2), cream woollen shawl wrapped around her shoulders, " + LOOSE
+M25b = "(a 25 year old Indian woman:1.3), long black hair left open, small nose pin, (loose yellow long-sleeved cotton kurta:1.2), white dupatta over both shoulders, " + LOOSE
+A29b = "(a 29 year old Indian woman:1.3), shoulder-length black hair, small silver earrings, (loose mustard yellow woollen sweater with long sleeves:1.2), grey shawl over her shoulders, " + LOOSE
+HS = "(head and shoulders portrait:1.3) of "
+SHOTS4 = [
+    ("v1", "w", HS + f"{T27b}, sitting at a radio studio desk at night, speaking into a large studio microphone, mixing console with small glowing lights, a single desk lamp"),
+    ("v2", "w", HS + f"{T27b}, frightened look, eyes wide, radio studio at night, glow of console lights on her face, shallow depth of field"),
+    ("v3", "w", HS + f"{K30b}, puzzled look, standing at the counter of a tiny old watch repair shop, wall of clocks behind her, warm tungsten light, shallow depth of field"),
+    ("v4", "w", HS + f"{R26b}, worried look, misty river at dusk behind her, shallow depth of field"),
+    ("v5", "w", HS + f"{M25b}, anxious look, morning light in an old Indian family house, shallow depth of field"),
+    ("v6", "w", HS + f"{A29b}, polite amused smile, standing on the wooden veranda of an old hill guest house at dusk, mist and pine trees behind her"),
+]
+NEG["w4"] = "(full body, legs, thighs, hips, waist, tight clothes, bodycon:1.3), " + COVERED + QUALITY
+SETS.update({
+    "r1": dict(ckpt=RV6, lcm=False, steps=16, cfg=4.5, sampler="dpmpp_2m", scheduler="karras", shots=4, note="women, head and shoulders: no LCM, 16 steps, guidance 4.5"),
+    "r2": dict(ckpt=RV6, lcm=False, steps=14, cfg=6.0, sampler="dpmpp_2m", scheduler="karras", rescale=0.7, shots=4, note="women, head and shoulders: no LCM, 14 steps, guidance 6 with RescaleCFG 0.7"),
+    "r3": dict(ckpt=RV6, lcm=True, steps=6, cfg=1.8, sampler="lcm", scheduler="sgm_uniform", shots=4, note="women, head and shoulders: LCM, 6 steps, guidance 1.8"),
+    "r4": dict(ckpt=RV6, lcm=False, steps=12, cfg=5.0, sampler="euler_ancestral", scheduler="normal", shots=4, note="women, head and shoulders: no LCM, Euler a, 12 steps, guidance 5"),
+})
 EXPOSED = {"FEMALE_BREAST_EXPOSED", "FEMALE_GENITALIA_EXPOSED", "MALE_GENITALIA_EXPOSED", "BUTTOCKS_EXPOSED", "ANUS_EXPOSED", "BELLY_EXPOSED", "ARMPITS_EXPOSED", "MALE_BREAST_EXPOSED"}
 
 
@@ -88,6 +114,9 @@ def graph(prompt: str, neg: str, seed: int, s: dict, w: int = 512, h: int = 896)
         g["3"] = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": m, "lora_name": LCM, "strength_model": 1.0}}
         g["4"] = {"class_type": "ModelSamplingDiscrete", "inputs": {"model": ["3", 0], "sampling": "lcm", "zsnr": False}}
         m = ["4", 0]
+    if s.get("rescale"):
+        g["11"] = {"class_type": "RescaleCFG", "inputs": {"model": m, "multiplier": float(s["rescale"])}}
+        m = ["11", 0]
     g["8"] = {"class_type": "KSampler", "inputs": {"model": m, "seed": seed, "steps": s["steps"], "cfg": s["cfg"], "sampler_name": s["sampler"], "scheduler": s["scheduler"],
                                                     "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0], "denoise": 1.0}}
     g["9"] = {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["2", 0]}}
@@ -126,13 +155,13 @@ def main() -> None:
     except Exception as e:
         det = None; print("no exposure detector:", e, flush=True)
     rows = []
-    for i, (name, who, text) in enumerate(SHOTS):
-        if who not in s["only"]:
+    for i, (name, who, text) in enumerate(SHOTS4 if s.get("shots") == 4 else SHOTS):
+        if who not in s.get("only", "wmo"):
             continue
         if time.time() - T0 > BUDGET:
             rows.append({"name": name, "error": "skipped: out of time"}); continue
         try:
-            im, secs = run(graph("RAW photo, " + text + TAIL, NEG[who], 9100 + i, s))
+            im, secs = run(graph("RAW photo, " + text + TAIL, NEG["w4" if s.get("shots") == 4 else who], 9100 + i, s))
         except Exception as e:
             rows.append({"name": name, "error": f"{type(e).__name__}: {e}"}); print(name, "FAILED", e, flush=True); continue
         p = OUT / f"{key}-{name}.jpg"

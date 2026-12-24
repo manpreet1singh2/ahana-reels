@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        set: ["a", "b1", "b2", "d"]    # one way of making the pictures a job, side by side (scripts/comfy_probe3.py)
+        set: ["r1", "r2", "r3", "r4"]    # one way of making the pictures a job, side by side (scripts/comfy_probe3.py)
     env:
       PROBE_SET: ${{ matrix.set }}
       COMFY_FLAGS: "--use-pytorch-cross-attention"
