@@ -1,6 +1,6 @@
 # Writer test
 
-Run at 2026-12-24T08:05:30+00:00 UTC. Nothing was posted or queued by this test. Time allowed: 14.0 minutes.
+Run at 2026-12-24T08:41:12+00:00 UTC. Nothing was posted or queued by this test. Time allowed: 14.0 minutes.
 
 ## 0. Is the key itself accepted?
 
@@ -11,36 +11,13 @@ Run at 2026-12-24T08:05:30+00:00 UTC. Nothing was posted or queued by this test.
 
 ## 1. Which models answer?
 
-Asked: `gemma-4-31b-it`, `gemma-4-26b-a4b-it`. The plainest request there is (the quick-start example); a model that says it is busy is asked 2 times, 30 s apart.
+Asked: `gemma-4-26b-a4b-it`, `gemma-4-31b-it`. The plainest request there is (the quick-start example); a model that says it is busy is asked 2 times, 30 s apart.
 
-- `gemma-4-31b-it`: no answer (HTTP 503, 503; the last try took 0.2 s; the list says it supports: generateContent, countTokens)
-  - Error: {"error":{"message":"gemma-4-31b-it is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.","code":"service_unavailable"}}
-- `gemma-4-26b-a4b-it`: **answered** (HTTP 200; the last try took 7.4 s; through interactions; the list says it supports: generateContent, countTokens)
-  - Answer: **Learning patterns from data to make predictions.**
-  - Tokens: {"total_tokens": 338, "total_input_tokens": 9, "input_tokens_by_modality": [{"modality": "text", "tokens": 9}], "total_cached_tokens": 0, "total_output_tokens": 9, "total_tool_use_tokens": 0, "total_thought_tokens": 320, "initial_input_tokens": 9}
-  - Other fields of the answer: {"status": "completed", "created": "2026-12-24T08:05:56Z", "updated": "2026-12-24T08:05:56Z", "service_tier": "standard", "object": "interaction", "model": "gemma-4-26b-a4b-it"}
-  - Headers about limits: {}
+- `gemma-4-26b-a4b-it`: no answer (HTTP 503, 503; the last try took 0.2 s; the list says it supports: generateContent, countTokens)
+  - Error: {"error":{"message":"gemma-4-26b-a4b-it is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.","code":"service_unavailable"}}
+- `gemma-4-31b-it`: no answer (HTTP 503, none; the last try took 30.1 s; the list says it supports: generateContent, countTokens)
+  - Error: ReadTimeout: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=30)
 
-## 2. Is this key on the free tier?
+**Stopped here:** no model answered, so the rest was not tried.
 
-- Not checked: no Gemini model answered, and Gemma has no limit that tells the two apart.
-- Gemma models cannot be billed with any key: Google's price list has no paid tier for them (aistudio.google.com/docs/pricing, read 24 Dec 2026).
-
-## 3. Three stories written with the real instructions
-
-### Written by `gemma-4-26b-a4b-it`
-
-- Request shape `full` through interactions: HTTP 400 in 0.2 s, answer: (none), error: {"error":{"message":"Thinking level is not supported for this model.","code":"invalid_request"}}
-- Request shape `plain` through interactions: HTTP 400 in 0.1 s, answer: (none), error: {"error":{"message":"Thinking level is not supported for this model.","code":"invalid_request"}}
-- Request shape `bare` through interactions: HTTP 200 in 3.0 s, answer: {"ok": true}
-- HTTP 503 in 0.7 s after 6 tries, shape `bare` through interactions, tokens: {}
-- Error: {"error":{"message":"gemma-4-26b-a4b-it is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.","code":"service_unavailable"}}
-
-## In short
-
-- Key accepted: yes
-- Models that answered: gemma-4-26b-a4b-it; did not: gemma-4-31b-it
-- Free tier: not shown either way
-- Stories by gemma-4-26b-a4b-it: 0 of 0 passed the automatic checks
-
-Requests sent by this test: 12, 'busy' answers included. Requests Google counted today, by model: {"gemma-4-31b-it": 3, "gemma-4-26b-a4b-it": 4}.
+Requests sent by this test: 4, 'busy' answers included. Requests Google counted today, by model: {"gemma-4-31b-it": 3, "gemma-4-26b-a4b-it": 4}.
