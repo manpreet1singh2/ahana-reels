@@ -1,0 +1,40 @@
+[32m[INFO][0m Starting server
+
+[32m[INFO][0m To see the GUI go to: http://127.0.0.1:8188
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/vae/vae-ft-mse-840000.safetensors']
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cpu, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m model weight dtype torch.float32, manual cast: None
+[32m[INFO][0m model_type EPS
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/checkpoints/realistic-vision-v6.safetensors']
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/checkpoints/realistic-vision-v6.safetensors']
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cpu, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/checkpoints/realistic-vision-v6.safetensors']
+[32m[INFO][0m Requested to load SD1ClipModel
+[32m[INFO][0m loaded completely;  235.84 MB loaded, full load: True
+[32m[INFO][0m CLIP/text encoder model load device: cpu, offload device: cpu, current: cpu, dtype: torch.float16
+[32m[INFO][0m Requested to load BaseModel
+[32m[INFO][0m loaded completely;  3278.81 MB loaded, full load: True
+  0%|          | 0/12 [00:00<?, ?it/s]  8%|▊         | 1/12 [00:19<03:30, 19.13s/it] 17%|█▋        | 2/12 [00:37<03:09, 18.95s/it] 25%|██▌       | 3/12 [00:56<02:50, 18.90s/it] 33%|███▎      | 4/12 [01:15<02:31, 18.93s/it] 42%|████▏     | 5/12 [01:34<02:12, 18.89s/it] 50%|█████     | 6/12 [01:53<01:53, 18.87s/it] 58%|█████▊    | 7/12 [02:12<01:34, 18.91s/it] 67%|██████▋   | 8/12 [02:31<01:15, 18.90s/it] 75%|███████▌  | 9/12 [02:50<00:56, 18.94s/it] 83%|████████▎ | 10/12 [03:09<00:37, 18.93s/it] 92%|█████████▏| 11/12 [03:28<00:18, 18.98s/it]100%|██████████| 12/12 [03:47<00:00, 18.99s/it]100%|██████████| 12/12 [03:47<00:00, 18.95s/it]
+[32m[INFO][0m Requested to load AutoencoderKL
+[32m[INFO][0m loaded completely;  319.11 MB loaded, full load: True
+[32m[INFO][0m [32mPrompt executed in 254.05 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/12 [00:00<?, ?it/s]  8%|▊         | 1/12 [00:18<03:27, 18.90s/it] 17%|█▋        | 2/12 [00:37<03:09, 18.96s/it] 25%|██▌       | 3/12 [00:56<02:49, 18.86s/it] 33%|███▎      | 4/12 [01:15<02:30, 18.87s/it] 42%|████▏     | 5/12 [01:34<02:12, 18.90s/it] 50%|█████     | 6/12 [01:53<01:53, 18.90s/it] 58%|█████▊    | 7/12 [02:12<01:34, 18.86s/it] 67%|██████▋   | 8/12 [02:30<01:15, 18.83s/it] 75%|███████▌  | 9/12 [02:49<00:56, 18.81s/it] 83%|████████▎ | 10/12 [03:08<00:37, 18.80s/it] 92%|█████████▏| 11/12 [03:27<00:18, 18.81s/it]100%|██████████| 12/12 [03:46<00:00, 18.86s/it]100%|██████████| 12/12 [03:46<00:00, 18.86s/it]
+[32m[INFO][0m [32mPrompt executed in 251.16 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/12 [00:00<?, ?it/s]  8%|▊         | 1/12 [00:18<03:27, 18.87s/it] 17%|█▋        | 2/12 [00:37<03:08, 18.87s/it] 25%|██▌       | 3/12 [00:56<02:50, 18.90s/it] 33%|███▎      | 4/12 [01:15<02:31, 18.91s/it] 42%|████▏     | 5/12 [01:34<02:12, 18.88s/it] 50%|█████     | 6/12 [01:53<01:53, 18.86s/it] 58%|█████▊    | 7/12 [02:12<01:34, 18.90s/it] 67%|██████▋   | 8/12 [02:31<01:15, 18.88s/it] 75%|███████▌  | 9/12 [02:49<00:56, 18.86s/it] 83%|████████▎ | 10/12 [03:08<00:37, 18.92s/it] 92%|█████████▏| 11/12 [03:27<00:18, 18.92s/it]100%|██████████| 12/12 [03:46<00:00, 18.96s/it]100%|██████████| 12/12 [03:46<00:00, 18.91s/it]
+[32m[INFO][0m [32mPrompt executed in 252.10 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/12 [00:00<?, ?it/s]  8%|▊         | 1/12 [00:19<03:31, 19.19s/it] 17%|█▋        | 2/12 [00:38<03:11, 19.19s/it] 25%|██▌       | 3/12 [00:57<02:51, 19.09s/it] 33%|███▎      | 4/12 [01:16<02:32, 19.06s/it] 42%|████▏     | 5/12 [01:35<02:13, 19.01s/it] 50%|█████     | 6/12 [01:54<01:54, 19.02s/it] 58%|█████▊    | 7/12 [02:13<01:34, 19.00s/it] 67%|██████▋   | 8/12 [02:32<01:16, 19.01s/it] 75%|███████▌  | 9/12 [02:51<00:57, 19.12s/it] 83%|████████▎ | 10/12 [03:10<00:38, 19.06s/it] 92%|█████████▏| 11/12 [03:29<00:19, 19.06s/it]100%|██████████| 12/12 [03:48<00:00, 18.99s/it]100%|██████████| 12/12 [03:48<00:00, 19.04s/it]
+[32m[INFO][0m [32mPrompt executed in 253.62 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/12 [00:00<?, ?it/s]  8%|▊         | 1/12 [00:18<03:28, 18.93s/it] 17%|█▋        | 2/12 [00:38<03:10, 19.10s/it] 25%|██▌       | 3/12 [00:57<02:51, 19.08s/it] 33%|███▎      | 4/12 [01:16<02:32, 19.06s/it] 42%|████▏     | 5/12 [01:35<02:13, 19.04s/it] 50%|█████     | 6/12 [01:54<01:54, 19.01s/it] 58%|█████▊    | 7/12 [02:13<01:34, 18.98s/it] 67%|██████▋   | 8/12 [02:32<01:15, 18.99s/it] 75%|███████▌  | 9/12 [02:51<00:56, 18.96s/it] 83%|████████▎ | 10/12 [03:09<00:37, 18.96s/it] 92%|█████████▏| 11/12 [03:28<00:18, 18.92s/it]100%|██████████| 12/12 [03:47<00:00, 18.91s/it]100%|██████████| 12/12 [03:47<00:00, 18.97s/it]
+[32m[INFO][0m [32mPrompt executed in 252.66 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/12 [00:00<?, ?it/s]  8%|▊         | 1/12 [00:18<03:28, 18.95s/it] 17%|█▋        | 2/12 [00:37<03:09, 18.92s/it] 25%|██▌       | 3/12 [00:56<02:50, 18.97s/it] 33%|███▎      | 4/12 [01:15<02:31, 18.95s/it] 42%|████▏     | 5/12 [01:34<02:12, 18.99s/it] 50%|█████     | 6/12 [01:53<01:54, 19.02s/it] 58%|█████▊    | 7/12 [02:12<01:34, 18.98s/it] 67%|██████▋   | 8/12 [02:31<01:16, 19.02s/it] 75%|███████▌  | 9/12 [02:50<00:56, 18.96s/it] 83%|████████▎ | 10/12 [03:09<00:38, 19.00s/it] 92%|█████████▏| 11/12 [03:28<00:19, 19.03s/it]100%|██████████| 12/12 [03:47<00:00, 18.98s/it]100%|██████████| 12/12 [03:47<00:00, 18.98s/it]
+[32m[INFO][0m [32mPrompt executed in 252.89 seconds[0m
