@@ -176,10 +176,6 @@ def cloud_run(cfg: dict) -> dict:
             publisher.go_live(cfg)
         except PermissionError as e:
             out["live"] = str(e)
-    if cfg["content"].get("kind") == "story":      # stories are written ahead of the slot that needs them
-        short = cfg["content"].get("stories_ahead", 3) - db.one("SELECT COUNT(*) n FROM reels WHERE state IN ('ready','scripted') AND is_test=0")["n"]
-        if short > 0:
-            out["written"] = len(content.make_scripts(cfg, min(short, 2)))
     stuck = db.one("SELECT 1 x FROM reels WHERE state IN ('uncertain','publishing')")
     if not stuck and not publisher.gates(cfg) and publisher.due_slot(cfg):
         if not db.one("SELECT 1 x FROM reels WHERE state IN ('ready','scripted') AND is_test=0"):
@@ -187,6 +183,10 @@ def cloud_run(cfg: dict) -> dict:
         if not db.one("SELECT 1 x FROM reels WHERE state='ready' AND is_test=0"):
             out["render"] = render_pending(cfg, test=False, limit=1)
     out["publish"] = publisher.tick(cfg) if secrets.get("ig_token") else {"did": "nothing", "why": "no token"}
+    if cfg["content"].get("kind") == "story":      # stories are written ahead of the slots that need them, after
+        short = cfg["content"].get("stories_ahead", 3) - db.one("SELECT COUNT(*) n FROM reels WHERE state IN ('ready','scripted') AND is_test=0")["n"]
+        if short > 0:                              # this slot's post is out, so that a slow writer never delays a Reel
+            out["written"] = len(content.make_scripts(cfg, min(short, 2)))
     out["blocked_by"], out["next_slot"] = publisher.gates(cfg), publisher.next_slot(cfg)
     return out
 
@@ -222,9 +222,9 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
 
     t0 = time.time()
     # 1. The plainest request there is, the same one as the quick-start example.
-    r = call("", "Explain how AI works in a few words", shape="bare", timeout=90)
+    r = call("", "Explain how AI works in a few words", shape="bare", timeout=90, tries=6)
     out["hello"] = {k: r[k] for k in ("status", "seconds", "model", "usage", "error")} | {"text": r["text"][:300]}
-    md += ["## 1. Does the key answer?", "", f"- HTTP {r['status']} in {r['seconds']} s, model reported: `{r['model']}`",
+    md += ["## 1. Does the key answer?", "", f"- HTTP {r['status']} in {r['seconds']} s after {r['tries']} tries (a 'high demand' answer is tried again), model reported: `{r['model']}`",
            f"- Answer: {r['text'][:300] or '(none)'}", f"- Tokens: {json.dumps(r['usage'])[:300]}"] + ([f"- Error: {r['error'][:500]}"] if r["error"] else [])
     if r["status"] != 200:
         md += ["", "**Stopped here:** the key or the model did not answer, so the rest was not tried."]
@@ -277,9 +277,9 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
     # 4. Three stories with the real instructions, and what the automatic checks say about each.
     time.sleep(PROBE_PAUSE)          # a fresh minute after the refusal above
     system, user = content.story_prompt(cfg, n=3)
-    r = call(system, user, shape=shape, timeout=300)
+    r = call(system, user, shape=shape, timeout=300, tries=5)
     out["stories"] = {"status": r["status"], "seconds": r["seconds"], "usage": r["usage"], "error": r["error"], "titles": [], "passed": 0}
-    md += ["", "## 4. Three stories written with the real instructions", "", f"- HTTP {r['status']} in {r['seconds']} s, tokens: {json.dumps(r['usage'])[:300]}"]
+    md += ["", "## 4. Three stories written with the real instructions", "", f"- HTTP {r['status']} in {r['seconds']} s after {r['tries']} tries, tokens: {json.dumps(r['usage'])[:300]}"]
     stories = []
     if r["status"] == 200 and r["text"]:
         try:

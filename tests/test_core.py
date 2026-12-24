@@ -335,7 +335,7 @@ def say(text, old=False):
 
 
 def gem(monkeypatch, *plan):
-    monkeypatch.setenv("FACTORY_GEMINI_KEY", "AQ.test-gemini-key-0123456789abcdef")
+    monkeypatch.setenv("FACTORY_GEMINI_KEY", "AQ.test-gemini-key-0123456789abcdef"); monkeypatch.setattr(llm, "BUSY_WAIT", 0)
     g = FakeGemini(*plan); monkeypatch.setattr(net, "request", g)
     return g
 
@@ -381,6 +381,17 @@ def test_gemini_rests_after_a_refusal_and_keeps_to_its_own_daily_limit(home, mon
     with pytest.raises(llm.LLMUnavailable, match="refused the key"):
         llm.ask_cloud(cfg, "S", "U")
     assert db.get("writer_blocked")["until"] > db.now()
+
+
+def test_gemini_tries_again_when_google_is_busy_and_does_not_count_those_tries(home, monkeypatch):
+    cfg = config.load(); cfg["writer"].update(enabled=True)
+    busy = (503, {"error": {"message": "gemini-4-hydrogen is currently experiencing high demand", "code": "service_unavailable"}})
+    g = gem(monkeypatch, busy, busy, (200, say('{"ok": true}')))
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"ok": True} and len(g.sent) == 3 and llm.writer_calls(cfg)[0] == 1
+    g.plan = [busy] * 3
+    with pytest.raises(llm.LLMUnavailable, match="503 after 3 tries"):      # still busy: the bundled stories are used this hour
+        llm.ask_cloud(cfg, "S", "U")
+    assert llm.writer_calls(cfg)[0] == 1 and not db.get("writer_blocked")    # nothing counted, and the next run may try again
 
 
 def test_writer_probe_reads_three_stories_and_tells_free_tier_from_paid(home, monkeypatch, tmp_path):

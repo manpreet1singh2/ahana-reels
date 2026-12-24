@@ -104,9 +104,16 @@ def loose_json(text: str) -> dict:
     return json.loads(t[a:b + 1])
 
 
-def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, shape: str = "full", thinking: str | None = None, timeout: int = 240) -> dict:
+BUSY_WAIT = 25      # seconds between tries when Google answers "high demand, try again later"
+
+
+def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, shape: str = "full", thinking: str | None = None, timeout: int = 240, tries: int = 3) -> dict:
     """One request to the Interactions API. Never raises for an HTTP error: returns
-    {"status", "text", "usage", "model", "shape", "seconds", "error"} and counts the request."""
+    {"status", "text", "usage", "model", "shape", "seconds", "error", "tries"}.
+
+    On the free tier the model is often "experiencing high demand" (503). That answer comes
+    back at once and uses none of the day's requests, so it is tried again a few times, a
+    little apart; only an answer from the model itself, or a refusal for quota, is counted."""
     w = cfg.get("writer") or {}
     model = w.get("model", "gemini-4-hydrogen")
     body: dict = {"model": model, "input": user, "store": False}
@@ -119,17 +126,27 @@ def gemini_call(cfg: dict, system: str, user: str, temperature: float = .95, sha
         if shape == "full":
             body["generation_config"]["temperature"] = temperature
             body["response_format"] = {"type": "text", "mime_type": "application/json"}
+    t0 = time.time()
+    out = {"status": 0, "text": "", "usage": {}, "model": model, "shape": shape, "seconds": 0.0, "error": "", "tries": 0}
+    for n in range(1, tries + 1):
+        out.update(tries=n, status=0, error="")
+        try:
+            r = net.request("POST", GEMINI_URL, timeout=timeout, json=body,
+                            headers={"Content-Type": "application/json", "x-goog-api-key": secrets.get("gemini_key") or ""})
+        except Exception as e:                      # a timeout or a dropped connection
+            out["error"] = secrets.redact(f"{type(e).__name__}: {e}")[:300]
+        else:
+            out["status"] = r.status_code
+            if r.status_code < 500:
+                break
+            out["error"] = secrets.redact(r.text)[:900]
+        if n < tries:
+            time.sleep(BUSY_WAIT)
+    out["seconds"] = round(time.time() - t0, 1)
+    if not out["status"] or out["status"] >= 500:
+        return out
     d = db.get("writer_calls") or {}
     db.put("writer_calls", {"day": _day(), "n": (d.get("n", 0) if d.get("day") == _day() else 0) + 1})
-    t0 = time.time()
-    out = {"status": 0, "text": "", "usage": {}, "model": model, "shape": shape, "seconds": 0.0, "error": ""}
-    try:
-        r = net.request("POST", GEMINI_URL, timeout=timeout, json=body,
-                        headers={"Content-Type": "application/json", "x-goog-api-key": secrets.get("gemini_key") or ""})
-    except Exception as e:                      # a timeout or a dropped connection
-        out.update(seconds=round(time.time() - t0, 1), error=secrets.redact(f"{type(e).__name__}: {e}")[:300])
-        return out
-    out.update(status=r.status_code, seconds=round(time.time() - t0, 1))
     try:
         j = r.json()
     except ValueError:
@@ -174,7 +191,7 @@ def gemini(cfg: dict, system: str, user: str, temperature: float = .95) -> tuple
         db.put("writer_blocked", {"until": (datetime.now(timezone.utc) + timedelta(hours=6)).isoformat(timespec="seconds"), "why": last["error"][:300]})
         raise LLMUnavailable(f"Gemini refused the key ({last['status']}): {last['error'][:200]}")
     if last["status"] != 200 or not last["text"]:
-        raise LLMUnavailable(f"Gemini answered {last['status'] or 'nothing'}: {last['error'][:200]}")
+        raise LLMUnavailable(f"Gemini answered {last['status'] or 'nothing'} after {last['tries']} tries: {last['error'][:200]}")
     db.put("writer_shape", last["shape"])
     try:
         return loose_json(last["text"]), last["model"]
