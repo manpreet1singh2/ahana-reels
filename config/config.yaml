@@ -110,6 +110,28 @@ comfyui:
   max_regenerations: 4         # attempts per scene when the face check fails
   face_threshold: 0.45         # cosine similarity to the locked face (0.363 is the model's own cut-off)
 
+photo:                         # the photo look: photoreal stills made by ComfyUI, one per shot of a story.
+                               # See docs/CLOUD_DEPLOY.md, "The photo look". Costs nothing: open models on GitHub's free machine.
+  enabled: false               # the "Photos" workflow makes sets for the coming stories. Off while the settings are being tested
+  live: false                  # posts use them. false = sets are made and stored, posts keep the drawn look
+  shots: shots_en.json         # what each scene shows, written per story; a story without an entry keeps the drawn look
+  checkpoint: realistic-vision-v6.safetensors   # Realistic Vision 6.0 B1 (Stable Diffusion 1.5, CreativeML OpenRAIL-M licence)
+  vae: vae-ft-mse-840000.safetensors
+  lcm_lora: lcm-lora-sd15.safetensors            # 6 steps instead of 30: what makes this possible without a graphics card
+  width: 640
+  height: 1152
+  steps: 6
+  guidance: 1.0                # 1 = the model runs once a step (twice above 1, so twice as slow)
+  style: ", cinematic lighting, 35mm photograph, film grain, natural skin texture, photorealistic"
+  retries: 1                   # a picture that should show a person's face and has none, or a different one, is made once more
+  same_face: 0.3               # how alike two pictures of the same person must be (0.363 is the face model's own "same person" line)
+  ahead: 8                     # keep sets ready for this many coming stories
+  minutes: 42                  # one Photos run works at most this long
+  seconds_per_photo: 90        # a first guess, until a run has timed its own
+  timeout_s: 900
+  fog: 0.6                     # how much of the drifting fog a photo gets (the drawn look has 1)
+  version: 1                   # change this to have every set made again
+
 schedule:
   timezone: Asia/Kolkata
   # One Reel every hour, day and night (the owner's choice, 24 December 2026). A run wakes a few

@@ -28,7 +28,7 @@ CKPT, VAE, LCM = "realistic-vision-v6.safetensors", "vae-ft-mse-840000.safetenso
 NEG = ("(deformed iris, deformed pupils, semi-realistic, cgi, 3d, render, sketch, cartoon, drawing, anime), text, watermark, cropped, "
        "out of frame, worst quality, low quality, jpeg artifacts, ugly, duplicate, mutilated, extra fingers, mutated hands, poorly drawn hands, "
        "poorly drawn face, mutation, deformed, blurry, bad anatomy, bad proportions, extra limbs, cloned face, disfigured, malformed limbs, "
-       "missing arms, missing legs, extra arms, extra legs, fused fingers, too many fingers, long neck, child, teenager")
+       "missing arms, missing legs, extra arms, extra legs, fused fingers, too many fingers, long neck, child, teenager, nude, nsfw, cleavage, bare legs, lingerie")
 TAIL = ", natural skin texture, film grain, photorealistic"
 MAA = "a 75 year old Indian woman with silver hair in a low bun, deep wrinkles, thin face, small red bindi, faded white cotton sari"
 DINU = "a 50 year old Indian postman with a thick grey moustache, short grey hair, khaki uniform shirt, canvas shoulder bag"
@@ -53,7 +53,7 @@ def call(path: str, data: dict | None = None, timeout: float = 60):
 
 
 def graph(prompt: str, w: int, h: int, steps: int, cfg: float, seed: int, *, lcm: bool = True, sampler: str = "lcm", scheduler: str = "sgm_uniform",
-          tome: float = 0.0, shrink: float = 0.0, hires: tuple | None = None, upscale: str | None = None, freeu: bool = False) -> dict:
+          tome: float = 0.0, shrink: float = 0.0, hires: tuple | None = None, upscale: str | None = None, freeu: bool = False, hyper: int = 0) -> dict:
     g = {"1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": CKPT}},
          "2": {"class_type": "VAELoader", "inputs": {"vae_name": VAE}},
          "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": prompt}},
@@ -68,6 +68,8 @@ def graph(prompt: str, w: int, h: int, steps: int, cfg: float, seed: int, *, lcm
         g["11"] = {"class_type": "FreeU_V2", "inputs": {"model": m, "b1": 1.3, "b2": 1.4, "s1": 0.9, "s2": 0.2}}; m = ["11", 0]
     if tome:
         g["12"] = {"class_type": "TomePatchModel", "inputs": {"model": m, "ratio": tome}}; m = ["12", 0]
+    if hyper:
+        g["19"] = {"class_type": "HyperTile", "inputs": {"model": m, "tile_size": hyper, "swap_size": 2, "max_depth": 0, "scale_depth": False}}; m = ["19", 0]
     base = m
     if shrink:
         g["13"] = {"class_type": "PatchModelAddDownscale", "inputs": {"model": m, "block_number": 3, "downscale_factor": shrink, "start_percent": 0.0, "end_percent": 0.35,
@@ -158,6 +160,30 @@ def face_table() -> list[str]:
     return lines
 
 
+# Second round: the same six pictures of one story under different settings, one setting a job.
+KAKA = "(an elderly Indian man, 70 years old:1.3), thin face, white hair, (bushy white moustache:1.2), weathered brown skin, faded khaki shirt, brown woollen shawl over his shoulders"
+SUDHA = "(a 28 year old Indian woman:1.3), long black hair in a single braid, small bindi, (mustard yellow cotton sari:1.2)"
+POST = "(a 50 year old Indian man, a postman:1.3), (thick grey moustache:1.2), short grey hair, khaki uniform shirt, canvas shoulder bag"
+OLDW = "(an elderly Indian woman, 75 years old:1.3), (silver hair in a low bun:1.2), deep wrinkles, thin face, small red bindi, (plain white cotton sari:1.2)"
+P.update({
+    "kaka_close": f"RAW photo, close-up portrait of {KAKA}, calm serious eyes, sitting by the rusted gate of an old village school, soft late afternoon light, shallow depth of field" + TAIL,
+    "sudha_medium": f"RAW photo, medium close-up of {SUDHA}, curious questioning look, standing outside an old abandoned village school with peeling yellow walls, soft late afternoon light, shallow depth of field" + TAIL,
+    "school_wide": "RAW photo, wide shot of an old abandoned single-storey village school building in north India, peeling yellow walls, broken windows, rusted iron gate, empty courtyard with dry leaves, late afternoon light, no people, 24mm photograph, film grain, photorealistic",
+    "bell_close": "RAW photo, close-up of an old brass school bell hanging from a wooden beam, a frayed rope below it, peeling yellow wall behind, late afternoon light, shallow depth of field, no people, 85mm photograph, film grain, photorealistic",
+    "postman_walk": f"RAW photo, {POST} pushing an old bicycle along a dusty village road at dusk, the charred ruin of a burnt house behind him, overcast sky, moody, 35mm photograph" + TAIL,
+    "oldwoman_close": f"RAW photo, close-up portrait of {OLDW}, gentle hopeful smile, moist eyes, sitting outdoors in soft evening light, shallow depth of field, 85mm" + TAIL,
+})
+SIX = ("kaka_close", "sudha_medium", "school_wide", "bell_close", "postman_walk", "oldwoman_close")
+SETS = {
+    "1": dict(size=(512, 896), steps=6, cfg=1.8, note="LCM 6 steps, guidance 1.8"),
+    "2": dict(size=(512, 896), steps=6, cfg=1.0, note="LCM 6 steps, guidance 1 (weights in the prompt only)"),
+    "3": dict(size=(448, 800), steps=5, cfg=1.5, note="448x800, LCM 5 steps, guidance 1.5"),
+    "4": dict(size=(512, 896), steps=14, cfg=5.0, note="no LCM: DPM++ 2M Karras 14 steps, guidance 5", kw=dict(lcm=False, sampler="dpmpp_2m", scheduler="karras"), only=("kaka_close", "sudha_medium", "postman_walk")),
+    "5": dict(size=(512, 896), steps=6, cfg=1.8, note="as set 1 with HyperTile 256", kw=dict(hyper=256)),
+    "6": dict(size=(512, 896), steps=8, cfg=2.5, note="LCM 8 steps, guidance 2.5", only=("kaka_close", "sudha_medium", "postman_walk", "oldwoman_close")),
+}
+
+
 def main() -> None:
     stats = json.loads(call("/system_stats"))
     t = time.time(); warm = None
@@ -167,28 +193,20 @@ def main() -> None:
     except Exception as e:
         print("warm-up failed:", e, flush=True)
         ROWS.append({"name": "warm-up", "error": f"{type(e).__name__}: {e}"})
-    if warm is not None:
+    st = SETS.get(os.environ.get("PROBE_SET", ""))
+    if warm is not None and st:
+        for i, k in enumerate(st.get("only", SIX)):
+            shot(f"S{os.environ['PROBE_SET']}-{k}", k, *st["size"], st["steps"], st["cfg"], seed=8101 + SIX.index(k), note=st["note"], **st.get("kw", {}))
+    elif warm is not None:
         A, B = (512, 896), (640, 1152)
         for k in ("woman_close", "gate_two", "postman_road", "letters_desk", "ruin_night"):
             shot(f"A-{k}", k, *A, 6, 1.0, note="LCM, 6 steps")
-        for k in ("woman_close", "gate_two", "postman_road", "letters_desk", "ruin_night"):
-            shot(f"B-{k}", k, *B, 6, 1.0, note="LCM, 6 steps")
-        for i, k in enumerate(("woman_gate", "woman_letters", "woman_window", "postman_close", "postman_desk")):   # the same two people again
-            shot(f"I-{k}", k, *A, 6, 1.0, seed=7101 + i, note="LCM, 6 steps; same character text, new scene")
-        for k in ("woman_close", "gate_two"):
-            shot(f"D-{k}", k, 448, 800, 5, 1.0, note="448x800, 5 steps, then 1.5x and 3 more steps", hires=(1.5, 3, .5))
-        for k in ("woman_close", "postman_road"):
-            shot(f"E-{k}", k, *B, 6, 1.0, note="as B with token merging 0.3", tome=.3)
-        shot("F-gate_two", "gate_two", *B, 6, 1.0, note="as B with deep shrink 2x", shrink=2.0)
-        shot("H-woman_close", "woman_close", *A, 6, 1.0, note="as A, then the 4x upscaler", upscale="realesr-general-x4v3.pth")
-        for k in ("woman_close", "gate_two"):
-            shot(f"C-{k}", k, *A, 8, 1.8, note="LCM, 8 steps, guidance 1.8 with the negative prompt")
-        shot("G-woman_close", "woman_close", *A, 20, 5.0, note="no LCM: DPM++ 2M Karras, 20 steps, guidance 5", lcm=False, sampler="dpmpp_2m", scheduler="karras")
     cpu = next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), "?")
     sysi = stats.get("system", {})
     lines = ["# ComfyUI on this machine (no graphics card)", "",
              f"- Processor: {cpu}, {os.cpu_count()} threads; memory {sysi.get('ram_total', 0) / 2**30:.1f} GB",
              f"- ComfyUI {sysi.get('comfyui_version')}, PyTorch {sysi.get('pytorch_version')}, Python {str(sysi.get('python_version', '')).split()[0]}",
+             f"- ComfyUI started with: {os.environ.get('COMFY_FLAGS', '(default flags)')}; test set: {os.environ.get('PROBE_SET', 'first round')}",
              f"- Loading the model and a first tiny picture: {warm} s", f"- Whole test: {(time.time() - T0) / 60:.1f} minutes", "",
              "| test | scene | size | steps | guidance | seconds | what |", "|---|---|---|---|---|---|---|"]
     for r in ROWS:

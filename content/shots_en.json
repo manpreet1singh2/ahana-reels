@@ -1,0 +1,468 @@
+{
+ "छुट्टी की घंटी": {
+  "cast": {
+   "sudha": "a 28 year old Indian woman, long black hair in a single braid, small bindi, simple mustard yellow cotton sari",
+   "kaka": "a 70 year old Indian man, thin, white hair, bushy white moustache, weathered brown face, faded khaki shirt, brown woollen shawl over his shoulders"
+  },
+  "shots": {
+   "a": "wide shot of an old abandoned single-storey village school building in north India, peeling yellow walls, broken windows, rusted iron gate, a brass bell hanging from the verandah roof, empty courtyard with dry leaves, late afternoon light, no people",
+   "b": "medium shot of {sudha} walking towards the rusted gate of an old abandoned village school, cloth bag on her shoulder, late afternoon light, seen from the side",
+   "c": "medium close-up of {sudha}, curious questioning look, standing outside an old abandoned village school with peeling yellow walls, soft late afternoon light, shallow depth of field",
+   "d": "close-up portrait of {kaka}, calm serious eyes, sitting by the rusted gate of an old village school, soft late afternoon light, shallow depth of field",
+   "e": "close-up of an old brass school bell hanging from a wooden beam, a frayed rope below it, peeling yellow wall behind, late afternoon light, shallow depth of field, no people",
+   "f": "a dark empty classroom in an abandoned village school at dusk, rows of dusty wooden benches, a blackboard, one bare bulb glowing on the ceiling, dust in the air, eerie, no people",
+   "g": "close-up portrait of {sudha}, eyes wide with sudden fear, standing outside an old abandoned village school at dusk, shallow depth of field",
+   "h": "close-up of {kaka} looking down in alarm at an old wrist watch on his thin wrist, dusk light, old village school wall behind, shallow depth of field",
+   "i": "wide shot of an old abandoned village school building at nightfall, dark sky, warm yellow light glowing in every window of the empty building, rusted gate in the foreground, thin mist, eerie, no people"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "c",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i"
+  ]
+ },
+ "दूसरी परछाईं": {
+  "cast": {
+   "bahadur": "a 35 year old Indian night watchman, short black hair, thick black moustache, dark blue security guard uniform, woollen muffler around his neck",
+   "sir": "a 62 year old Indian man, bald on top with grey hair at the sides, grey moustache, glasses, brown sweater vest over a white shirt"
+  },
+  "shots": {
+   "a": "{bahadur} walking down a long dark warehouse corridor at night holding a torch, stacked wooden crates along the walls, his long shadow thrown on the wall, seen from behind, eerie",
+   "b": "two long dark human shadows side by side on a rough concrete warehouse wall lit by a torch beam at night, stacked wooden crates, no people, eerie",
+   "c": "{sir} sitting behind an old wooden desk with ledgers and a steel cup of tea in a small cluttered warehouse office, morning daylight from a dusty window",
+   "d": "close-up portrait of {bahadur}, tired worried eyes, in a small warehouse office in the morning, daylight from a dusty window, shallow depth of field",
+   "e": "close-up portrait of {sir}, calm serious look, sitting in a small warehouse office, daylight from a dusty window, shallow depth of field",
+   "f": "a dark concrete staircase going down to a warehouse basement at night, lit by a single torch beam from above, a long human shadow lying across the steps, dust in the air, eerie, no people",
+   "g": "a collapsed basement ceiling in an old warehouse at night, broken concrete slabs and rubble on the floor, thick dust hanging in a torch beam, no people",
+   "h": "close-up portrait of {bahadur}, face lit from below by a torch, eyes wide with shock, dust in the air, dark warehouse behind him",
+   "i": "close-up of an old open duty register with ruled pages on a wooden desk, a wrinkled hand resting on the page, morning light from a window, shallow depth of field"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i"
+  ]
+ },
+ "रुकी हुई घड़ी": {
+  "cast": {
+   "kavita": "a 30 year old Indian woman, shoulder-length black hair, small gold earrings, plain maroon kurta, grey shawl",
+   "ghadi": "a 72 year old Indian watchmaker, thin, white hair, short white beard, round wire glasses, grey sweater"
+  },
+  "shots": {
+   "a": "{kavita} standing at the wooden counter of a tiny old watch repair shop in an Indian bazaar at evening, glass case of old watches, wall covered with clocks, warm tungsten bulb, seen from the side",
+   "c": "close-up portrait of {ghadi} looking through a watchmaker's loupe, bent over a workbench with tiny tools, warm lamp light, shallow depth of field",
+   "d": "medium close-up of {kavita}, puzzled look, standing at the counter of a tiny old watch repair shop, wall of clocks behind her, warm tungsten light, shallow depth of field",
+   "e": "close-up portrait of {ghadi}, gentle serious look, wall of old clocks behind him, warm tungsten light, shallow depth of field",
+   "f": "close-up portrait of {kavita}, startled look, eyes wide, warm tungsten light, wall of old clocks out of focus behind her",
+   "g": "close-up of a wrinkled old hand pulling open a small wooden drawer under a workbench, an old wrist watch with a leather strap lying inside on a folded cloth, warm lamp light, shallow depth of field",
+   "h": "close-up portrait of {ghadi}, warm kind smile, warm tungsten light, wall of old clocks behind him, shallow depth of field",
+   "i": "close-up of a young woman's hands holding two identical old wrist watches with leather straps side by side, warm lamp light, dark background, shallow depth of field",
+   "j": "medium close-up of {kavita} looking down at something in her cupped hands, tears in her eyes, soft smile, warm tungsten light, wall of old clocks out of focus behind her"
+  },
+  "scenes": [
+   "a",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "e",
+   "d",
+   "h",
+   "i",
+   "j"
+  ]
+ },
+ "बिजूका": {
+  "cast": {
+   "harya": "a 32 year old Indian farmer, lean, short black hair, stubble, checked cotton towel on his shoulder, faded white kurta",
+   "kaka": "a 68 year old Indian villager, white turban, long white moustache, deeply lined face, brown shawl"
+  },
+  "shots": {
+   "a": "wide shot of a scarecrow made of straw wearing an old shirt, with a clay pot for a head, standing in a green wheat field in an Indian village at dawn, thin mist, a small mud house in the distance, no people",
+   "b": "a straw scarecrow in an old shirt with a clay pot head standing beside an old stone well at the edge of a village field at dawn, mist, eerie, no people",
+   "c": "medium close-up of {harya}, worried look, standing on a village path beside a wheat field, morning light, shallow depth of field",
+   "d": "close-up portrait of {kaka}, grave knowing look, sitting on a rope cot under a tree in an Indian village, morning light, shallow depth of field",
+   "e": "{harya} lying awake on a rope cot inside a dark mud house at night, eyes open, a small oil lamp burning beside him, deep shadows",
+   "f": "a straw scarecrow in an old shirt with a clay pot head standing right in front of the wooden door of a mud house at night, moonlight, long shadow on the ground, courtyard wall behind, eerie, no people",
+   "g": "close-up portrait of {harya}, eyes wide, tears welling, looking up at something in the dark, moonlight on his face, night",
+   "h": "wide shot of a straw scarecrow with a clay pot head in the middle of a green wheat field at sunrise, a small mud house in the distance, golden light, mist, no people"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h"
+  ]
+ },
+ "बाहर से ताला": {
+  "cast": {
+   "raju": "a 30 year old Indian locksmith, short black hair, thin moustache, grey jacket over a checked shirt",
+   "amma": "an 80 year old Indian woman, white hair covered with the end of a plain white sari, deeply wrinkled gentle face"
+  },
+  "shots": {
+   "a": "{raju} sitting up on a cot in a tiny key-maker's stall at night, holding a mobile phone to his ear, sleepy and surprised, one bare bulb, bunches of keys hanging on the wall behind him",
+   "b": "the old wooden double door of an abandoned house in a narrow Indian lane at midnight, a big rusted iron padlock and chain on the outside, peeling paint, one dim street lamp, mist, no people",
+   "c": "close-up of a big rusted iron padlock and chain on an old wooden door, a thin dark gap between the two doors, dim street lamp light, night, shallow depth of field, no people",
+   "d": "medium shot of {raju} standing at an old wooden door at night, a small torch in his hand, looking at the door with a puzzled look, dim street lamp, mist",
+   "e": "inside a long abandoned room at night, furniture covered with white sheets, thick dust, cobwebs in the corners, a torch beam cutting through the dust, no people, eerie",
+   "f": "medium close-up of {raju} holding a torch, looking around a dark dusty room in fear, furniture under white sheets behind him, cobwebs",
+   "g": "an old framed black and white portrait photograph of {amma} hanging on a cracked wall, a dried marigold garland draped over the frame, lit by a torch beam, dust, cobwebs",
+   "h": "{raju} running out of an old house into a dark misty lane at night, looking back over his shoulder in terror, dim street lamp",
+   "j": "the old wooden double door of an abandoned house standing wide open at night, darkness inside, an open padlock hanging from the chain, dim street lamp, mist, no people"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "c",
+   "e",
+   "f",
+   "g",
+   "h",
+   "j"
+  ]
+ },
+ "ग्यारहवीं सवारी": {
+  "cast": {
+   "reena": "a 26 year old Indian woman, long black hair in a braid, green salwar kameez, cream shawl",
+   "mallah": "a 70 year old Indian boatman, lean, dark weathered skin, white stubble, faded white turban, old brown shawl"
+  },
+  "shots": {
+   "a": "wide shot of an old wooden ferry boat with a few adult passengers sitting on planks, crossing a wide calm Indian river at dusk, thick mist over the water, a boatman standing at the back with a long oar, muted colours",
+   "b": "medium shot of {mallah} standing at the back of a wooden boat holding a long oar, troubled frown, misty river at dusk behind him",
+   "c": "medium close-up of {reena} sitting in a wooden boat, looking up with a questioning look, misty river at dusk behind her, shallow depth of field",
+   "d": "close-up portrait of {mallah}, sad calm eyes, misty river at dusk behind him, shallow depth of field",
+   "k": "close-up portrait of {reena}, worried look, leaning forward, misty river at dusk behind her, shallow depth of field",
+   "e": "close-up portrait of {reena}, frightened look, eyes wide, mist around her, dusk",
+   "f": "the last wooden plank seat at the back of an old ferry boat, empty, a dark wet patch on the wood and a small puddle of water, thick mist over the river behind, dusk, no people, eerie",
+   "g": "wet bare footprints on the sand of a river bank at night leading away from a moored wooden boat towards a small hut with a lit window in the distance, mist, moonlight, no people"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "k",
+   "b",
+   "e",
+   "d",
+   "f",
+   "g"
+  ]
+ },
+ "आधी पढ़ी किताब": {
+  "cast": {
+   "shalini": "a 27 year old Indian woman, black hair tied in a bun, glasses with thin frames, pale blue cotton sari",
+   "kaka": "a 66 year old Indian man, grey hair, thick grey moustache, brown sleeveless jacket over a white kurta"
+  },
+  "shots": {
+   "a": "{shalini} standing behind a long wooden counter inside an old city library in India, tall dark wooden shelves full of worn books, a green desk lamp, dust in a shaft of evening light",
+   "b": "close-up of an old cloth-bound hardcover book lying alone on a worn wooden library counter, a yellowed card beside it, green lamp light, shallow depth of field, no people",
+   "c": "medium close-up of {shalini}, curious look, standing between tall wooden library shelves, warm lamp light, shallow depth of field",
+   "d": "close-up portrait of {kaka}, quiet serious look, tall shelves of old books behind him, warm lamp light, shallow depth of field",
+   "e": "close-up portrait of {shalini}, startled look, lips parted, tall shelves of old books out of focus behind her, warm lamp light",
+   "f": "a single empty wooden reading chair and table in a dark old library at night, an open book on the table under a small reading lamp, tall shelves in shadow, dust in the light, no people, eerie",
+   "g": "close-up of an open old book with yellowed pages, a faded red ribbon bookmark lying between the pages, warm lamp light, shallow depth of field, no people",
+   "h": "close-up of the last yellowed page of an old open book on a wooden counter, green lamp light, shallow depth of field, no people"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "c",
+   "d",
+   "h"
+  ]
+ },
+ "दीवार का निशान": {
+  "cast": {
+   "kishan": "a 34 year old Indian house painter, short black hair, stubble, paint-stained grey shirt, a cloth tied around his head",
+   "malkin": "a 78 year old Indian woman, silver hair in a bun, thin, pale wrinkled face, plain cream silk sari, pearl earrings"
+  },
+  "shots": {
+   "a": "{kishan} on a wooden ladder painting a tall wall with a roller inside a large room of an old mansion, peeling plaster, arched doorway, buckets of white paint, afternoon light from a tall window",
+   "b": "close-up of a small faded hand print in dark red pigment showing through fresh white paint on an old plaster wall, side light, shallow depth of field, no people",
+   "c": "medium close-up of {kishan}, uneasy look, holding a paint roller, standing in front of a freshly painted white wall in an old mansion, afternoon light",
+   "d": "close-up portrait of {malkin}, distant sad look, sitting in a carved wooden chair in a dim old mansion room, soft window light, shallow depth of field",
+   "e": "close-up portrait of {kishan}, confused frown, old mansion room behind him, soft window light, shallow depth of field",
+   "f": "{malkin} seen from behind, standing very close to a white wall in a dim old mansion room, one thin arm raised towards the wall, soft window light",
+   "g": "close-up of an old woman's thin wrinkled hand pressed flat against a white plaster wall, soft window light, shallow depth of field",
+   "h": "an empty dim room in an old mansion, a carved wooden chair standing empty, a white plaster wall with two small dark red hand prints side by side, dust in the window light, no people, eerie"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h"
+  ]
+ },
+ "रात का कॉलर": {
+  "cast": {
+   "tanya": "a 27 year old Indian woman, shoulder-length wavy black hair, blue knitted sweater, large black headphones around her neck"
+  },
+  "shots": {
+   "a": "{tanya} sitting alone at a radio studio desk at night, speaking into a large studio microphone, mixing console with small glowing lights, dark room, a single desk lamp",
+   "b": "close-up of a large studio microphone on a radio desk at night, a red light glowing behind it, a telephone handset lying beside it, dark background, shallow depth of field, no people",
+   "c": "close-up portrait of {tanya}, uneasy puzzled look, radio studio at night, glow of console lights on her face, shallow depth of field",
+   "d": "a cup of tea gone cold on a radio studio desk at night beside a mixing console, an open window with a moving curtain in the dark background, shallow depth of field, no people",
+   "e": "{tanya} turning around in her chair to look behind her in fear, an open window with a moving curtain in the dark radio studio behind her, night",
+   "f": "close-up portrait of {tanya}, frightened look, eyes wide, speaking into a studio microphone, radio studio at night, console lights",
+   "g": "a long dark office corridor at night, one flickering tube light, a glass door at the far end, the blurred dark figure of a man running away, eerie",
+   "h": "{tanya} leaning with her back against a closed door in a dark radio studio at night, hand on her chest, relief on her face",
+   "i": "close-up of an old office desk telephone with a small lit display on a radio studio desk at night, the handset lying off the hook, console lights behind, shallow depth of field, no people"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "b",
+   "g",
+   "h",
+   "i"
+  ]
+ },
+ "डाकिये की चिट्ठी": {
+  "cast": {
+   "raghu": "a 58 year old Indian postman, grey hair, grey moustache, tired kind face, khaki uniform shirt",
+   "master": "a 64 year old Indian man, bald, white moustache, thick black-framed glasses, white shirt and a grey sleeveless sweater"
+  },
+  "shots": {
+   "a": "{raghu} walking down a small-town Indian street in the early morning with a worn canvas mail bag on his shoulder, closed shop shutters, soft light, seen from the front",
+   "b": "close-up of a yellowed old envelope with an old postage stamp held in a man's weathered hand, a canvas mail bag below, soft window light, shallow depth of field",
+   "c": "close-up portrait of {raghu}, astonished look, inside a small Indian post office, wooden pigeonhole shelves behind him, soft window light",
+   "d": "medium shot of {master} sitting behind a wooden counter in a small Indian post office, looking up over his glasses, stacks of letters and a brass weighing scale, soft window light",
+   "e": "close-up of weathered hands unfolding an old letter on thin yellowed paper, soft window light, shallow depth of field",
+   "k": "medium close-up of {raghu} reading a letter held in both hands, serious, wooden post office shelves behind him, soft window light",
+   "g": "close-up portrait of {master}, puzzled look, wooden shelves of a post office behind him, soft window light",
+   "h": "an old empty canvas postman's mail bag hanging on a wooden peg on a whitewashed wall, soft evening light, no people",
+   "f": "close-up portrait of {raghu}, eyes brimming with tears, soft smile, soft window light, shallow depth of field",
+   "i": "the open wooden door of a small old house in an Indian town at dusk, warm light spilling out from inside, a brass bowl of rice pudding on a low table just inside, no people"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "k",
+   "g",
+   "h",
+   "f",
+   "i"
+  ]
+ },
+ "कल का अख़बार": {
+  "cast": {
+   "rohit": "a 26 year old Indian man, short black hair, clean shaven, glasses, grey hooded sweatshirt",
+   "kaka": "a 67 year old Indian man, white hair, white stubble, brown woollen cap, cream kurta with a dark shawl"
+  },
+  "shots": {
+   "a": "a small bare rented room in an old Indian building at night, a single bed, a suitcase, one bare bulb, an old wooden door, a folded newspaper lying on the floor just inside the door, no people",
+   "b": "close-up of {rohit} holding an open newspaper, frowning at it in disbelief, morning light from a window, small bare room behind him",
+   "c": "a busy Indian city street on a grey morning seen from above, traffic, a crowd of adults gathered around a newspaper stand, muted colours",
+   "d": "medium close-up of {rohit}, anxious look, holding a folded newspaper, standing in a dim old corridor with peeling walls, daylight from the far end",
+   "e": "close-up portrait of {kaka}, calm heavy look, standing in a dim old corridor with peeling walls, soft daylight from the side, shallow depth of field",
+   "f": "{rohit} sitting on the edge of a bed in a dark room at night, wide awake, staring at the door, one dim bulb",
+   "h": "a long empty dim corridor of an old Indian building at night, one bulb, closed doors on both sides, peeling walls, no people, eerie",
+   "i": "close-up of trembling hands holding a folded newspaper under a dim bulb at night, shallow depth of field",
+   "j": "close-up of a completely blank white newspaper page held in two hands under a dim bulb at night, dark room, shallow depth of field"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "d",
+   "e",
+   "f",
+   "h",
+   "i",
+   "j"
+  ]
+ },
+ "नाई का आईना": {
+  "cast": {
+   "vivek": "a 29 year old Indian man, short black hair, light stubble, checked red and black shirt",
+   "nai": "a 66 year old Indian barber, thin, grey hair neatly combed, grey moustache, white cotton shirt with rolled sleeves"
+  },
+  "shots": {
+   "a": "{vivek} sitting in an old barber chair with a white cloth around his neck in a small old Indian barber shop, a large old mirror in front of him, tube light, seen from the side",
+   "b": "an empty old wooden waiting bench against a peeling green wall in a small Indian barber shop, tube light, a folded newspaper on the bench, no people",
+   "c": "close-up portrait of {vivek} with shaving foam on his cheeks, a white cloth around his neck, uneasy look, old barber shop, shallow depth of field",
+   "d": "close-up portrait of {nai}, calm faint smile, old barber shop behind him, tube light, shallow depth of field",
+   "e": "close-up of old wrinkled hands wiping a straight razor on a white towel, barber shop counter with bottles and combs behind, tube light, shallow depth of field",
+   "f": "close-up portrait of {nai}, frozen, staring wide-eyed at something ahead of him, tube light, old barber shop, shallow depth of field",
+   "g": "a large old barber shop mirror with a tarnished frame reflecting an empty wooden waiting bench and a peeling green wall, bottles on the shelf below the mirror, tube light, no people, eerie",
+   "h": "close-up portrait of {vivek}, pale with terror, eyes wide, shaving foam on his cheeks, staring straight ahead, tube light",
+   "m": "an old barber shop mirror with a tarnished frame reflecting a wooden waiting bench where an adult man in a checked red and black shirt sits with his head lowered, his face in shadow, tube light, eerie"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "m"
+  ]
+ },
+ "तस्वीर में एक और": {
+  "cast": {
+   "suresh": "a 31 year old Indian security guard, short black hair, clean shaven, light blue uniform shirt, dark blue cap",
+   "baba": "a 69 year old Indian man, white hair, white beard, grey muffler, old dark blue guard's coat"
+  },
+  "shots": {
+   "a": "{suresh} standing with a torch in front of a very large old painting of a crowded Indian village fair in a heavy gilded frame, dim museum gallery at night, seen from behind",
+   "b": "close-up of a section of a large old oil painting showing a crowd of tiny painted figures at an Indian village fair, cracked varnish, lit by a torch beam, edge of a dark gilded frame",
+   "c": "close-up portrait of {suresh}, worried look, dim museum gallery at night, gilded picture frames in the dark behind him, torch light",
+   "d": "close-up portrait of {baba}, stern weary look, dim museum gallery at night, lit from the side by a torch, shallow depth of field",
+   "e": "medium shot of {baba} sitting on a wooden stool in a dim museum corridor at night, a steel flask beside him, gilded frames on the wall",
+   "f": "{suresh} leaning very close to a large old oil painting, shining a torch on one corner of it, his face tense, dim museum gallery at night",
+   "g": "close-up of the dark corner of an old oil painting where a small painted figure of a man in a guard's uniform stands at the edge of a painted crowd, cracked varnish, torch light",
+   "h": "{suresh} stepping backwards away from a large old painting in a dim museum gallery at night, fear on his face, torch in his hand",
+   "i": "close-up of a corner of an old oil painting of a crowd, an empty gap among the painted figures, cracked varnish, torch light, eerie"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "c",
+   "e",
+   "f",
+   "g",
+   "d",
+   "h",
+   "i"
+  ]
+ },
+ "गर्म कुर्सी": {
+  "cast": {
+   "deepak": "a 25 year old Indian man, curly black hair, thin moustache, faded maroon shirt",
+   "seth": "a 71 year old Indian man, round face, white hair, white moustache, gold-rimmed glasses, cream kurta and a brown waistcoat"
+  },
+  "shots": {
+   "a": "{deepak} walking between rows of worn red velvet seats in an empty old single-screen cinema hall after the show, dim house lights, dust in the projector beam",
+   "b": "close-up of one worn red velvet cinema seat in an empty row, a small brass number plate on its arm, dim warm light, shallow depth of field, no people",
+   "c": "medium close-up of {deepak}, puzzled look, standing in a small old cinema ticket office, rolls of tickets and an old cash box on the desk, one bulb",
+   "d": "close-up portrait of {seth}, soft sad smile, sitting in a small old cinema office, old film posters on the wall behind him, warm bulb light, shallow depth of field",
+   "e": "close-up portrait of {deepak}, surprised look, old film posters out of focus behind him, warm bulb light",
+   "f": "close-up of an old man's hand holding a single paper cinema ticket at a wooden ticket window, warm bulb light, shallow depth of field",
+   "g": "{seth} asleep in a red velvet seat in an empty old cinema hall, head resting back, a peaceful smile, the empty seat beside him, light from the screen on his face",
+   "h": "close-up of a young man's hand resting on the cushion of an empty worn red velvet cinema seat, dim warm light, shallow depth of field",
+   "i": "close-up of a single paper cinema ticket lying on an empty worn red velvet seat, dim warm light, shallow depth of field, no people"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "d",
+   "f",
+   "g",
+   "h",
+   "i"
+  ]
+ },
+ "सिलाई मशीन": {
+  "cast": {
+   "meera": "a 25 year old Indian woman, long black hair left open, small nose pin, yellow cotton kurta",
+   "maa": "a 56 year old Indian woman, grey-streaked hair in a bun, red bindi, green cotton sari"
+  },
+  "shots": {
+   "a": "a closed old wooden door at the end of a dark corridor in an old Indian family house at midnight, a thin line of warm light under the door, no people, eerie",
+   "b": "an old black hand-operated sewing machine covered with a dusty white cloth on a wooden table in a dim unused room, no people",
+   "c": "close-up portrait of {meera}, anxious look, morning light in an old Indian family house, shallow depth of field",
+   "d": "medium shot of {maa} in the kitchen of an old Indian house, turning from the stove with a doubtful look, a bunch of keys tied to the end of her sari, morning light",
+   "e": "close-up of an old black sewing machine with a piece of bright red silk cloth under its needle, half stitched, a spool of red thread, warm lamp light, shallow depth of field, no people",
+   "f": "{meera} holding up a half-stitched red silk blouse with both hands, looking at it in wonder, dim old room, window light",
+   "g": "close-up portrait of {maa}, eyes moist, a soft remembering smile, dim old room, window light, shallow depth of field",
+   "h": "an old Indian family house at night seen from the courtyard, marigold garlands hanging over the doorway, one lit window upstairs, quiet, no people",
+   "i": "a finished red silk bridal blouse with small gold buttons lying neatly folded beside an old black sewing machine on a wooden table, warm lamp light, no people",
+   "j": "close-up of a small old brass thimble lying beside an old black sewing machine on a wooden table, a young woman's fingers reaching to touch it, warm lamp light, shallow depth of field"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "j"
+  ]
+ },
+ "हाईवे की चाय": {
+  "cast": {
+   "balbir": "a 38 year old Indian truck driver, sturdy, black beard, maroon turban, brown jacket",
+   "chacha": "a 72 year old Indian man, thin, white stubble, woollen cap, old grey blanket around his shoulders"
+  },
+  "shots": {
+   "a": "a small roadside tea stall made of bamboo and tarpaulin glowing under a single lantern beside a dark empty highway at night, a truck parked nearby with its lights on, mist",
+   "b": "medium shot of {chacha} standing behind a small roadside tea stall at night, pouring tea from a kettle into a clay cup, lantern light on his face, steam rising, dark highway behind",
+   "c": "close-up portrait of {balbir}, tired curious look, lantern light, dark highway night behind him, shallow depth of field",
+   "d": "close-up portrait of {chacha}, calm knowing eyes, lantern light on his face, darkness behind, shallow depth of field",
+   "e": "medium close-up of {balbir}, frowning, undecided, standing beside the cab of a truck at night, lantern light",
+   "f": "an empty roadside spot beside a highway at dawn, an old weathered stone standing upright in the grass, thin mist, a truck parked behind, no people",
+   "g": "a broken washed-away road bridge over a flooded brown river at dawn, the road ending suddenly at the broken edge, mist, no people",
+   "h": "a roadside eatery beside an Indian highway in the morning, a 45 year old cook in an apron standing by a big steel kettle with a grave silent look, wooden cots and tables",
+   "i": "close-up of a clay cup of tea with steam rising from it, standing on the dashboard of a truck cab, morning light through the windshield, shallow depth of field, no people"
+  },
+  "scenes": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "d",
+   "f",
+   "g",
+   "h",
+   "i"
+  ]
+ }
+}

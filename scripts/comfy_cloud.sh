@@ -67,8 +67,9 @@ up() { curl -s -m 3 "http://127.0.0.1:$PORT/api/system_stats" >/dev/null 2>&1; }
 start() {
   if up; then echo "ComfyUI is already running"; return; fi
   cd "$APP"
+  # shellcheck disable=SC2086
   nohup "$PY" main.py --cpu --listen 127.0.0.1 --port "$PORT" --disable-auto-launch --offline --disable-all-custom-nodes \
-    --database-url "sqlite:///:memory:" > "$HOME_C/comfy.log" 2>&1 &
+    --database-url "sqlite:///:memory:" ${COMFY_FLAGS---use-pytorch-cross-attention} > "$HOME_C/comfy.log" 2>&1 &
   echo $! > "$HOME_C/comfy.pid"
   for i in $(seq 1 90); do
     sleep 2

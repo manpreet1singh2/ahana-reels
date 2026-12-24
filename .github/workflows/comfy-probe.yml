@@ -2,7 +2,7 @@ name: ComfyUI test
 
 # Tests ComfyUI on GitHub's free machine (no graphics card): how long one photo takes and what it
 # looks like. Posts nothing and never touches the factory's state. The photos and the report go
-# to the side branch "comfy-probe", which is replaced on every test.
+# to side branches "comfy-probe-<set>", which are replaced on every test.
 # Start it by changing .github/comfy-probe, or with "Run workflow".
 on:
   workflow_dispatch:
@@ -22,7 +22,13 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 58
+    strategy:
+      fail-fast: false
+      matrix:
+        set: ["1", "2", "3", "4", "5", "6"]    # one group of settings a job, side by side
     env:
+      PROBE_SET: ${{ matrix.set }}
+      COMFY_FLAGS: "--use-pytorch-cross-attention"
       PROBE_ONLY: ${{ inputs.only || '' }}
       FACTORY_MODELS: ${{ github.workspace }}/models
       COMFY_EXTRA_MODELS: "upscale_models/realesr-general-x4v3.pth|https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth|8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292"
@@ -60,8 +66,8 @@ jobs:
         run: |
           [ -d probe_out ] || exit 0
           cd probe_out
-          git init -q -b comfy-probe
+          git init -q -b comfy-probe-${{ matrix.set }}
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "ComfyUI test results $(date -u +%FT%RZ)"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" comfy-probe
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" comfy-probe-${{ matrix.set }}

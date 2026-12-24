@@ -1,0 +1,115 @@
+name: Photos
+
+# The photo look. Makes the photoreal stills for the stories that are coming up, with ComfyUI
+# (https://github.com/Comfy-Org/ComfyUI) on GitHub's free machine. That machine has no graphics
+# card, so a picture takes about a minute; this is why the pictures are made here, ahead of time,
+# and never while a post is waiting.
+#
+# Each story's set is stored as one zip file on the release "photo-stills". The posting run
+# fetches the set of the story it is about to post; a story without a set is posted in the
+# drawn look. This workflow posts nothing and never writes the factory's state.
+#
+# Started by the posting run when sets are missing, by itself while more are missing, with
+# "Run workflow", or by changing the file .github/photos-now.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/photos-now"]
+
+permissions:
+  contents: write     # to store the sets on the release
+  actions: write      # to start itself again while sets are missing
+
+concurrency:
+  group: photo-stills
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FACTORY_MODELS: ${{ github.workspace }}/models
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Python packages
+        run: |
+          for i in 1 2 3; do
+            timeout 300 pip install -q --retries 2 --timeout 20 -r requirements.txt && exit 0
+            sleep 10
+          done
+          exit 1
+      - name: What is stored and what is missing
+        id: need
+        run: |
+          mkdir -p data
+          if [ -f state/factory.db ]; then cp state/factory.db data/factory.db; fi   # a copy: nothing is written back
+          printf 'llm: {enabled: false}\nschedule: {engine: builtin}\n' > config/local.yaml
+          if ! gh release view photo-stills --json assets --jq '.assets[].name' > data/stills_have.txt 2>/dev/null; then
+            gh release create photo-stills --prerelease --title "Photo stills (working files)" \
+              --notes "Working files of the Reels factory: the photoreal stills of the stories that are coming up, one zip file a story. Made by the Photos workflow, fetched by the posting run, removed a few days after use. Nothing here needs attention."
+            : > data/stills_have.txt
+          fi
+          n=$(./factoryctl photo-need | tail -1)
+          echo "n=${n:-0}" >> "$GITHUB_OUTPUT"
+          echo "Sets stored: $(wc -l < data/stills_have.txt). Sets missing for the coming stories: ${n:-0}." | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache@v4
+        if: steps.need.outputs.n != '0'
+        with:
+          path: ~/comfy
+          key: comfy-cpu-v0.50.0-rv6-lcm-1
+      - uses: actions/cache@v4
+        if: steps.need.outputs.n != '0'
+        with:
+          path: models
+          key: models-kokoro-v1.0-sface-2021dec
+      - name: ComfyUI
+        if: steps.need.outputs.n != '0'
+        run: |
+          bash scripts/comfy_cloud.sh install
+          bash scripts/download_models.sh face
+          bash scripts/comfy_cloud.sh start
+      - name: Make the photos
+        id: make
+        if: steps.need.outputs.n != '0'
+        run: |
+          ./factoryctl photos > data/photos.json || { echo "The photo run stopped early."; bash scripts/comfy_cloud.sh log 40 || true; }
+          cat data/photos.json || true
+          made=0
+          for z in data/stills_out/*.zip; do
+            [ -f "$z" ] || continue
+            for i in 1 2 3; do gh release upload photo-stills "$z" --clobber && { made=$((made + 1)); break; }; sleep 10; done
+          done
+          echo "made=$made" >> "$GITHUB_OUTPUT"
+          echo "Sets made and stored in this run: $made." | tee -a "$GITHUB_STEP_SUMMARY"
+          bash scripts/comfy_cloud.sh stop || true
+      - name: Remove sets that are no longer needed
+        if: always()
+        continue-on-error: true
+        run: |
+          # A set is removed when its story is no longer among the coming ones and it is over two days old.
+          keep=$(./factoryctl photo-keys | cut -f1)
+          gh release view photo-stills --json assets --jq '.assets[] | [.name, .createdAt] | @tsv' | while IFS=$'\t' read -r name at; do
+            k=${name#stills-}; k=${k%.zip}
+            echo "$keep" | grep -qx "$k" && continue
+            age=$(( $(date +%s) - $(date -d "$at" +%s) ))
+            if [ "$age" -gt 172800 ]; then gh release delete-asset photo-stills "$name" -y && echo "removed $name"; fi
+          done
+      - name: Go on while sets are missing
+        if: steps.need.outputs.n != '0'
+        continue-on-error: true
+        run: |
+          # Only after a run that made something: a run that could make nothing must not start another.
+          [ "${{ steps.make.outputs.made }}" != "" ] && [ "${{ steps.make.outputs.made }}" != "0" ] || exit 0
+          gh release view photo-stills --json assets --jq '.assets[].name' > data/stills_have.txt
+          n=$(./factoryctl photo-need | tail -1)
+          if [ "${n:-0}" -gt 0 ]; then gh workflow run photos.yml --ref main && echo "Started the next Photos run: $n sets still missing." >> "$GITHUB_STEP_SUMMARY"; fi

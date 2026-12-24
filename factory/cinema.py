@@ -127,9 +127,14 @@ class Cinematic:
     """One AI still per scene with a moving camera and living air."""
     scores = "AI stills, one per scene"
 
-    def __init__(self, cfg, script, spans, env, seed, stills: list[Image.Image]):
-        self.sc, self.spans = script["scenes"], spans
-        self.stills = [fit_still(s) for s in stills]
+    def __init__(self, cfg, script, spans, env, seed, stills: list[Image.Image], fog: float = 1.0):
+        self.sc, self.spans, self.fog = script["scenes"], spans, fog
+        fitted: dict[int, np.ndarray] = {}          # a picture that comes back in a later scene is prepared once
+        self.stills = []
+        for s in stills:
+            if id(s) not in fitted:
+                fitted[id(s)] = fit_still(s)
+            self.stills.append(fitted[id(s)])
         self.air = Air(seed)
 
     def camera(self, k: int, u: float, t: float, fx: set, since: float) -> np.ndarray:
@@ -162,5 +167,5 @@ class Cinematic:
         u = min(1.0, max(0.0, since / max(.01, sp["t1"] - sp["t0"])))
         s = self.sc[k]; fx = set(s.get("fx") or ())
         f = self.camera(k, u, t, fx, since)
-        fog = s.get("fog", .62 if s.get("setting") in OUTDOOR else .26)
+        fog = s.get("fog", .62 if s.get("setting") in OUTDOOR else .26) * self.fog
         return self.air.apply(f, t, i, fog, fx, since)

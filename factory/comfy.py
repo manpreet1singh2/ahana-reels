@@ -45,13 +45,13 @@ def upload(cfg: dict, img: np.ndarray, name: str) -> str:
     return r.json()["name"]
 
 
-def run(cfg: dict, wf: dict) -> list[np.ndarray]:
+def run(cfg: dict, wf: dict, timeout: float | None = None) -> list[np.ndarray]:
     r = net.request("POST", _url(cfg, "/prompt"), json={"prompt": wf, "client_id": uuid.uuid4().hex}, timeout=60)
     body = r.json()
     if r.status_code != 200 or body.get("node_errors"):
         raise ComfyError("workflow rejected (missing model or node?): " + json.dumps(body.get("node_errors") or body.get("error"))[:700])
     pid, t0, misses = body["prompt_id"], time.time(), 0
-    while time.time() - t0 < cfg["comfyui"]["timeout_s"]:
+    while time.time() - t0 < (timeout or cfg["comfyui"]["timeout_s"]):
         time.sleep(1.0)
         try:
             h = net.request("GET", _url(cfg, f"/history/{pid}"), timeout=30).json().get(pid)
@@ -118,3 +118,41 @@ def motion(cfg: dict, prompt: str, seed: int, start: np.ndarray) -> list[np.ndar
     c = cfg["comfyui"]
     _node(wf, "SIZE")["length"] = c["motion_frames"]
     return _sized(cfg, wf, c["motion_width"], c["motion_height"], lambda *_: None)
+
+
+# ------------------------------------------------------- photos on a processor
+NEGATIVE = ("(deformed iris, deformed pupils, semi-realistic, cgi, 3d, render, sketch, cartoon, drawing, anime), text, watermark, cropped, out of frame, "
+            "worst quality, low quality, jpeg artifacts, ugly, duplicate, mutilated, extra fingers, mutated hands, poorly drawn hands, poorly drawn face, "
+            "mutation, deformed, blurry, bad anatomy, bad proportions, extra limbs, cloned face, disfigured, malformed limbs, missing arms, missing legs, "
+            "extra arms, extra legs, fused fingers, too many fingers, long neck, child, teenager, nude, nsfw, cleavage, bare legs, lingerie")
+
+
+def photo_graph(c: dict, prompt: str, seed: int) -> dict:
+    """Stable Diffusion 1.5 with the LCM LoRA: a photo in a handful of steps instead of thirty,
+    which is what makes it possible without a graphics card. `hires` = [scale, steps, strength]
+    adds a second pass on the enlarged picture. The negative prompt only counts when guidance
+    is above 1 (at 1 the model is run once a step, not twice)."""
+    ks = lambda model, latent, n, denoise: {"class_type": "KSampler", "inputs": {
+        "model": model, "seed": seed, "steps": n, "cfg": float(c.get("guidance", 1.0)), "sampler_name": "lcm", "scheduler": c.get("scheduler", "sgm_uniform"),
+        "positive": ["5", 0], "negative": ["6", 0], "latent_image": latent, "denoise": denoise}}
+    g = {"1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": c["checkpoint"]}},
+         "2": {"class_type": "VAELoader", "inputs": {"vae_name": c["vae"]}},
+         "3": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": c["lcm_lora"], "strength_model": 1.0}},
+         "4": {"class_type": "ModelSamplingDiscrete", "inputs": {"model": ["3", 0], "sampling": "lcm", "zsnr": False}},
+         "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": prompt}},
+         "6": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": NEGATIVE}},
+         "7": {"class_type": "EmptyLatentImage", "inputs": {"width": int(c["width"]), "height": int(c["height"]), "batch_size": 1}},
+         "8": ks(["4", 0], ["7", 0], int(c["steps"]), 1.0)}
+    last = ["8", 0]
+    if c.get("hires"):
+        scale, steps, strength = c["hires"]
+        g["11"] = {"class_type": "LatentUpscaleBy", "inputs": {"samples": last, "upscale_method": "bislerp", "scale_by": float(scale)}}
+        g["12"] = ks(["4", 0], ["11", 0], int(steps), float(strength)); last = ["12", 0]
+    g["9"] = {"class_type": "VAEDecode", "inputs": {"samples": last, "vae": ["2", 0]}}
+    g["10"] = {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": "factory_photo"}}
+    return g
+
+
+def photo(cfg: dict, prompt: str, seed: int) -> np.ndarray:
+    c = cfg["photo"]
+    return run(cfg, photo_graph(c, prompt, seed), timeout=float(c.get("timeout_s", 900)))[0]

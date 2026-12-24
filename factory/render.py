@@ -318,7 +318,21 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
     who_at = lambda t: next((s.get("who") for s, sp in zip(scenes, spans) if sp["t0"] <= t < sp["t1"]), None)
     said = caps[-1]["t1"]            # the story's last word; the closing card follows it
     n = int(np.ceil(len(a) / voice.SR * FPS)); seed = int(rid[-7:], 16)
-    src = SOURCES[cfg["renderer"]](cfg, script, spans, voice.envelope(a, FPS, n), seed)
+    src = None
+    if story:
+        # The photo look: photoreal stills made ahead of time by ComfyUI. Used only when it is
+        # switched on for posts and this story's whole set is on this machine; a missing or bad
+        # set never costs a post, because the drawn look is always there.
+        try:
+            from . import photo
+            pics = photo.stills(cfg, script)
+            if pics:
+                src = cinema.Cinematic(cfg, script, spans, None, seed, pics, fog=cfg["photo"].get("fog", 1.0))
+        except Exception as e:
+            src = None; db.log("render", f"the photos could not be used ({type(e).__name__}: {e}); drawn look instead", "warn", rid)
+    look = "photo" if src else cfg["renderer"]
+    if src is None:
+        src = SOURCES[cfg["renderer"]](cfg, script, spans, voice.envelope(a, FPS, n), seed)
     _wav(work / "voice.wav", a)
     if cfg["music"]["enabled"]:
         _wav(work / "music.wav", music.dark(len(a) / voice.SR, rid, hits=(0.0, spans[-1]["t0"])) if story else music.make(len(a) / voice.SR, rid))
@@ -397,7 +411,7 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
         except subprocess.CalledProcessError as e:
             ts = None; db.log("render", f"the Story teaser could not be cut: {e}", "warn", rid)
         report["teaser"] = str(ts) if ts else None
-    report["identity"] = {"renderer": cfg["renderer"], "face_scores": getattr(src, "scores", "same drawing, exact"), "pitch_hz": round(voice.pitch(a), 1)}
+    report["identity"] = {"renderer": look, "face_scores": getattr(src, "scores", "same drawing, exact"), "pitch_hz": round(voice.pitch(a), 1)}
     ref = identity.locked()["voice"]["pitch_hz"]
     if not story and abs(report["identity"]["pitch_hz"] / ref - 1) > .15:   # a story has several voices by design
         report["problems"].append(f"voice pitch {report['identity']['pitch_hz']} Hz is far from the locked {ref} Hz")
@@ -419,7 +433,7 @@ def render_reel(cfg: dict, rid: str) -> bool:
         db.update_reel(rid, state="scripted" if again else "failed", error=f"{type(e).__name__}: {e}")
         db.log("render", f"{type(e).__name__}: {e}", "error", rid)
         return False
-    db.update_reel(rid, state="ready" if rep["ok"] else "rejected", video_path=str(out), cover_path=str(cover),
+    db.update_reel(rid, state="ready" if rep["ok"] else "rejected", video_path=str(out), cover_path=str(cover), renderer=rep["identity"]["renderer"],
                    qa=json.dumps(rep), error=None if rep["ok"] else "; ".join(rep["problems"]))
     db.log("qa", "passed" if rep["ok"] else "; ".join(rep["problems"]), "info" if rep["ok"] else "error", rid)
     import shutil

@@ -140,3 +140,45 @@ and later 31 requests within a minute were all accepted. Gemma 4, which has no p
 and refused or timed out on story-sized ones. The code stays (`provider: gemini`): models that can be billed are asked
 only with `billable_ok: true` and after a daily check that the key is still held to the free tier's limits.
 
+
+
+## The photo look (ComfyUI)
+
+Stories can be shown as photoreal stills instead of the drawn look: one photo per shot, a slow
+camera on it, the same voices, subtitles and music as before. The photos are made by
+[ComfyUI](https://github.com/Comfy-Org/ComfyUI) with open models, on GitHub's free machine.
+No key, no account, no payment: ComfyUI is started with `--offline`, which also leaves out its
+paid partner nodes, and it is only ever reached on the machine it runs on.
+
+What it is and is not:
+
+- The machine has no graphics card, so ComfyUI runs on the processor. That rules out the large
+  models and all video models. What fits is Stable Diffusion 1.5 (the Realistic Vision 6.0 B1
+  model) with the LCM LoRA, which needs 6 steps instead of 30: about a minute a photo.
+- The people in the photos do not move or speak. It is photos with camera movement, not filmed
+  video. Moving people need a graphics card, which nothing free offers at one Reel an hour.
+- A face stays "the same kind of person" from shot to shot (same age, hair, clothes, written
+  word for word in every prompt), not guaranteed identical. Dialogue shots reuse the same photo
+  of a speaker, as a film cuts back to the same camera position, which keeps that face exact.
+- Every person is written as an adult with an age; no child is ever asked for.
+
+How it runs:
+
+1. `content/shots_en.json` says, per story, how each person looks and what each scene shows.
+   It is written by hand, like the stories. A story without an entry keeps the drawn look.
+2. The **Photos** workflow (`.github/workflows/photos.yml`) makes the sets for the next
+   `photo.ahead` stories, at most `photo.minutes` a run, and stores each story's set as one zip
+   file on the release `photo-stills`. It starts itself again while sets are missing, and the
+   posting run starts it whenever a coming story has none.
+3. The posting run fetches the set of the story it is about to post. With `photo.live: true`
+   the Reel is made from the photos; if the set is missing or anything is wrong with it, the
+   Reel is made in the drawn look. A post never waits for a photo.
+
+Switches in `config/config.yaml`, section `photo`: `enabled` (make sets), `live` (use them in
+posts), `version` (raise it to have every set made again). To go back to the drawn look, set
+`live: false`.
+
+Not used, and why: the NVIDIA API key (build.nvidia.com). Its free access is a trial for
+testing and evaluation; NVIDIA's trial terms do not allow production use or giving the generated
+content to others, so nothing made with it may be posted.
+\n

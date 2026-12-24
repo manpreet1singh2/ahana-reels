@@ -684,6 +684,14 @@ def status_markdown(cfg: dict) -> str:
     st: dict = {}
     for r in db.q("SELECT v FROM kv WHERE k LIKE 'story:%'"):
         k = json.loads(r["v"]).get("state", "?"); st[k] = st.get(k, 0) + 1
+    look = ""
+    pc = cfg.get("photo") or {}
+    if pc.get("enabled"):
+        from . import photo
+        with_photos = db.one("SELECT COUNT(*) n FROM reels WHERE is_test=0 AND state='published' AND renderer='photo'")["n"]
+        described = len(photo.keys(cfg))
+        look = (f"- **Photo look (ComfyUI):** {'on for posts' if pc.get('live') else 'being prepared, posts keep the drawn look'}; "
+                f"{with_photos} Reels posted with photos so far; shot lists written for {described} of the next {pc.get('ahead', 8)} stories")
     return "\n".join([
         "# Reels Factory status", "", f"Updated {db.now()} UTC", "",
         f"- **Posting:** {'LIVE' if not g else 'not posting: ' + '; '.join(g)}",
@@ -691,6 +699,7 @@ def status_markdown(cfg: dict) -> str:
         f"- **Published:** {n.get('published', 0)}  |  **Queued:** {n.get('scripted', 0) + n.get('ready', 0)}  |  **Failed:** {n.get('failed', 0) + n.get('rejected', 0)}  |  **Checking with Instagram:** {n.get('uncertain', 0)}",
         *([f"- **Stories left to post:** {left} (about {left / max(1, cfg['schedule']['max_per_day']):.0f} days at {cfg['schedule']['max_per_day']} a day)"] if left is not None else []),
         *([writer] if writer else []),
+        *([look] if look else []),
         f"- **Story teasers:** {st.get('published', 0)} posted" + (f", {st.get('failed', 0) + st.get('unknown', 0)} not posted" if st.get('failed') or st.get('unknown') else ""),
         f"- **Paid expenditure:** Rs {spent:g}", "", "## Reels", "", "| Title | State | Published (UTC) | Link / error |", "|---|---|---|---|",
         *[f"| {r['title']} | {r['state']} | {r['published_at'] or ''} | {r['permalink'] or (r['error'] or '')[:80]} |" for r in rows],
