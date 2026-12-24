@@ -993,7 +993,16 @@ def test_photo_sets_are_made_stored_fetched_and_used(home, monkeypatch):
         return np.full((896, 512, 3), len(asked) * 9 % 250, np.uint8)
     assert photo.stills(cfg, story) is None                                    # nothing made yet
     r = photo.make(cfg, story, None, still)
-    assert r["done"] and r["made"] == len(pl["shots"]) == len(asked) and len({s for _, s in asked}) == len(asked) and r["file"] == photo.name(pl)
+    assert r["done"] and r["made"] == len(pl["shots"]) == len(asked) and len(set(asked)) == len(asked) and r["file"] == photo.name(pl)
+    for who in set(pl["who"].values()):                                        # one person's portraits all start from the same noise ...
+        assert len({pl["shots"][sid]["seed"] for sid, w in pl["who"].items() if w == who}) == 1
+    rest = [x["seed"] for sid, x in pl["shots"].items() if sid not in pl["who"]]
+    assert len(set(rest)) == len(rest)                                         # ... every other picture from its own
+    look = SHOTS[story["title"]]["cast"]
+    for key, text in look.items():                                             # who the person is carries weight in the prompt
+        head = text.split(", ")[0]
+        assert any(f"({head}:1.3)" in x["prompt"] for x in pl["shots"].values()), key
+    assert photo._look("a 30 year old Indian woman, red kurta").endswith("(modest fully covered clothing:1.2)") and "modest" not in photo._look("a 60 year old Indian man, grey shawl")
     assert photo.make(cfg, story, None, still)["done"] and len(asked) == len(pl["shots"])   # a second call makes nothing again
     pics = photo.stills(cfg, story)
     assert len(pics) == len(story["scenes"]) and pics[0].size == (512, 896)
@@ -1061,6 +1070,12 @@ def test_a_photo_run_keeps_to_its_time_and_takes_the_nearest_story_first(home, m
     r2 = photo.run(cfg, 6000, {photo.name(want[0])}, still)                     # the next run: the stored one is skipped, the unfinished one is finished
     assert r2["wanted"] == len(order) - 1 and r2["made"] == len(order) - 1 and r2["stories"][0]["title"] == order[1]
     assert photo.missing(cfg, {photo.name(pl) for pl in want}) == []
+    jobs = photo.jobs(cfg, set(), 3)                                            # the missing sets dealt out to jobs: every story once, nearest first
+    assert len(jobs) == min(3, len(want)) and jobs[0]["stories"].split(",")[0] == want[0]["story"]
+    assert sorted(k for j in jobs for k in j["stories"].split(",")) == sorted(pl["story"] for pl in want)
+    assert len(photo.jobs(cfg, set(), 99)) == len(want) and photo.jobs(cfg, {photo.name(pl) for pl in want}, 5) == []
+    mine = jobs[1]["stories"].split(",")
+    assert [pl["story"] for pl in photo.missing(cfg, set(), only=mine)] == mine and photo.missing(cfg, set(), only=["nope"]) == []
     halves = [photo.missing(cfg, set(), (i, 2)) for i in (0, 1)]                # two runs side by side never take the same story
     assert len(halves[0]) + len(halves[1]) == len(order) and not {pl["title"] for pl in halves[0]} & {pl["title"] for pl in halves[1]}
     old = f"stills-{want[0]['story']}-{'0' * 12}.zip"                           # an older set of a story that is made again is fetched for its unchanged pictures
@@ -1104,6 +1119,24 @@ def test_the_photo_workflow_is_a_plain_lcm_graph_with_free_local_nodes_only():
     assert cfg["photo"]["review"] is True                                      # nothing goes into a post unseen
 
 
+def test_headlines_come_through_the_guard_and_sensitive_ones_are_left_out(home, monkeypatch):
+    from factory import trends
+    rss = ("<rss><channel><item><title>शहर में पुराने सिनेमा हॉल का परदा फिर उठा - Some Paper</title></item>"
+           "<item><title>सड़क हादसे में तीन लोगों की मौत</title></item><item><title>Minister speaks on the election result</title></item>"
+           "<item><title>रात भर बिजली गुल रही, लोग छतों पर सोए</title></item><item><title>रात भर बिजली गुल रही, लोग छतों पर सोए</title></item></channel></rss>")
+    asked = []
+
+    class R:
+        status_code, content = 200, rss.encode()
+    monkeypatch.setattr(net, "request", lambda m, u, **kw: asked.append(u) or R)
+    cfg = config.load(); cfg["writer"]["trend_feeds"] = ["https://feeds.bbci.co.uk/hindi/rss.xml"]
+    assert trends.headlines(cfg) == ["शहर में पुराने सिनेमा हॉल का परदा फिर उठा", "रात भर बिजली गुल रही, लोग छतों पर सोए"] and len(asked) == 1
+    for u in config.load()["writer"]["trend_feeds"]:
+        net.check(u)                                                            # every feed in the config is on the free list
+    R.status_code = 302
+    assert trends.headlines(cfg) == []                                          # a redirect is not followed
+
+
 def test_plot_maker_continues_after_the_ready_made_plots(home, monkeypatch):
     from factory import content, llm, trends
     cfg = config.load(); cfg["writer"].update(make_plots=True, plots="plots_en.json")
@@ -1111,7 +1144,7 @@ def test_plot_maker_continues_after_the_ready_made_plots(home, monkeypatch):
     db.put("plots", {"i": n, "tries": 0})
     monkeypatch.setattr(trends, "headlines", lambda c, limit=12: ["बिजली गुल रही"])
     good = "HOOK: a bell. CHARACTERS: a man. CLUE: a key. ENDING: it was his."
-    monkeypatch.setattr(llm, "ask_judge", lambda c, s, u: ({"plots": [good, "no parts", good + " 2"]}, "m"))
+    monkeypatch.setattr(llm, "ask_plots", lambda c, s, u: ({"plots": [good, "no parts", good + " 2"]}, "m"))
     i, text = content.next_plot(cfg)
     assert i == n and text == good
     content.plot_done(i, True)

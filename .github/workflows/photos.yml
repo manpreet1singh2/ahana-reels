@@ -11,7 +11,7 @@ name: Photos
 # This workflow posts nothing and never writes the factory's state.
 #
 # Started with "Run workflow" or by changing the file .github/photos-now; it starts itself again
-# while sets are missing and the last run made some.
+# while sets are missing and the last run made some. The steps are in scripts/photos_ci.sh.
 on:
   workflow_dispatch:
   push:
@@ -29,18 +29,15 @@ concurrency:
 env:
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
-  SHARDS: 8
 
 jobs:
-  photos:
+  plan:
+    # What is stored, what is missing, and which job makes which stories.
     runs-on: ubuntu-latest
-    timeout-minutes: 80
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]    # every job takes every eighth story that still needs a set
-    env:
-      FACTORY_MODELS: ${{ github.workspace }}/models
+    timeout-minutes: 20
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+      n: ${{ steps.plan.outputs.n }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,72 +46,76 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Python packages
-        run: |
-          for i in 1 2 3; do
-            timeout 300 pip install -q --retries 2 --timeout 20 -r requirements.txt && exit 0
-            sleep 10
-          done
-          exit 1
+      - name: Runner image
+        id: img
+        run: echo "v=${ImageOS:-linux}-${ImageVersion:-0}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/debs
+          key: debs-ffmpeg-${{ steps.img.outputs.v }}
+          restore-keys: debs-ffmpeg-
+      - name: Set up
+        run: bash scripts/photos_ci.sh setup
       - name: What is stored and what is missing
-        id: need
-        run: |
-          mkdir -p data
-          if [ -f state/factory.db ]; then cp state/factory.db data/factory.db; fi   # a copy: nothing is written back
-          printf 'llm: {enabled: false}\nschedule: {engine: builtin}\n' > config/local.yaml
-          for i in 1 2 3; do
-            gh release view photo-stills --json assets --jq '.assets[].name' > data/stills_have.txt 2>/dev/null && break
-            # No such release yet: the first job to get here makes it, the others find it on their next try.
-            gh release create photo-stills --prerelease --title "Photo stills (working files)" \
-              --notes "Working files of the Reels factory: the photoreal stills of the stories that are coming up, one zip file a story. Made by the Photos workflow, fetched by the posting run, removed a few days after use. Nothing here needs attention." >/dev/null 2>&1 || true
-            : > data/stills_have.txt; sleep $((5 + ${{ matrix.shard }} * 2))
-          done
-          n=$(./factoryctl photo-need --shard "${{ matrix.shard }}/$SHARDS" | tail -1)
-          echo "n=${n:-0}" >> "$GITHUB_OUTPUT"
-          echo "Job ${{ matrix.shard }}: $(wc -l < data/stills_have.txt) sets stored, ${n:-0} for this job to make." | tee -a "$GITHUB_STEP_SUMMARY"
+        id: plan
+        run: bash scripts/photos_ci.sh plan 14
+
+  photos:
+    needs: plan
+    if: needs.plan.outputs.n != '0'
+    name: photos ${{ matrix.job.job }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}    # every job is told its own stories
+    env:
+      FACTORY_MODELS: ${{ github.workspace }}/models
+      STORIES: ${{ matrix.job.stories }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Runner image
+        id: img
+        run: echo "v=${ImageOS:-linux}-${ImageVersion:-0}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/debs
+          key: debs-ffmpeg-${{ steps.img.outputs.v }}
+          restore-keys: debs-ffmpeg-
+      - name: Set up
+        run: bash scripts/photos_ci.sh setup
       - uses: actions/cache@v4
-        if: steps.need.outputs.n != '0'
         with:
           path: ~/comfy
           key: comfy-cpu-v0.50.0-rv6-lcm-1
       - uses: actions/cache@v4
-        if: steps.need.outputs.n != '0'
         with:
           path: models
           key: models-kokoro-v1.0-sface-2021dec
       - name: ComfyUI
-        if: steps.need.outputs.n != '0'
         run: |
           bash scripts/comfy_cloud.sh install
           bash scripts/download_models.sh face
           bash scripts/comfy_cloud.sh start
       - name: Make the photos
-        if: steps.need.outputs.n != '0'
-        run: |
-          # Pictures that have not changed since an earlier set of the same story are kept.
-          ./factoryctl photo-reuse --shard "${{ matrix.shard }}/$SHARDS" | while read -r f; do
-            [ -n "$f" ] || continue
-            timeout 90 gh release download photo-stills -p "$f" -D data/stills_in --clobber && ./factoryctl photo-unpack "data/stills_in/$f" > /dev/null || true
-          done
-          ./factoryctl photos --shard "${{ matrix.shard }}/$SHARDS" > data/photos.json || { echo "The photo run stopped early."; bash scripts/comfy_cloud.sh log 40 || true; }
-          cat data/photos.json || true
-          made=0
-          for z in data/stills_out/*.zip; do
-            [ -f "$z" ] || continue
-            for i in 1 2 3; do gh release upload photo-stills "$z" --clobber && { made=$((made + 1)); break; }; sleep 10; done
-            # An older set of the same story is not needed any more.
-            s=$(basename "$z" | cut -d- -f2)
-            grep "^stills-$s-" data/stills_have.txt | grep -v "^$(basename "$z")$" | while read -r old; do gh release delete-asset photo-stills "$old" -y || true; done
-          done
-          echo "Job ${{ matrix.shard }}: $made sets made and stored." | tee -a "$GITHUB_STEP_SUMMARY"
-          bash scripts/comfy_cloud.sh stop || true
+        run: bash scripts/photos_ci.sh make "$STORIES"
+      - name: Stop ComfyUI
+        if: always()
+        run: bash scripts/comfy_cloud.sh stop || true
 
   after:
     # Once, after all the jobs: tidy the release, and go on if sets are still missing.
-    needs: photos
-    if: always()
+    needs: [plan, photos]
+    if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -123,24 +124,15 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Runner image
+        id: img
+        run: echo "v=${ImageOS:-linux}-${ImageVersion:-0}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/debs
+          key: debs-ffmpeg-${{ steps.img.outputs.v }}
+          restore-keys: debs-ffmpeg-
+      - name: Set up
+        run: bash scripts/photos_ci.sh setup
       - name: Tidy, and go on while sets are missing
-        run: |
-          pip install -q -r requirements.txt
-          mkdir -p data
-          if [ -f state/factory.db ]; then cp state/factory.db data/factory.db; fi
-          printf 'llm: {enabled: false}\nschedule: {engine: builtin}\n' > config/local.yaml
-          gh release view photo-stills --json assets --jq '.assets[] | [.name, .createdAt] | @tsv' > data/assets.tsv 2>/dev/null || : > data/assets.tsv
-          cut -f1 data/assets.tsv > data/stills_have.txt
-          # A set is removed when its story is no longer among the coming ones and it is over two days old.
-          keep=$(./factoryctl photo-keys | cut -f1)
-          while IFS=$'\t' read -r name at; do
-            [ -n "$name" ] || continue
-            echo "$keep" | grep -qx "$name" && continue
-            age=$(( $(date +%s) - $(date -d "$at" +%s) ))
-            if [ "$age" -gt 172800 ]; then gh release delete-asset photo-stills "$name" -y && echo "removed $name"; fi
-          done < data/assets.tsv
-          n=$(./factoryctl photo-need | tail -1)
-          new=$(awk -F'\t' -v now="$(date +%s)" '{ cmd = "date -d " $2 " +%s"; cmd | getline t; close(cmd); if (now - t < 5400) c++ } END { print c + 0 }' data/assets.tsv)
-          echo "Sets still missing: ${n:-0}. Sets stored in the last ninety minutes: $new." | tee -a "$GITHUB_STEP_SUMMARY"
-          # Only after a run that made something: a run that could make nothing must not start another.
-          if [ "${n:-0}" -gt 0 ] && [ "$new" -gt 0 ]; then gh workflow run photos.yml --ref main && echo "Started the next Photos run." >> "$GITHUB_STEP_SUMMARY"; fi
+        run: bash scripts/photos_ci.sh after

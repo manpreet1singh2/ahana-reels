@@ -250,7 +250,7 @@ def make_plots(cfg: dict, n: int = 4) -> list[str]:
     user = (f"Write {n} new plots.\nHeadlines today (themes only): {json.dumps(heads, ensure_ascii=False)}\n"
             f"Do not repeat these earlier plot openings: {json.dumps(seen, ensure_ascii=False)}")
     try:
-        raw, _ = llm.ask_judge(cfg, PLOT_MAKER, user)
+        raw, _ = llm.ask_plots(cfg, PLOT_MAKER, user)
     except llm.LLMUnavailable as e:
         db.log("script", f"plot maker: {e}", "warn")
         return []

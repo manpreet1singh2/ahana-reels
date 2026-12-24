@@ -20,6 +20,9 @@ FREE_HOSTS = {
     # Free only on Groq's Free plan (no card). Every answer carries the plan's limits in its headers;
     # the writer reads them and stops using a key whose limits are larger than the Free plan's.
     "api.groq.com": "Groq API - Free plan",
+    # Public RSS feeds, no key: the plot maker takes themes (never facts) from their headlines (factory/trends.py).
+    "news.google.com": "Google News RSS - free, no key",
+    "feeds.bbci.co.uk": "BBC Hindi RSS - free, no key",
 }
 FREE_SUFFIXES: dict[str, str] = {}   # whole families of hosts, e.g. a storage service's per-account names
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}

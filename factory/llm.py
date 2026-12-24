@@ -656,6 +656,18 @@ def ask_judge(cfg: dict, system: str, user: str) -> tuple[dict, str]:
     return groq(cfg, system, user, temperature=float(j.get("temperature", .1)), models=[j["id"]])
 
 
+def ask_plots(cfg: dict, system: str, user: str) -> tuple[dict, str]:
+    """New plots, in JSON, from the editor's model (the larger one), asked with a story-teller's
+    freedom instead of an editor's strictness. Counted against the same daily limits."""
+    ok, why = cloud_ready(cfg)
+    if not ok:
+        raise LLMUnavailable(why)
+    j = groq_judge(cfg) if why == "groq" else None
+    if not j:
+        raise LLMUnavailable("no plot maker is set up for this writer")
+    return groq(cfg, system, user, temperature=float(groq_cfg(cfg).get("plot_temperature", .9)), models=[j["id"]])
+
+
 def ask_cloud(cfg: dict, system: str, user: str, temperature: float = 0.95) -> tuple[dict, str]:
     ok, why = cloud_ready(cfg)
     if not ok:

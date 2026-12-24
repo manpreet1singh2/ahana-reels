@@ -55,6 +55,15 @@ def _sha(x, n: int) -> str:
     return hashlib.sha1(json.dumps(x, ensure_ascii=False).encode()).hexdigest()[:n]
 
 
+def _look(text: str) -> str:
+    """A character's look as the model takes it best: the first part (age, sex) gets weight, so
+    that the picture shows that person and not whoever the model draws by habit (tested on
+    24 Dec 2026: without it a 50 year old came out 30). A woman's clothes are asked for modest."""
+    head, sep, rest = text.partition(", ")
+    out = f"({head}:1.3){sep}{rest}"
+    return out + ", (modest fully covered clothing:1.2)" if re.search(r"\bwoman\b", head) else out
+
+
 def plan(cfg: dict, script: dict) -> dict | None:
     """What this story needs: its pictures, each with the prompt, the seed and the file it is
     kept under (a name made from everything that decides how the picture comes out), and whether
@@ -67,13 +76,17 @@ def plan(cfg: dict, script: dict) -> dict | None:
     c, shots, who = settings(cfg), {}, {}
     how = [c.get("version", 1), c.get("checkpoint"), c.get("width"), c.get("height"), c.get("steps"), c.get("guidance"), c.get("hires")]
     try:
+        cast = {k: _look(v) for k, v in e.get("cast", {}).items()}
         for sid in dict.fromkeys(e["scenes"]):
-            prompt = LEAD + e["shots"][sid].format_map(e.get("cast", {})) + c.get("style", "")
-            seed = int(hashlib.sha1(f"{title}|{sid}".encode()).hexdigest()[:8], 16) + int(e.get("seeds", {}).get(sid, 0))
-            shots[sid] = {"prompt": prompt, "seed": seed, "file": _sha([how, prompt, seed], 16)}
+            prompt = LEAD + e["shots"][sid].format_map(cast) + c.get("style", "")
             m = FACE.match(e["shots"][sid])
             if m:
                 who[sid] = m.group(1)
+            # Every portrait of one person starts from the same noise: with the same words for the
+            # person in front, the face and the framing stay close from one picture to the next.
+            base = f"{title}|@{m.group(1)}" if m else f"{title}|{sid}"
+            seed = int(hashlib.sha1(base.encode()).hexdigest()[:8], 16) + int(e.get("seeds", {}).get(sid, 0))
+            shots[sid] = {"prompt": prompt, "seed": seed, "file": _sha([how, prompt, seed], 16)}
     except (KeyError, IndexError, ValueError):
         return None
     key = _sha(sorted(s["file"] for s in shots.values()), 12)
@@ -120,17 +133,29 @@ def plans(cfg: dict, n: int | None = None) -> list[dict]:
     return [pl for pl in (plan(cfg, s) for s in upcoming(cfg, n or settings(cfg).get("ahead", 8))) if pl]
 
 
-def missing(cfg: dict, have: set[str], shard: tuple[int, int] | None = None) -> list[dict]:
+def missing(cfg: dict, have: set[str], shard: tuple[int, int] | None = None, only: list[str] | None = None) -> list[dict]:
     """The coming stories whose current set is not stored yet. `shard` (i, n) takes every n-th of
-    them, so that several runs can work side by side without doing the same story."""
+    them, so that several runs can work side by side without doing the same story; `only` takes
+    the named stories (their 12-letter keys), in that order."""
     todo = [pl for pl in plans(cfg) if name(pl) not in have]
+    if only is not None:
+        by = {pl["story"]: pl for pl in todo}
+        return [by[k] for k in only if k in by]
     return [pl for k, pl in enumerate(todo) if k % shard[1] == shard[0]] if shard else todo
 
 
-def reusable(cfg: dict, have: set[str], shard: tuple[int, int] | None = None) -> list[str]:
+def jobs(cfg: dict, have: set[str], most: int) -> list[dict]:
+    """The missing sets dealt out to at most `most` jobs that work side by side, nearest story
+    first: each job is told its own stories, so no two can take the same one."""
+    todo = missing(cfg, have)
+    n = min(most, len(todo))
+    return [{"job": j, "stories": ",".join(pl["story"] for pl in todo[j::n]), "titles": " | ".join(pl["title"] for pl in todo[j::n])} for j in range(n)]
+
+
+def reusable(cfg: dict, have: set[str], shard: tuple[int, int] | None = None, only: list[str] | None = None) -> list[str]:
     """Stored sets of an earlier version of the stories that are about to be made again. Their
     unchanged pictures are kept, so that only what changed is made."""
-    stories = {pl["story"] for pl in missing(cfg, have, shard)}
+    stories = {pl["story"] for pl in missing(cfg, have, shard, only)}
     return sorted(h for h in have if (m := NAME.fullmatch(h)) and m.group(1) in stories)
 
 
@@ -231,11 +256,11 @@ def unpack(path: str | Path) -> str | None:
     return m.group(1)
 
 
-def run(cfg: dict, minutes: float, have: set[str], still=None, shard: tuple[int, int] | None = None) -> dict:
+def run(cfg: dict, minutes: float, have: set[str], still=None, shard: tuple[int, int] | None = None, only: list[str] | None = None) -> dict:
     """One Photos run: makes sets for the coming stories that have none, nearest first, for at
     most `minutes`. Finished sets are left in the outbox as zip files for the workflow to store."""
     deadline, out = time.time() + minutes * 60, []
-    todo = missing(cfg, have, shard)
+    todo = missing(cfg, have, shard, only)
     by = {s["title"]: s for s in upcoming(cfg, settings(cfg).get("ahead", 8))}
     for pl in todo:
         r = make(cfg, by[pl["title"]], deadline, still)

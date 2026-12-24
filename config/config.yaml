@@ -130,7 +130,7 @@ photo:                         # the photo look: photoreal stills made by ComfyU
   style: ", cinematic lighting, 35mm photograph, film grain, natural skin texture, photorealistic"
   retries: 1                   # a picture that should show a person's face and shows none is made once more
   ahead: 40                    # look this far down the queue for stories that have a shot list (the ones that have none keep the drawn look)
-  minutes: 42                  # one Photos job works at most this long
+  minutes: 60                  # one Photos job works at most this long (a story is about 10 pictures of 2 minutes)
   seconds_per_photo: 140       # a first guess, until a run has timed its own
   timeout_s: 900
   fog: 0.6                     # how much of the drifting fog a photo gets (the drawn look has 1)

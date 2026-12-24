@@ -62,8 +62,10 @@ def main() -> None:
         s.add_parser(n, help=h)
     ph = s.add_parser("photos", help="make photoreal stills for the coming stories with ComfyUI; posts nothing"); ph.add_argument("--minutes", type=float)
     for n in ("photo-need", "photo-reuse"):
-        s.add_parser(n, help=argparse.SUPPRESS).add_argument("--shard", default="")
+        x = s.add_parser(n, help=argparse.SUPPRESS); x.add_argument("--shard", default=""); x.add_argument("--stories", default=None)
     ph.add_argument("--shard", default="", help="i/n: this run takes every n-th story, starting at the i-th")
+    ph.add_argument("--stories", default=None, help="only these stories (their keys, comma-separated)")
+    s.add_parser("photo-jobs", help=argparse.SUPPRESS).add_argument("--most", type=int, default=14)
     pu = s.add_parser("photo-unpack", help=argparse.SUPPRESS); pu.add_argument("file")
     t = s.add_parser("test-videos", help="render private test videos (never published)"); t.add_argument("-n", type=int, default=3)
     i = s.add_parser("identity", help="create or lock the influencer's face and voice"); i.add_argument("act", choices=["candidates", "lock", "lock-illustrated", "lock-voice", "check"]); i.add_argument("number", nargs="?", type=int); i.add_argument("--replace", action="store_true"); i.add_argument("--seed", type=int, default=4100)
@@ -85,15 +87,17 @@ def main() -> None:
     elif a.cmd == "next-wait": print(publisher.next_wait(cfg))
     elif a.cmd == "wait-for-slot": print(f"slept {publisher.wait_for_slot(cfg):.0f} s")
     elif a.cmd == "status-md": print(pipeline.status_markdown(cfg))
-    elif a.cmd in ("photos", "photo-keys", "photo-need", "photo-reuse", "photo-unpack"):
+    elif a.cmd in ("photos", "photo-keys", "photo-need", "photo-reuse", "photo-unpack", "photo-jobs"):
         from . import photo
         lst = config.DATA / "stills_have.txt"            # the sets already stored, one file name a line (written by the workflow)
         have = set(lst.read_text().split()) if lst.exists() else set()
         shard = tuple(map(int, a.shard.split("/"))) if getattr(a, "shard", "") else None
-        if a.cmd == "photos": show(photo.run(cfg, a.minutes or float(photo.settings(cfg).get("minutes", 40)), have, shard=shard))
+        only = [k for k in a.stories.split(",") if k] if getattr(a, "stories", None) is not None else None
+        if a.cmd == "photos": show(photo.run(cfg, a.minutes or float(photo.settings(cfg).get("minutes", 40)), have, shard=shard, only=only))
         elif a.cmd == "photo-keys": print("\n".join(f"{photo.name(pl)}\t{pl['title']}" for pl in photo.plans(cfg)))
-        elif a.cmd == "photo-need": print(len(photo.missing(cfg, have, shard)))
-        elif a.cmd == "photo-reuse": print("\n".join(photo.reusable(cfg, have, shard)))
+        elif a.cmd == "photo-need": print(len(photo.missing(cfg, have, shard, only)))
+        elif a.cmd == "photo-jobs": print(json.dumps(photo.jobs(cfg, have, a.most), ensure_ascii=False))
+        elif a.cmd == "photo-reuse": print("\n".join(photo.reusable(cfg, have, shard, only)))
         else: print(photo.unpack(a.file) or "not a photo set")
     elif a.cmd == "go-offline": db.put("live", False); print("Live publishing is off.")
     elif a.cmd in ("pause", "resume"): db.put("paused", a.cmd == "pause"); print(a.cmd + "d")
