@@ -55,13 +55,37 @@ def _sha(x, n: int) -> str:
     return hashlib.sha1(json.dumps(x, ensure_ascii=False).encode()).hexdigest()[:n]
 
 
+SEX = re.compile(r"\b(\d+) year old Indian (man|men|woman|women)\b")
+
+
 def _look(text: str) -> str:
     """A character's look as the model takes it best: the first part (age, sex) gets weight, so
-    that the picture shows that person and not whoever the model draws by habit (tested on
-    24 Dec 2026: without it a 50 year old came out 30). A woman's clothes are asked for modest."""
+    that the picture shows that person and not whoever the model draws by habit (read on
+    24 Dec 2026: a "farmer" and a "watchmaker" without the word "man" came out as women, and
+    without weight a 50 year old came out 30). Everybody is asked for fully clothed."""
     head, sep, rest = text.partition(", ")
-    out = f"({head}:1.3){sep}{rest}"
-    return out + ", (modest fully covered clothing:1.2)" if re.search(r"\bwoman\b", head) else out
+    return f"({head}:1.3){sep}{rest}, (fully clothed:1.2)"
+
+
+def people(e: dict, text: str) -> str:
+    """Who a picture shows: 'w' when a woman is in it, 'm' when only men are, 'o' when nobody
+    is. Every person in a picture is either one of the cast or written out in the same form
+    ("a 45 year old Indian man, a cook, ..."); a picture that names no such person must say
+    "no people". Anything else is an error (ValueError), and the story keeps the drawn look."""
+    found = set()
+    for k in re.findall(r"\{(\w+)\}", text):
+        m = SEX.search(e["cast"][k].partition(", ")[0])
+        if not m:
+            raise ValueError(f"{k}: the look must start with an age and 'Indian man' or 'Indian woman'")
+        found.add(m.group(2))
+    found |= {m.group(2) for m in SEX.finditer(text)}
+    if not found:
+        if "no people" not in text:
+            raise ValueError("a picture names nobody and does not say 'no people'")
+        return "o"
+    if "no people" in text:
+        raise ValueError("a picture names a person and says 'no people'")
+    return "w" if found & {"woman", "women"} else "m"
 
 
 def plan(cfg: dict, script: dict) -> dict | None:
@@ -74,19 +98,25 @@ def plan(cfg: dict, script: dict) -> dict | None:
     if not e or len(e.get("scenes", ())) != len(script.get("scenes", ())):
         return None
     c, shots, who = settings(cfg), {}, {}
-    how = [c.get("version", 1), c.get("checkpoint"), c.get("width"), c.get("height"), c.get("steps"), c.get("guidance"), c.get("hires")]
+    from . import comfy
     try:
         cast = {k: _look(v) for k, v in e.get("cast", {}).items()}
         for sid in dict.fromkeys(e["scenes"]):
+            kind = people(e, e["shots"][sid])
             prompt = LEAD + e["shots"][sid].format_map(cast) + c.get("style", "")
+            negative = comfy.negative(kind)
+            # A picture with a woman in it is made the careful way (photo.careful), the others the quick way.
+            how = {**{k: c.get(k) for k in ("checkpoint", "width", "height", "steps", "guidance")}, **(c.get("careful") or {} if kind == "w" else {})}
             m = FACE.match(e["shots"][sid])
             if m:
                 who[sid] = m.group(1)
             # Every portrait of one person starts from the same noise: with the same words for the
             # person in front, the face and the framing stay close from one picture to the next.
-            base = f"{title}|@{m.group(1)}" if m else f"{title}|{sid}"
+            # (one seed for the close-ups, another for the wider framings, like two camera positions)
+            base = f"{title}|@{m.group(1)}|{'close' if m.group(0).startswith(('close-up', 'portrait')) else 'medium'}" if m else f"{title}|{sid}"
             seed = int(hashlib.sha1(base.encode()).hexdigest()[:8], 16) + int(e.get("seeds", {}).get(sid, 0))
-            shots[sid] = {"prompt": prompt, "seed": seed, "file": _sha([how, prompt, seed], 16)}
+            shots[sid] = {"prompt": prompt, "negative": negative, "kind": kind, "how": how, "seed": seed,
+                          "file": _sha([c.get("version", 1), how, prompt, negative, seed], 16)}
     except (KeyError, IndexError, ValueError):
         return None
     key = _sha(sorted(s["file"] for s in shots.values()), 12)
@@ -137,7 +167,7 @@ def missing(cfg: dict, have: set[str], shard: tuple[int, int] | None = None, onl
     """The coming stories whose current set is not stored yet. `shard` (i, n) takes every n-th of
     them, so that several runs can work side by side without doing the same story; `only` takes
     the named stories (their 12-letter keys), in that order."""
-    todo = [pl for pl in plans(cfg) if name(pl) not in have]
+    todo = [pl for pl in plans(cfg) if name(pl) not in have and blocked_name(pl) not in have]
     if only is not None:
         by = {pl["story"]: pl for pl in todo}
         return [by[k] for k in only if k in by]
@@ -168,8 +198,22 @@ def _faces(img: np.ndarray) -> list:
         return []
 
 
+def _exposed(img: np.ndarray) -> list[str]:
+    from . import safety
+    return safety.exposed(img)      # raises when the detector is not installed: then no photo is made at all
+
+
+def blocked_name(pl: dict) -> str:
+    """The note left in the store for a set that could not be made: it is not tried again until
+    its prompts or seeds are changed (which makes it another set)."""
+    return f"blocked-{pl['story']}-{pl['set']}.txt"
+
+
 def make(cfg: dict, script: dict, deadline: float | None = None, still=None) -> dict:
-    """Makes every picture of one story that is not on disk yet. Stops, leaving the story
+    """Makes every picture of one story that is not on disk yet. A picture is kept only when the
+    exposure detector finds nothing on it and, if it should show nobody, no face is in it; one
+    that fails is made again from other seeds (photo.retries). When none of the tries can be
+    kept the story gets no set ("blocked") and keeps the drawn look. Stops, leaving the story
     unfinished, when the next picture would not be done by `deadline`."""
     from . import comfy
     still = still or comfy.photo
@@ -177,32 +221,43 @@ def make(cfg: dict, script: dict, deadline: float | None = None, still=None) -> 
     d = DIR / pl["story"]; d.mkdir(parents=True, exist_ok=True)
     mp = d / "meta.json"
     meta = json.loads(mp.read_text()) if mp.exists() else {"title": pl["title"], "shots": {}}
-    took = [m["seconds"] for m in meta["shots"].values() if m.get("seconds")] or [float(c.get("seconds_per_photo", 200))]
+    took = [m["each"] for m in meta["shots"].values() if m.get("each")] or [float(c.get("seconds_per_photo", 200))]
     out = {"title": pl["title"], "file": name(pl), "of": len(pl["shots"])}
     save = lambda: mp.write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    made = lambda: sum((d / f"{x['file']}.jpg").exists() for x in pl["shots"].values())
     for sid, s in pl["shots"].items():
         p = d / f"{s['file']}.jpg"
         if p.exists():
             continue
         if deadline and time.time() + max(took) * 1.1 > deadline:
             save()
-            return {**out, "done": False, "made": sum((d / f"{x['file']}.jpg").exists() for x in pl["shots"].values())}
-        t, best, who, tries = time.time(), None, pl["who"].get(sid), 0
-        # A picture that should show a person's face and shows none is made once more, with
-        # another seed; a picture with a face is always preferred.
-        for a in range(1 + int(c.get("retries", 1)) if who else 1):
+            return {**out, "done": False, "made": made()}
+        t, best, who, tries, refused = time.time(), None, pl["who"].get(sid), 0, []
+        for a in range(1 + int(c.get("retries", 2))):
             tries += 1
-            img = still(cfg, s["prompt"], s["seed"] + 1000 * a)
-            f = _faces(img) if who else []
-            if best is None or len(f) > len(best[1]):
+            img = still(cfg, s["prompt"], s["seed"] + 1000 * a, s["negative"], s["how"])
+            bad = _exposed(img)
+            f = _faces(img) if who or s["kind"] == "o" else []
+            if s["kind"] == "o" and f:
+                bad = bad + ["a face in a picture that should show nobody"]
+            if bad:
+                refused.append(bad)
+            elif best is None or (who and len(f) > len(best[1])):
                 best = (img, f, a)
-            if not who or f or (deadline and time.time() + max(took) > deadline):
+            # Good enough: a picture that may be kept and, if it is a portrait, shows a face.
+            if (best and (not who or best[1])) or (deadline and time.time() + max(took) > deadline):
                 break
+        each = (time.time() - t) / tries
+        took.append(each)
+        note = {"shot": sid, "kind": s["kind"], "seconds": round(time.time() - t, 1), "each": round(each, 1), "tries": tries, "who": who, "refused": refused}
+        if best is None:               # nothing fit to keep: the story gets no set, and no more time is spent on it
+            meta["shots"][s["file"]] = {**note, "kept": False}
+            save()
+            return {**out, "done": False, "made": made(), "blocked": {sid: refused}}
         img, f, a = best
         Image.fromarray(img).save(p, quality=int(c.get("jpeg_quality", 92)))
-        took.append(time.time() - t)
-        meta["shots"][s["file"]] = {"shot": sid, "seconds": round(time.time() - t, 1), "seed": s["seed"] + 1000 * a, "tries": tries, "who": who,
-                                    "faces": len(f) if who else None, "face": [round(float(v), 4) for v in np.ravel(max(f, key=lambda x: x[2])[0])] if f else None}
+        meta["shots"][s["file"]] = {**note, "kept": True, "seed": s["seed"] + 1000 * a, "faces": len(f) if who else None,
+                                    "face": [round(float(v), 4) for v in np.ravel(max(f, key=lambda x: x[2])[0])] if who and f else None}
         save()
     meta["made_at"] = db.now()
     save()
@@ -258,7 +313,8 @@ def unpack(path: str | Path) -> str | None:
 
 def run(cfg: dict, minutes: float, have: set[str], still=None, shard: tuple[int, int] | None = None, only: list[str] | None = None) -> dict:
     """One Photos run: makes sets for the coming stories that have none, nearest first, for at
-    most `minutes`. Finished sets are left in the outbox as zip files for the workflow to store."""
+    most `minutes`. Finished sets are left in the outbox as zip files for the workflow to store;
+    for a set that could not be made a note is left there instead."""
     deadline, out = time.time() + minutes * 60, []
     todo = missing(cfg, have, shard, only)
     by = {s["title"]: s for s in upcoming(cfg, settings(cfg).get("ahead", 8))}
@@ -266,7 +322,10 @@ def run(cfg: dict, minutes: float, have: set[str], still=None, shard: tuple[int,
         r = make(cfg, by[pl["title"]], deadline, still)
         if r["done"]:
             pack(pl); r["faces_alike"] = likeness(pl)
+        elif r.get("blocked"):
+            OUTBOX.mkdir(parents=True, exist_ok=True)
+            (OUTBOX / blocked_name(pl)).write_text(json.dumps({"title": pl["title"], "blocked": r["blocked"]}, ensure_ascii=False, indent=1))
         out.append(r)
-        if not r["done"]:
+        if not r["done"] and not r.get("blocked"):      # out of time
             break
-    return {"wanted": len(todo), "made": sum(r["done"] for r in out), "stories": out}
+    return {"wanted": len(todo), "made": sum(r["done"] for r in out), "blocked": sum(bool(r.get("blocked")) for r in out), "stories": out}

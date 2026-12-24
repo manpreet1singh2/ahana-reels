@@ -91,6 +91,8 @@ jobs:
           restore-keys: debs-ffmpeg-
       - name: Set up
         run: bash scripts/photos_ci.sh setup
+      - name: Exposure detector
+        run: bash scripts/photos_ci.sh detector
       - uses: actions/cache@v4
         with:
           path: ~/comfy
@@ -113,7 +115,7 @@ jobs:
   after:
     # Once, after all the jobs: tidy the release, and go on if sets are still missing.
     needs: [plan, photos]
-    if: always() && needs.plan.result == 'success'
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}    # not after a run that was cancelled: it must not start another
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

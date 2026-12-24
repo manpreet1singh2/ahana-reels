@@ -121,38 +121,59 @@ def motion(cfg: dict, prompt: str, seed: int, start: np.ndarray) -> list[np.ndar
 
 
 # ------------------------------------------------------- photos on a processor
-NEGATIVE = ("(deformed iris, deformed pupils, semi-realistic, cgi, 3d, render, sketch, cartoon, drawing, anime), text, watermark, cropped, out of frame, "
-            "worst quality, low quality, jpeg artifacts, ugly, duplicate, mutilated, extra fingers, mutated hands, poorly drawn hands, poorly drawn face, "
-            "mutation, deformed, blurry, bad anatomy, bad proportions, extra limbs, cloned face, disfigured, malformed limbs, missing arms, missing legs, "
-            "extra arms, extra legs, fused fingers, too many fingers, long neck, child, teenager, nude, nsfw, cleavage, bare legs, bare midriff, bare belly, bare shoulders, sleeveless, low neckline, lingerie, revealing clothes")
+# What no picture may show comes first and carries weight. The model this is written for
+# (Realistic Vision) draws bare skin readily, and at low guidance a plain word in the negative
+# prompt does little (read on 24 Dec 2026).
+QUALITY = ("(deformed iris, deformed pupils, semi-realistic, cgi, 3d, render, sketch, cartoon, drawing, anime), text, watermark, cropped, out of frame, "
+           "worst quality, low quality, jpeg artifacts, ugly, duplicate, mutilated, extra fingers, mutated hands, poorly drawn hands, poorly drawn face, "
+           "mutation, deformed, blurry, bad anatomy, bad proportions, extra limbs, cloned face, disfigured, malformed limbs, missing arms, missing legs, "
+           "extra arms, extra legs, fused fingers, too many fingers, long neck")
+COVERED = ("(nude, naked, nsfw, topless, shirtless, nipples, cleavage, bare shoulders, bare midriff, bare belly, bare legs, bare chest, underwear, lingerie, "
+           "bikini, swimsuit, sleeveless, strapless, off-shoulder, low neckline, short dress, miniskirt, shorts, revealing clothes, see-through:1.5), "
+           "(child, teenager:1.4), ")
+NEGATIVE = COVERED + QUALITY
+WHO = {"w": "", "m": "(woman, girl, female:1.3), ", "o": "(person, people, man, woman, face, hands:1.3), "}
 
 
-def photo_graph(c: dict, prompt: str, seed: int) -> dict:
-    """Stable Diffusion 1.5 with the LCM LoRA: a photo in a handful of steps instead of thirty,
-    which is what makes it possible without a graphics card. `hires` = [scale, steps, strength]
-    adds a second pass on the enlarged picture. The negative prompt only counts when guidance
-    is above 1 (at 1 the model is run once a step, not twice)."""
+def negative(kind: str) -> str:
+    """The negative prompt for a picture with a woman in it ('w'), with men only ('m') or with
+    nobody ('o'): a picture of men must not grow a woman, and an empty room must stay empty."""
+    return WHO[kind] + NEGATIVE
+
+
+def photo_graph(c: dict, prompt: str, seed: int, negative: str = NEGATIVE, how: dict | None = None) -> dict:
+    """Stable Diffusion 1.5, one picture. The quick way is with the LCM LoRA: a photo in a handful
+    of steps instead of thirty, which is what makes it possible without a graphics card; at its
+    low guidance the negative prompt counts for little. `how` may ask for the careful way
+    (lcm: false, a sampler, more steps, full guidance), about three times as slow, in which the
+    negative prompt has its full weight. `hires` = [scale, steps, strength] adds a second pass on
+    the enlarged picture."""
+    h = {**c, **(how or {})}
+    lcm = h.get("lcm", True)
     ks = lambda model, latent, n, denoise: {"class_type": "KSampler", "inputs": {
-        "model": model, "seed": seed, "steps": n, "cfg": float(c.get("guidance", 1.0)), "sampler_name": "lcm", "scheduler": c.get("scheduler", "sgm_uniform"),
-        "positive": ["5", 0], "negative": ["6", 0], "latent_image": latent, "denoise": denoise}}
-    g = {"1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": c["checkpoint"]}},
+        "model": model, "seed": seed, "steps": n, "cfg": float(h.get("guidance", 1.0)), "sampler_name": h.get("sampler", "lcm") if not lcm else "lcm",
+        "scheduler": h.get("scheduler", "sgm_uniform"), "positive": ["5", 0], "negative": ["6", 0], "latent_image": latent, "denoise": denoise}}
+    g = {"1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": h["checkpoint"]}},
          "2": {"class_type": "VAELoader", "inputs": {"vae_name": c["vae"]}},
-         "3": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": c["lcm_lora"], "strength_model": 1.0}},
-         "4": {"class_type": "ModelSamplingDiscrete", "inputs": {"model": ["3", 0], "sampling": "lcm", "zsnr": False}},
          "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": prompt}},
-         "6": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": NEGATIVE}},
-         "7": {"class_type": "EmptyLatentImage", "inputs": {"width": int(c["width"]), "height": int(c["height"]), "batch_size": 1}},
-         "8": ks(["4", 0], ["7", 0], int(c["steps"]), 1.0)}
+         "6": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": negative}},
+         "7": {"class_type": "EmptyLatentImage", "inputs": {"width": int(h["width"]), "height": int(h["height"]), "batch_size": 1}}}
+    model = ["1", 0]
+    if lcm:
+        g["3"] = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": model, "lora_name": c["lcm_lora"], "strength_model": 1.0}}
+        g["4"] = {"class_type": "ModelSamplingDiscrete", "inputs": {"model": ["3", 0], "sampling": "lcm", "zsnr": False}}
+        model = ["4", 0]
+    g["8"] = ks(model, ["7", 0], int(h["steps"]), 1.0)
     last = ["8", 0]
-    if c.get("hires"):
-        scale, steps, strength = c["hires"]
+    if h.get("hires"):
+        scale, steps, strength = h["hires"]
         g["11"] = {"class_type": "LatentUpscaleBy", "inputs": {"samples": last, "upscale_method": "bislerp", "scale_by": float(scale)}}
-        g["12"] = ks(["4", 0], ["11", 0], int(steps), float(strength)); last = ["12", 0]
+        g["12"] = ks(model, ["11", 0], int(steps), float(strength)); last = ["12", 0]
     g["9"] = {"class_type": "VAEDecode", "inputs": {"samples": last, "vae": ["2", 0]}}
     g["10"] = {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": "factory_photo"}}
     return g
 
 
-def photo(cfg: dict, prompt: str, seed: int) -> np.ndarray:
+def photo(cfg: dict, prompt: str, seed: int, negative: str = NEGATIVE, how: dict | None = None) -> np.ndarray:
     c = cfg["photo"]
-    return run(cfg, photo_graph(c, prompt, seed), timeout=float(c.get("timeout_s", 900)))[0]
+    return run(cfg, photo_graph(c, prompt, seed, negative, how), timeout=float(c.get("timeout_s", 900)))[0]

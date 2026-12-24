@@ -3,7 +3,7 @@
 # fails does fail: the first three Photos runs reported "0 sets to make" because the factory had
 # not started at all (a system library was missing) and the workflow took silence for zero.
 # Nothing here posts anything or writes the factory's state.
-# Usage: photos_ci.sh setup | have | plan [most] | make <stories> | after
+# Usage: photos_ci.sh setup | detector | have | plan [most] | make <stories> | after
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REL=photo-stills
@@ -43,6 +43,15 @@ setup() {
   echo "the factory starts"
 }
 
+detector() {   # the exposure detector every picture is read by (factory/safety.py); without it no photo is made
+  pip install -q --no-deps nudenet==3.4.2
+  python - <<'P'
+import numpy as np
+from factory import safety
+print("exposure detector ready:", safety.exposed(np.zeros((64, 64, 3), np.uint8)) == [])
+P
+}
+
 have() {   # the sets stored on the release: data/assets.tsv (name, time) and data/stills_have.txt (names)
   local i
   mkdir -p data
@@ -74,7 +83,7 @@ for j in json.loads(sys.argv[1]):
 }
 
 make() {   # one job: the sets of its own stories
-  local stories="$1" made=0 ok=1 f z s old i
+  local stories="$1" made=0 blocked=0 ok=1 f z s old i
   have
   # Pictures that have not changed since an earlier set of the same story are kept.
   ./factoryctl photo-reuse --stories "$stories" | while read -r f; do
@@ -83,19 +92,25 @@ make() {   # one job: the sets of its own stories
   done
   ./factoryctl photos --stories "$stories" > data/photos.json || { ok=0; echo "::error::The photo run stopped early"; bash scripts/comfy_cloud.sh log 60 || true; }
   cat data/photos.json || true
-  for z in data/stills_out/*.zip; do
+  # A finished set is stored as a zip file; for a set that could not be made (a picture that never
+  # came out fit to keep) a note is stored instead, so that it is not tried again as it is.
+  # Only pictures that passed the exposure check are ever in a zip file.
+  for z in data/stills_out/*.zip data/stills_out/blocked-*.txt; do
     [ -f "$z" ] || continue
     for i in 1 2 3; do
-      if gh release upload "$REL" "$z" --clobber; then made=$((made + 1)); break; fi
+      if gh release upload "$REL" "$z" --clobber; then
+        case "$z" in *.zip) made=$((made + 1));; *) blocked=$((blocked + 1));; esac
+        break
+      fi
       sleep 10
     done
-    # An older set of the same story is not needed any more.
+    # What the store held for an earlier version of the same story is not needed any more.
     s=$(basename "$z" | cut -d- -f2)
-    { grep "^stills-$s-" data/stills_have.txt || true; } | { grep -vx "$(basename "$z")" || true; } | while read -r old; do
+    { grep -E "^(stills|blocked)-$s-" data/stills_have.txt || true; } | { grep -vx "$(basename "$z")" || true; } | while read -r old; do
       gh release delete-asset "$REL" "$old" -y || true
     done
   done
-  echo "Job for $stories: $made sets made and stored." | tee -a "$GITHUB_STEP_SUMMARY"
+  echo "Job for $stories: $made sets made and stored, $blocked could not be made." | tee -a "$GITHUB_STEP_SUMMARY"
   [ "$ok" = 1 ]
 }
 
@@ -121,6 +136,6 @@ after() {  # once, after all the jobs: tidy the release, and go on if sets are s
 }
 
 case "${1:-}" in
-  setup) setup;; have) have;; plan) plan "${2:-14}";; make) make "${2:-}";; after) after;;
-  *) echo "Usage: photos_ci.sh setup | have | plan [most] | make <stories> | after"; exit 1;;
+  setup) setup;; detector) detector;; have) have;; plan) plan "${2:-14}";; make) make "${2:-}";; after) after;;
+  *) echo "Usage: photos_ci.sh setup | detector | have | plan [most] | make <stories> | after"; exit 1;;
 esac

@@ -126,9 +126,16 @@ photo:                         # the photo look: photoreal stills made by ComfyU
   width: 512
   height: 896
   steps: 6
-  guidance: 1.8                # tested: at 1 the model ignores who the character is; 1.8 follows the text (about 100-145 s a picture)
+  guidance: 1.8                # the quick way (LCM), for pictures of men and of things: about 100-145 s a picture
+  careful:                     # the careful way, for every picture with a woman in it. With LCM the model drew women in
+    lcm: false                 # revealing clothes or none whatever the prompt said (read on 24 Dec 2026); without it the
+    sampler: dpmpp_2m          # negative prompt has its full weight. About three times as slow.
+    scheduler: karras
+    steps: 14
+    guidance: 6.0
   style: ", cinematic lighting, 35mm photograph, film grain, natural skin texture, photorealistic"
-  retries: 1                   # a picture that should show a person's face and shows none is made once more
+  retries: 2                   # a picture that fails a check (exposed skin, a face where nobody should be, no face in a portrait)
+                               # is made again from another seed, this many times
   ahead: 40                    # look this far down the queue for stories that have a shot list (the ones that have none keep the drawn look)
   minutes: 60                  # one Photos job works at most this long (a story is about 10 pictures of 2 minutes)
   seconds_per_photo: 140       # a first guess, until a run has timed its own

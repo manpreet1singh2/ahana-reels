@@ -154,31 +154,47 @@ What it is and is not:
 
 - The machine has no graphics card, so ComfyUI runs on the processor. That rules out the large
   models and all video models. What fits is Stable Diffusion 1.5 (the Realistic Vision 6.0 B1
-  model) with the LCM LoRA, which needs 6 steps instead of 30: about a minute a photo.
+  model) with the LCM LoRA, which needs 6 steps instead of 30: about two minutes a photo at
+  512x896 with guidance 1.8 (at guidance 1 it is twice as fast but ignores who the person is).
 - The people in the photos do not move or speak. It is photos with camera movement, not filmed
   video. Moving people need a graphics card, which nothing free offers at one Reel an hour.
 - A face stays "the same kind of person" from shot to shot (same age, hair, clothes, written
-  word for word in every prompt), not guaranteed identical. Dialogue shots reuse the same photo
-  of a speaker, as a film cuts back to the same camera position, which keeps that face exact.
-- Every person is written as an adult with an age; no child is ever asked for.
+  word for word in every prompt; every portrait of one person starts from the same seed), not
+  guaranteed identical. Dialogue shots reuse the same photo of a speaker, as a film cuts back to
+  the same camera position, which keeps that face exact.
+- Every person is written as an adult with an age; no child is ever asked for. Women's clothes
+  are asked for fully covered, and revealing clothes are in the negative prompt.
 
 How it runs:
 
 1. `content/shots_en.json` says, per story, how each person looks and what each scene shows.
    It is written by hand, like the stories. A story without an entry keeps the drawn look.
-2. The **Photos** workflow (`.github/workflows/photos.yml`) makes the sets for the next
-   `photo.ahead` stories, at most `photo.minutes` a run, and stores each story's set as one zip
-   file on the release `photo-stills`. It starts itself again while sets are missing, and the
-   posting run starts it whenever a coming story has none.
-3. The posting run fetches the set of the story it is about to post. With `photo.live: true`
-   the Reel is made from the photos; if the set is missing or anything is wrong with it, the
-   Reel is made in the drawn look. A post never waits for a photo.
+2. The **Photos** workflow (`.github/workflows/photos.yml`, steps in `scripts/photos_ci.sh`)
+   looks `photo.ahead` stories down the queue and makes the sets that are missing: a first job
+   deals the stories out, up to 14 jobs make them side by side (one story each when there are
+   few), and each finished set is stored as one zip file on the release `photo-stills`. It is
+   started by changing the file `.github/photos-now` or with "Run workflow", and starts itself
+   again while sets are missing and the last run made some.
+3. **A set is looked at before it is used.** `review.py` (a helper outside the repository) lays a
+   set out on a contact sheet; a set that is fine is passed by writing its key as `"ok"` into
+   the story's entry in `content/shots_en.json`. Change one prompt or seed and it is another
+   set, to be looked at again. A single bad picture is made again by giving it another seed
+   (`"seeds": {"<shot>": 1}` in the entry); the Photos run then makes only that picture.
+4. The posting run fetches the sets of the next three stories. With `photo.live: true` a story
+   whose set is complete and passed is made from the photos; in every other case the Reel is
+   made in the drawn look. A post never waits for a photo.
 
-Switches in `config/config.yaml`, section `photo`: `enabled` (make sets), `live` (use them in
-posts), `version` (raise it to have every set made again). To go back to the drawn look, set
-`live: false`.
+Switches in `config/config.yaml`, section `photo`: `enabled` (make sets), `live` (use passed
+sets in posts), `review` (false would use sets nobody looked at: leave it true), `version`
+(raise it to have every set made again). To go back to the drawn look, set `live: false`.
+
+What went wrong at first (24 Dec 2026): the first three Photos runs made nothing and said
+"0 sets to make". The factory could not start on that machine (the drawing library needs
+`libEGL`, which the posting workflow installs and the Photos workflow did not), and the workflow
+took the silence for zero. The setup step now installs the library and fails if the factory
+does not start.
 
 Not used, and why: the NVIDIA API key (build.nvidia.com). Its free access is a trial for
 testing and evaluation; NVIDIA's trial terms do not allow production use or giving the generated
 content to others, so nothing made with it may be posted.
-\n
+

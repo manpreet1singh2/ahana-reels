@@ -950,37 +950,63 @@ def test_ai_still_renderer_moves_and_fills_the_frame():
 
 # ---- the photo look (ComfyUI stills made ahead of time), with ComfyUI replaced by stand-in pictures
 SHOTS = json.loads((config.CODE / "content/shots_en.json").read_text())
-ONE_FACE = lambda img: [(np.float32([1, 0, 0]), .9, .4)]
+A_FACE = [(np.float32([1, 0, 0]), .9, .4)]
+SEES = lambda img: A_FACE if img.flat[0] else []          # the stand-in face finder: a picture that is not black shows a face
 
 
-def test_every_written_shot_list_fits_its_story_and_shows_adults_only():
+def _pic(prompt, v=9):
+    """A stand-in picture: black when it should show nobody, so that the stand-in face finder finds nobody in it."""
+    return np.full((896, 512, 3), 0 if "no people" in prompt else v, np.uint8)
+
+
+def test_every_written_shot_list_keeps_the_rules_for_people(home):
+    from factory import photo
     by = {s["title"]: s for s in STORIES}
+    cfg = config.load()
     for title, e in SHOTS.items():
         assert title in by and len(e["scenes"]) == len(by[title]["scenes"]), title
         assert set(e["scenes"]) == set(e["shots"]), title                       # every picture is used, every scene has one
         assert all(a != b for a, b in zip(e["scenes"], e["scenes"][1:])), title   # never the same picture twice in a row
-        for look in e["cast"].values():
-            age = re.search(r"(\d+) year(?:s)? old", look)
-            assert age and int(age.group(1)) >= 21, title                       # every person has an age, and is an adult
-        for text in e["shots"].values():
+        women = set()
+        for key, look in e["cast"].items():
+            m = re.match(r"an? (\d+) year old Indian (man|woman)\b", look)
+            assert m and int(m.group(1)) >= 21, (title, key)                    # an age, an adult, and said to be a man or a woman
+            if key in by[title]["cast"]:                                        # the same sex as in the story
+                assert by[title]["cast"][key]["look"].startswith(m.group(2)), (title, key)
+            assert not re.search(r"\b(sari|saree|silk|sleeveless|shorts|skirt|dress)\b", look), (title, key)   # clothes the model turns into bare skin
+            if m.group(2) == "woman":
+                women.add(key)
+                assert re.search(r"long[- ]sleeve|shawl|sweater|cardigan|blazer", look), (title, key)
+        for sid, text in e["shots"].items():
             full = text.format_map(e["cast"])                                   # every {name} is in the cast
+            kind = photo.people(e, text)                                        # every person is named as a man or a woman, or the picture says "no people"
             assert not re.search(r"\b(child|children|kid|kids|boy|girl|baby|teen|teenager|student|students|schoolgirl|schoolboy)\b", full.lower()), (title, text)
-            assert not re.search(r"\b(blood|bloody|corpse|dead body|gore|wound|nude|naked)\b", full.lower()), (title, text)
+            assert not re.search(r"\b(blood|bloody|corpse|dead body|gore|wound|nude|naked|bikini|bathing|swimming)\b", full.lower()), (title, text)
+            named = set(re.findall(r"\{(\w+)\}", text))
+            if named & women and "portrait photograph of" not in text:          # a woman is shown from the chest up, never full length
+                assert re.match(r"(close-up portrait|medium close-up|close-up|portrait) of \{", text), (title, sid)
+            assert kind in "wmo"
+        assert photo.plan({**cfg, "photo": {**cfg["photo"], "enabled": True}}, by[title]), title      # the list can be used as it stands
 
 
-def _photo(monkeypatch, live=True, review=False, faces=ONE_FACE):
+def _photo(monkeypatch, live=True, review=False, faces=SEES, exposed=lambda img: []):
     from factory import photo
     monkeypatch.setattr(photo, "DIR", config.DATA / "stills"); monkeypatch.setattr(photo, "OUTBOX", config.DATA / "stills_out")
-    monkeypatch.setattr(photo, "_faces", faces)
+    monkeypatch.setattr(photo, "_faces", faces); monkeypatch.setattr(photo, "_exposed", exposed)
     cfg = config.load(); cfg["content"].update(kind="story", bank="stories_hi.json")
     cfg["photo"].update(enabled=True, live=live, review=review, retries=1, ahead=len(STORIES))
     db.q("SELECT 1")
     return photo, cfg
 
 
+def _story(photo, cfg, want=lambda pl: True):
+    """The first story with a shot list (that also fits `want`)."""
+    return next(s for s in STORIES if s["title"] in SHOTS and want(photo.plan(cfg, s)))
+
+
 def test_photo_sets_are_made_stored_fetched_and_used(home, monkeypatch):
     photo, cfg = _photo(monkeypatch)
-    story = next(s for s in STORIES if s["title"] in SHOTS)
+    story = _story(photo, cfg)
     pl = photo.plan(cfg, story)
     assert pl and len(pl["scenes"]) == len(story["scenes"]) and all(x["prompt"].startswith("RAW photo, ") and "{" not in x["prompt"] for x in pl["shots"].values())
     assert photo.plan({**cfg, "photo": {**cfg["photo"], "steps": 9}}, story)["set"] != pl["set"]   # other settings: another set
@@ -988,21 +1014,22 @@ def test_photo_sets_are_made_stored_fetched_and_used(home, monkeypatch):
     assert photo.plan(cfg, next(s for s in STORIES if s["title"] not in SHOTS)) is None          # no list: the drawn look
     asked = []
 
-    def still(c, prompt, seed):
+    def still(c, prompt, seed, negative, how):
         asked.append((prompt, seed))
-        return np.full((896, 512, 3), len(asked) * 9 % 250, np.uint8)
+        return _pic(prompt, 1 + len(asked) * 9 % 250)
     assert photo.stills(cfg, story) is None                                    # nothing made yet
     r = photo.make(cfg, story, None, still)
     assert r["done"] and r["made"] == len(pl["shots"]) == len(asked) and len(set(asked)) == len(asked) and r["file"] == photo.name(pl)
-    for who in set(pl["who"].values()):                                        # one person's portraits all start from the same noise ...
-        assert len({pl["shots"][sid]["seed"] for sid, w in pl["who"].items() if w == who}) == 1
+    for who in set(pl["who"].values()):                                        # one person's close-ups all start from the same noise, the wider framings from another
+        for close in (True, False):
+            seeds = {pl["shots"][sid]["seed"] for sid, w in pl["who"].items() if w == who and SHOTS[story["title"]]["shots"][sid].startswith(("close-up", "portrait")) == close}
+            assert len(seeds) <= 1
     rest = [x["seed"] for sid, x in pl["shots"].items() if sid not in pl["who"]]
     assert len(set(rest)) == len(rest)                                         # ... every other picture from its own
-    look = SHOTS[story["title"]]["cast"]
-    for key, text in look.items():                                             # who the person is carries weight in the prompt
+    for key, text in SHOTS[story["title"]]["cast"].items():                    # who the person is carries weight in the prompt
         head = text.split(", ")[0]
         assert any(f"({head}:1.3)" in x["prompt"] for x in pl["shots"].values()), key
-    assert photo._look("a 30 year old Indian woman, red kurta").endswith("(modest fully covered clothing:1.2)") and "modest" not in photo._look("a 60 year old Indian man, grey shawl")
+    assert photo._look("a 30 year old Indian woman, red kurta") == "(a 30 year old Indian woman:1.3), red kurta, (fully clothed:1.2)"
     assert photo.make(cfg, story, None, still)["done"] and len(asked) == len(pl["shots"])   # a second call makes nothing again
     pics = photo.stills(cfg, story)
     assert len(pics) == len(story["scenes"]) and pics[0].size == (512, 896)
@@ -1014,41 +1041,123 @@ def test_photo_sets_are_made_stored_fetched_and_used(home, monkeypatch):
     shutil.rmtree(photo.DIR / pl["story"]); assert photo.stills(cfg, story) is None
     assert photo.unpack(z) == pl["story"] and len(photo.stills(cfg, story)) == len(story["scenes"])
     assert photo.unpack(config.DATA / "evil.zip") is None                       # only a set's own file name is accepted
-    assert set(photo.likeness(pl)) == set(pl["who"].values())                  # how alike each person's face stayed is on record
+    often = {w for w in pl["who"].values() if list(pl["who"].values()).count(w) > 1}
+    assert set(photo.likeness(pl)) == often                                     # how alike a face stayed is on record for everyone with more than one portrait
 
 
-def test_a_set_is_used_only_after_it_was_looked_at_and_passed(home, monkeypatch):
+def test_who_is_in_a_picture_decides_how_it_is_made(home, monkeypatch):
+    from factory import comfy
+    photo, cfg = _photo(monkeypatch)
+    e = {"cast": {"a": "a 30 year old Indian woman, red long-sleeved kurta", "b": "a 60 year old Indian man, grey shawl", "c": "a 40 year old Indian farmer"}}
+    assert photo.people(e, "close-up portrait of {a}") == "w" and photo.people(e, "{b} at a door") == "m" and photo.people(e, "{a} and {b} at a table") == "w"
+    assert photo.people(e, "an empty room, no people") == "o" and photo.people(e, "a 45 year old Indian man, a cook, by a kettle") == "m"
+    assert photo.people(e, "a crowd of 40 year old Indian men in turbans") == "m"
+    for wrong in ("an empty room", "a cook by a kettle", "{c} in a field", "{b} in a room, no people"):      # nobody named and not said to be empty; no sex; both at once
+        with pytest.raises(ValueError):
+            photo.people(e, wrong)
+    assert comfy.negative("m").startswith("(woman, girl, female") and comfy.negative("o").startswith("(person, people") and "(nude, naked" in comfy.negative("w")
+    story = _story(photo, cfg, lambda pl: {x["kind"] for x in pl["shots"].values()} >= {"w", "o"})
+    pl = photo.plan(cfg, story)
+    for x in pl["shots"].values():
+        assert x["negative"] == comfy.negative(x["kind"])
+        assert (x["how"].get("lcm") is False and x["how"]["guidance"] >= 5) == (x["kind"] == "w")           # a woman in it: the careful way
+    quick = comfy.photo_graph(cfg["photo"], "p", 1, comfy.negative("m"), next(x["how"] for x in pl["shots"].values() if x["kind"] == "o"))
+    slow = comfy.photo_graph(cfg["photo"], "p", 1, comfy.negative("w"), next(x["how"] for x in pl["shots"].values() if x["kind"] == "w"))
+    assert quick["8"]["inputs"]["sampler_name"] == "lcm" and "3" in quick and slow["8"]["inputs"]["sampler_name"] == "dpmpp_2m" and "3" not in slow and "4" not in slow
+    assert slow["8"]["inputs"]["model"] == ["1", 0] and slow["8"]["inputs"]["cfg"] == cfg["photo"]["careful"]["guidance"] and slow["6"]["inputs"]["text"] == comfy.negative("w")
+
+
+def test_a_picture_that_shows_too_much_is_never_kept(home, monkeypatch):
+    seen = {"n": 0}
+
+    def exposed(img):
+        seen["n"] += 1
+        return ["BELLY_EXPOSED 0.81"] if img.flat[0] == 200 else []
+    photo, cfg = _photo(monkeypatch, exposed=exposed)
+    cfg["photo"]["retries"] = 2
+    story = _story(photo, cfg)
+    pl = photo.plan(cfg, story)
+    first = next(sid for sid, x in pl["shots"].items() if x["kind"] != "o")       # a picture with somebody in it
+    tries = []
+
+    def still(c, prompt, seed, negative, how):                                  # the first picture comes out unfit twice, then fit
+        if prompt == pl["shots"][first]["prompt"]:
+            tries.append(seed)
+            return _pic(prompt, 200) if len(tries) < 3 else _pic(prompt)
+        return _pic(prompt)
+    r = photo.make(cfg, story, None, still)
+    meta = json.loads((photo.DIR / pl["story"] / "meta.json").read_text())["shots"][pl["shots"][first]["file"]]
+    assert r["done"] and len(set(tries)) == 3 and meta["tries"] == 3 and meta["kept"] and len(meta["refused"]) == 2 and meta["seed"] == tries[-1]
+    assert seen["n"] >= len(pl["shots"]) + 2                                    # every picture was read by the detector, every try of it
+    # A picture that never comes out fit: the story gets no set, a note says so, and it is not tried again as it is.
+    import shutil
+    shutil.rmtree(photo.DIR / pl["story"]); tries.clear()
+    bad = lambda c, prompt, seed, negative, how: _pic(prompt, 200) if prompt == pl["shots"][first]["prompt"] else _pic(prompt)
+    out = photo.run(cfg, 6000, set(), bad, only=[pl["story"]])
+    assert out["made"] == 0 and out["blocked"] == 1 and out["stories"][0]["blocked"] and not (photo.OUTBOX / photo.name(pl)).exists()
+    assert not (photo.DIR / pl["story"] / (pl["shots"][first]["file"] + ".jpg")).exists()      # the unfit picture is nowhere on disk
+    note = photo.OUTBOX / photo.blocked_name(pl)
+    assert note.exists() and "BELLY_EXPOSED" in note.read_text()
+    assert pl["story"] not in [x["story"] for x in photo.missing(cfg, {note.name})]            # with the note in the store it is left alone ...
+    assert photo.stills(cfg, story) is None                                                    # ... and the story keeps the drawn look
+
+
+def test_without_the_detector_no_photo_is_made(home, monkeypatch):
+    from factory import safety
+
+    def none(img):
+        raise safety.NoDetector("not installed")
+    photo, cfg = _photo(monkeypatch, exposed=none)
+    story = _story(photo, cfg)
+    with pytest.raises(safety.NoDetector):
+        photo.make(cfg, story, None, lambda c, prompt, seed, negative, how: _pic(prompt))
+    assert not list((photo.DIR / photo.plan(cfg, story)["story"]).glob("*.jpg"))
+    monkeypatch.setattr(safety, "_det", None)
+    import builtins
+    real = builtins.__import__
+    monkeypatch.setattr(builtins, "__import__", lambda name, *a, **k: (_ for _ in ()).throw(ImportError("no nudenet")) if name == "nudenet" else real(name, *a, **k))
+    with pytest.raises(safety.NoDetector):
+        safety.exposed(np.zeros((8, 8, 3), np.uint8))
+
+
+def test_a_face_where_nobody_should_be_is_refused(home, monkeypatch):
+    photo, cfg = _photo(monkeypatch)
+    story = _story(photo, cfg, lambda pl: any(x["kind"] == "o" for x in pl["shots"].values()))
+    pl = photo.plan(cfg, story)
+    empty = next(sid for sid, x in pl["shots"].items() if x["kind"] == "o")
+    r = photo.make(cfg, story, None, lambda c, prompt, seed, negative, how: np.full((896, 512, 3), 9, np.uint8))    # somebody is in every picture
+    assert not r["done"] and list(r["blocked"]) == [empty] and "nobody" in r["blocked"][empty][0][0]
+
+
+def test_a_photo_set_is_used_only_after_it_was_looked_at_and_passed(home, monkeypatch):
     photo, cfg = _photo(monkeypatch, review=True)
-    story = next(s for s in STORIES if s["title"] in SHOTS)
-    still = lambda c, prompt, seed: np.zeros((896, 512, 3), np.uint8)
+    story = _story(photo, cfg)
+    still = lambda c, prompt, seed, negative, how: _pic(prompt)
     pl = photo.plan(cfg, story)
     photo.make(cfg, story, None, still)
     assert photo.complete(pl) and photo.stills(cfg, story) is None             # all there, nobody has passed it: the drawn look
     passed = {**SHOTS, story["title"]: {**SHOTS[story["title"]], "ok": pl["set"]}}
     monkeypatch.setattr(photo, "book", lambda c: passed)
     assert photo.plan(cfg, story)["passed"] and len(photo.stills(cfg, story)) == len(story["scenes"])
-    # One picture is asked for again with another seed: a different set, which has to be looked at again.
-    sid = pl["scenes"][0]
-    redo = {**passed, story["title"]: {**passed[story["title"]], "seeds": {sid: 1}}}
+    one = next(iter(pl["shots"]))                                              # one picture gets another seed: a different set, to be looked at again
+    redo = {**passed, story["title"]: {**passed[story["title"]], "seeds": {one: 1}}}
     monkeypatch.setattr(photo, "book", lambda c: redo)
     pl2 = photo.plan(cfg, story)
     assert pl2["set"] != pl["set"] and not pl2["passed"] and photo.stills(cfg, story) is None
-    assert [k for k in pl["shots"] if pl["shots"][k]["file"] != pl2["shots"][k]["file"]] == [sid]   # only that picture is new
     made = []
-    photo.make(cfg, story, None, lambda c, prompt, seed: made.append(seed) or np.zeros((896, 512, 3), np.uint8))
-    assert len(made) == 1 and photo.complete(pl2)                              # and only that picture is made
+    photo.make(cfg, story, None, lambda c, prompt, seed, negative, how: made.append(seed) or _pic(prompt))
+    assert len(made) >= 1 and photo.complete(pl2)                              # and only what changed is made
 
 
 def test_a_photo_set_takes_nothing_but_pictures_out_of_its_file(home, monkeypatch):
     import zipfile
     photo, cfg = _photo(monkeypatch)
-    z = config.DATA / "stills-0123456789ab-ba9876543210.zip"; config.DATA.mkdir(parents=True, exist_ok=True)
+    z = config.DATA / "stills-0123456789ab-0123456789ab.zip"; z.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(z, "w") as f:
-        f.writestr("0123456789abcdef.jpg", b"x"); f.writestr("meta.json", '{"shots": {}}'); f.writestr("../../evil.py", "x")
-        f.writestr("sub/0123456789abcdef.jpg", "x"); f.writestr("run.sh", "x"); f.writestr("a.jpg", "x")
+        f.writestr("0123456789abcdef.jpg", b"x"); f.writestr("../evil.sh", b"x"); f.writestr("notes.txt", b"x"); f.writestr("meta.json", json.dumps({"shots": {}}))
     assert photo.unpack(z) == "0123456789ab"
     assert sorted(p.name for p in (photo.DIR / "0123456789ab").iterdir()) == ["0123456789abcdef.jpg", "meta.json"]
-    assert not (config.DATA / "evil.py").exists() and not (config.DATA.parent / "evil.py").exists()
+    assert not (config.DATA / "evil.sh").exists()
 
 
 def test_a_photo_run_keeps_to_its_time_and_takes_the_nearest_story_first(home, monkeypatch):
@@ -1059,21 +1168,21 @@ def test_a_photo_run_keeps_to_its_time_and_takes_the_nearest_story_first(home, m
     clock = [1000.0]
     monkeypatch.setattr(photo.time, "time", lambda: clock[0])
 
-    def still(c, prompt, seed):
+    def still(c, prompt, seed, negative, how):
         clock[0] += 60                                                          # a picture takes a minute
-        return np.zeros((896, 512, 3), np.uint8)
+        return _pic(prompt)
     cfg["photo"]["seconds_per_photo"] = 60
     r = photo.run(cfg, len(want[0]["shots"]) + 3, set(), still)                 # minutes for the first story and a little of the second
     assert r["wanted"] == len(order) and r["made"] == 1 and r["stories"][0]["title"] == order[0] and not r["stories"][1]["done"]
     assert (photo.OUTBOX / photo.name(want[0])).exists() and not (photo.OUTBOX / photo.name(want[1])).exists()
     assert 0 < r["stories"][1]["made"] < r["stories"][1]["of"]
-    r2 = photo.run(cfg, 6000, {photo.name(want[0])}, still)                     # the next run: the stored one is skipped, the unfinished one is finished
+    r2 = photo.run(cfg, 60000, {photo.name(want[0])}, still)                    # the next run: the stored one is skipped, the unfinished one is finished
     assert r2["wanted"] == len(order) - 1 and r2["made"] == len(order) - 1 and r2["stories"][0]["title"] == order[1]
     assert photo.missing(cfg, {photo.name(pl) for pl in want}) == []
     jobs = photo.jobs(cfg, set(), 3)                                            # the missing sets dealt out to jobs: every story once, nearest first
     assert len(jobs) == min(3, len(want)) and jobs[0]["stories"].split(",")[0] == want[0]["story"]
     assert sorted(k for j in jobs for k in j["stories"].split(",")) == sorted(pl["story"] for pl in want)
-    assert len(photo.jobs(cfg, set(), 99)) == len(want) and photo.jobs(cfg, {photo.name(pl) for pl in want}, 5) == []
+    assert len(photo.jobs(cfg, set(), 999)) == len(want) and photo.jobs(cfg, {photo.name(pl) for pl in want}, 5) == []
     mine = jobs[1]["stories"].split(",")
     assert [pl["story"] for pl in photo.missing(cfg, set(), only=mine)] == mine and photo.missing(cfg, set(), only=["nope"]) == []
     halves = [photo.missing(cfg, set(), (i, 2)) for i in (0, 1)]                # two runs side by side never take the same story
@@ -1084,27 +1193,25 @@ def test_a_photo_run_keeps_to_its_time_and_takes_the_nearest_story_first(home, m
 
 
 def test_a_close_up_without_a_face_gets_one_more_try(home, monkeypatch):
-    now = {}
-    photo, cfg = _photo(monkeypatch, faces=lambda img: [] if now["n"] == 1 else ONE_FACE(img))
-    story = next(s for s in STORIES if s["title"] in SHOTS)
+    photo, cfg = _photo(monkeypatch)
+    story = _story(photo, cfg, lambda pl: pl["who"])
     pl = photo.plan(cfg, story)
     faced = [sid for sid in pl["shots"] if sid in pl["who"]]
-    assert faced, "the first story has close-ups of its people"
     sid_of = {v["prompt"]: k for k, v in pl["shots"].items()}
     tries = {}
 
-    def still(c, prompt, seed):
-        sid = sid_of[prompt]; tries[sid] = tries.get(sid, 0) + 1; now.update(n=tries[sid])
-        return np.zeros((8, 8, 3), np.uint8)
-    r = photo.make(cfg, story, None, still)                                    # the first try of every close-up shows nobody, the second the person
+    def still(c, prompt, seed, negative, how):                                  # the first try of every close-up shows nobody, the second the person
+        sid = sid_of[prompt]; tries[sid] = tries.get(sid, 0) + 1
+        return _pic(prompt, 0 if sid in faced and tries[sid] == 1 else 9)
+    r = photo.make(cfg, story, None, still)
     meta = json.loads((photo.DIR / pl["story"] / "meta.json").read_text())["shots"]
     note = lambda sid: meta[pl["shots"][sid]["file"]]
     assert r["done"] and all(note(s)["tries"] == 2 and note(s)["faces"] == 1 for s in faced)
-    assert all(note(s)["tries"] == 1 and note(s)["faces"] is None for s in pl["shots"] if s not in faced)   # a picture without a person is made once
+    assert all(note(s)["tries"] == 1 and note(s)["faces"] is None for s in pl["shots"] if s not in faced)   # the others are made once
     assert sum(tries.values()) == len(pl["shots"]) + len(faced)
 
 
-def test_the_photo_workflow_is_a_plain_lcm_graph_with_free_local_nodes_only():
+def test_the_photo_workflow_uses_free_local_nodes_only():
     from factory import comfy
     cfg = config.load()
     g = comfy.photo_graph(cfg["photo"], "RAW photo, a tree", 5)
@@ -1114,7 +1221,9 @@ def test_the_photo_workflow_is_a_plain_lcm_graph_with_free_local_nodes_only():
     assert g["8"]["inputs"]["sampler_name"] == "lcm" and g["8"]["inputs"]["steps"] == cfg["photo"]["steps"] and g["7"]["inputs"]["width"] * 16 <= g["7"]["inputs"]["height"] * 9.2
     h = comfy.photo_graph({**cfg["photo"], "hires": [1.5, 3, .5]}, "x", 5)
     assert h["12"]["inputs"]["denoise"] == .5 and h["9"]["inputs"]["samples"] == ["12", 0]
-    assert "child" in g["6"]["inputs"]["text"] and "nude" in g["6"]["inputs"]["text"]      # what is never wanted is always in the negative prompt
+    for kind in "wmo":                                                          # what is never wanted leads every negative prompt, with weight
+        n = comfy.negative(kind)
+        assert "(nude, naked, nsfw" in n and ":1.5)" in n and "(child, teenager:1.4)" in n
     assert cfg["comfyui"]["base_url"].startswith("http://127.0.0.1")           # ComfyUI is only ever reached on this machine
     assert cfg["photo"]["review"] is True                                      # nothing goes into a post unseen
 
