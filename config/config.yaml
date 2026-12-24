@@ -116,7 +116,7 @@ comfyui:
 
 photo:                         # the photo look: photoreal stills made by ComfyUI, one per shot of a story.
                                # See docs/CLOUD_DEPLOY.md, "The photo look". Costs nothing: open models on GitHub's free machine.
-  enabled: true                # the "Photos" workflow makes sets for the coming stories. Sets are made; posts use them only when live is true
+  enabled: false               # the "Photos" workflow makes sets for the coming stories. OFF since 24 Dec 2026: the first sets showed revealing clothing and worse (see docs/CLOUD_DEPLOY.md)
   live: false                  # posts use them. false = sets are made and stored, posts keep the drawn look
   review: true                 # a set is used only after it was looked at and passed ("ok" in its entry of the shots file)
   shots: shots_en.json         # what each scene shows, written per story; a story without an entry keeps the drawn look
