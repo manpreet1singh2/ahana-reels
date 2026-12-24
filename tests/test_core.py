@@ -580,6 +580,14 @@ def _probe_cases(cfg, monkeypatch, tmp_path, pipeline):
     assert out["tracks"] == {"gemma-4-31b-it": {**out["tracks"]["gemma-4-31b-it"], "shape": "bare", "status": 200, "passed": 2}}
     assert [b.get("api") for b in g.sent[3:5] + g.sent[8:]] == [None] + ["generate"] * 5 and "through generate" in md() and "Not checked" in md()
     assert "exactly 3 stories" in g.sent[-1]["contents"][0]["parts"][0]["text"] and llm.writer_counts() == {"gemma-4-31b-it": 6}     # busy answers are not counted
+    # The first model checked goes busy in the middle: nothing is concluded from it, and the next one is checked.
+    g = gem(monkeypatch, hi, busy, busy, hi, busy, busy,            # hydrogen and flash-lite answer
+            ok, busy,                                               # hydrogen: one quick request, then busy
+            ok, *[(200, say("OK"))] * 13, refusal,                  # flash-lite: refused within its minute
+            busy, busy, (200, say(three(5, 6, 7))), names=GEMINIS + ["gemini-3.5-flash-lite"])
+    out = pipeline.writer_probe(cfg, tmp_path / "state")
+    assert out["tier"]["model"] == "gemini-3.5-flash-lite" and out["tier"]["refused"] and "Not conclusive" in md() and not g.plan
+    assert [(m, t["status"], t["passed"]) for m, t in out["tracks"].items()] == [("gemini-4-hydrogen", 503, 0), ("gemini-3.5-flash-lite", 200, 2)]
     # A refused key stops the test before any model is asked.
     g = gem(monkeypatch, list_status=400)
     out = pipeline.writer_probe(cfg, tmp_path / "state")

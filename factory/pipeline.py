@@ -320,12 +320,11 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
     if not out["answered"]:
         md += ["", "**Stopped here:** no model answered, so the rest was not tried."]
         return finish()
-    billable = [m for m in out["answered"] if not llm.never_billed(m)]
-    check = billable[0] if billable else None           # the free-tier check is made with the first model that can be billed
-    # Stories are asked of every model that answered: the other billable ones first (the checked
-    # one needs a fresh minute after its refusal), then the checked one, then the Gemma models,
-    # which think longest.
-    order = ([m for m in billable if m != check] + billable[:1] + [m for m in out["answered"] if llm.never_billed(m)])[:5]
+    # The models that answered, quickest first: a model that needed a second try or half a minute
+    # for one sentence is a poor one to measure a per-minute limit with, or to depend on.
+    speed = lambda m: (len(out["hello"][m]["statuses"]), out["hello"][m]["seconds"])
+    billable = sorted((m for m in out["answered"] if not llm.never_billed(m)), key=speed)
+    gemmas = sorted((m for m in out["answered"] if llm.never_billed(m)), key=speed)
     save(["", "_The test was cut off before it finished._"])
 
     def shape_of(m):
@@ -346,31 +345,31 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
     #    switched on is noticed after tiny requests and nothing big is sent with it.
     md += ["", "## 2. Is this key on the free tier?", ""]
     shapes: dict = {}
-    free, refused_at = None, 0.0
-    if not check:
+    free, refused_at, check = None, 0.0, None
+    if not billable:
         md.append("- Not checked: no Gemini model answered, and Gemma has no limit that tells the two apart.")
-    else:
-        lim = llm.free_rpm(check)
-        shapes[check], lines = shape_of(check)
-        md += [f"Checked with `{check}`: the free tier allows it {lim} requests a minute.", ""] + lines
+    for m in billable[:2]:                  # the quickest one; the next one only if nothing could be concluded
+        check, lim = m, llm.free_rpm(m)
+        shapes[m], lines = shape_of(m)
+        md += [f"Checked with `{m}`: the free tier allows it {lim} requests a minute.", ""] + lines
         # Google may count a minute by the clock: then up to twice the limit passes in any one
         # minute (the end of one clock minute and the start of the next), but never more.
         most = 2 * lim
         seen, refused = [], None
-        while left() > 200 and len(seen) < most + 3:
-            if len([t for t in oks.get(check, []) if t > time.time() - 58]) > most:
+        while left() > 200 and len(seen) < most + 3 and shapes[m]:
+            if len([t for t in oks.get(m, []) if t > time.time() - 58]) > most:
                 break
-            r = call("", "Reply with the single word OK.", model=check, shape="plain" if shapes[check] in ("full", "plain") else "bare", thinking="low", timeout=30)
+            r = call("", "Reply with the single word OK.", model=m, shape="plain" if shapes[m] in ("full", "plain") else "bare", thinking="low", timeout=20)
             seen.append(r["status"])
             if r["status"] == 429:
                 refused, refused_at = r["error"], time.time()
             if r["status"] != 200:
                 break
-        within = len([t for t in oks.get(check, []) if t > time.time() - 58])
-        out["tier"] = {"model": check, "statuses": seen, "refused": bool(refused), "free_named": bool(refused and re.search(r"free", refused, re.I)), "accepted_in_a_minute": within}
+        within = len([t for t in oks.get(m, []) if t > time.time() - 58])
+        out["tier"] = {"model": m, "statuses": seen, "refused": bool(refused), "free_named": bool(refused and re.search(r"free", refused, re.I)), "accepted_in_a_minute": within}
         md.append(f"- Answers to quick requests in a row: {seen}; accepted within the last minute, counting the ones above: {within}")
         if refused or within > most:          # what the test saw holds for the writer too, for the rest of Google's day
-            db.put("writer_tier", {"day": llm._day(), "free": bool(refused), "model": check, "at": db.now(), "why": (refused or f"{within} requests within a minute were all accepted")[:300]})
+            db.put("writer_tier", {"day": llm._day(), "free": bool(refused), "model": m, "at": db.now(), "why": (refused or f"{within} requests within a minute were all accepted")[:300]})
         if refused:
             free = True
             md += ["- **Refused for quota: the limits of the free tier apply**" + (" (Google's refusal names the free tier)." if out["tier"]["free_named"] else "."), f"- Google's words: {refused[:600]}"]
@@ -378,7 +377,13 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
             free = False
             md.append(f"- **{within} requests within a minute were all accepted. The free tier allows {lim} a minute, so at most {most} can pass in any one minute: this key's project very probably has billing switched on. Do not use a Gemini model with this key.**")
         else:
-            md.append(f"- Not conclusive: no request was refused, and fewer than {most + 1} were sent within a minute (too slow, or one failed for another reason).")
+            md += [f"- Not conclusive: no request was refused, and fewer than {most + 1} were sent within a minute (too slow, or one failed for another reason).", ""]
+        if free is not None:
+            break
+    # Stories are asked of every model that answered: the quick billable ones first, the checked
+    # one after the others (it needs a fresh minute after its refusal), then the Gemma models,
+    # which think longest.
+    order = ([m for m in billable if m != check] + [m for m in billable if m == check] + gemmas)[:5]
     if any(llm.never_billed(m) for m in cands):
         md.append("- Gemma models cannot be billed with any key: Google's price list has no paid tier for them (aistudio.google.com/docs/pricing, read 24 Dec 2026).")
 
