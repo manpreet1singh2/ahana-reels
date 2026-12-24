@@ -434,11 +434,11 @@ def test_the_free_tier_is_checked_once_a_day_before_a_model_that_can_be_billed_i
     assert llm.ask_cloud(cfg, "S", "U")[0] == {"by": "lite"} and len(g.sent) == 18 and g.sent[-1]["input"] == "U"      # no second check the same day
     # A new day, and nothing is refused any more: the project probably has billing switched on. Only Gemma is asked.
     monkeypatch.setattr(llm, "_day", lambda: "2027-01-01"); g.sent.clear()
-    g.plan = [okay] * 16 + [(200, say('{"by": "gemma again"}'))]
-    assert llm.ask_cloud(cfg, "S", "U")[0] == {"by": "gemma again"} and len(g.sent) == 17 and g.sent[-1]["model"] == "gemma-4-31b-it"
+    g.plan = [okay] * 31 + [(200, say('{"by": "gemma again"}'))]            # 31 in a minute: more than two clock minutes of the free tier
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"by": "gemma again"} and len(g.sent) == 32 and g.sent[-1]["model"] == "gemma-4-31b-it"
     assert db.get("writer_tier")["free"] is False and db.one("SELECT 1 x FROM events WHERE level='error' AND message LIKE '%no longer shows the limits of the free tier%'")
     g.plan = [(200, say('{"n": 2}'))]
-    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 2} and len(g.sent) == 18 and g.sent[-1]["model"] == "gemma-4-31b-it"     # flash-lite is left alone for the day
+    assert llm.ask_cloud(cfg, "S", "U")[0] == {"n": 2} and len(g.sent) == 33 and g.sent[-1]["model"] == "gemma-4-31b-it"     # flash-lite is left alone for the day
     # A busy model cannot be checked: nothing is concluded, and the check is made again in the next run.
     monkeypatch.setattr(llm, "_day", lambda: "2027-01-02"); g.sent.clear()
     g.plan = [okay, okay, (503, "busy"), (200, say('{"n": 3}'))]
@@ -563,11 +563,11 @@ def _probe_cases(cfg, monkeypatch, tmp_path, pipeline):
     # A key that is never refused is taken for a billed one: no story is asked of a model that can be billed.
     g = gem(monkeypatch, hi, hi, hi, ok, *[(200, say("OK"))] * 12, list_status=500)
     out = pipeline.writer_probe(cfg, tmp_path / "state")
-    assert out["tier"]["refused"] is False and out["tier"]["accepted_in_a_minute"] == 6 and len(g.sent) == 8 and [t["status"] for t in out["tracks"].values()] == [None] * 3
+    assert out["tier"]["refused"] is False and out["tier"]["accepted_in_a_minute"] == 11 and len(g.sent) == 13 and [t["status"] for t in out["tracks"].values()] == [None] * 3
     assert "billing switched on" in md() and "can be billed" in md() and not any("exactly 3 stories" in str(b) for b in g.sent) and db.get("writer_tier")["free"] is False
     # The same key may still ask Gemma, which has no paid tier at all.
     g = gem(monkeypatch, hi, busy, busy, busy, busy, hi, busy, *[busy] * 5,              # hydrogen and gemma-31b answer; the other five are asked twice
-            ok, *[(200, say("OK"))] * 4, no, no, ok, (200, say(three(5, 6, 7))), names=NAMES)
+            ok, *[(200, say("OK"))] * 9, no, no, ok, (200, say(three(5, 6, 7))), names=NAMES)
     out = pipeline.writer_probe(cfg, tmp_path / "state")
     assert out["answered"] == ["gemini-4-hydrogen", "gemma-4-31b-it"] and out["tier"]["refused"] is False
     assert out["tracks"]["gemini-4-hydrogen"]["status"] is None and out["tracks"]["gemma-4-31b-it"]["passed"] == 2 and not g.plan

@@ -258,16 +258,18 @@ def tier_today(cfg: dict, model: str, t_end: float, ways: dict | None = None) ->
 
     Tiny requests are sent to that model until one is refused. The free tier refuses after a
     handful a minute, and says so; a project with billing takes hundreds. True: refused, free.
-    False: more were accepted within a minute than the free tier allows, so the project very
-    probably has billing switched on, and no model that can be billed is asked that day. None:
-    not found out this time (the model was busy or slow); it is tried again in the next run.
-    After True the model has used up its minute, so it rests for one."""
+    False: more were accepted within a minute than the free tier could let through (twice its
+    limit, because Google may count a minute by the clock and a burst can lie across two of them;
+    seen on 24 Dec 2026), so the project very probably has billing switched on, and no model that
+    can be billed is asked that day. None: not found out this time (the model was busy or slow);
+    it is tried again in the next run. After True the model has used up its minute, so it rests
+    for one."""
     d = db.get("writer_tier") or {}
     if d.get("day") == _day() and d.get("free") is not None:
         return d["free"]
     api, shape = (ways or {}).get(model) or LADDER[1]
     lim, t0, seen = free_rpm(model), time.time(), 0
-    while seen <= lim:
+    while seen <= 2 * lim:
         if t_end - time.time() < 45 or time.time() - t0 > 55:
             return None
         r = gemini_call(cfg, "", "Reply with the single word OK.", shape="bare" if shape == "bare" else "plain", thinking="low", model=model, api=api, tries=1, timeout=20)

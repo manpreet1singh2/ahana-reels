@@ -353,9 +353,12 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         lim = llm.free_rpm(check)
         shapes[check], lines = shape_of(check)
         md += [f"Checked with `{check}`: the free tier allows it {lim} requests a minute.", ""] + lines
+        # Google may count a minute by the clock: then up to twice the limit passes in any one
+        # minute (the end of one clock minute and the start of the next), but never more.
+        most = 2 * lim
         seen, refused = [], None
-        while left() > 200 and len(seen) < lim + 3:
-            if len([t for t in oks.get(check, []) if t > time.time() - 58]) > lim:
+        while left() > 200 and len(seen) < most + 3:
+            if len([t for t in oks.get(check, []) if t > time.time() - 58]) > most:
                 break
             r = call("", "Reply with the single word OK.", model=check, shape="plain" if shapes[check] in ("full", "plain") else "bare", thinking="low", timeout=30)
             seen.append(r["status"])
@@ -366,16 +369,16 @@ def writer_probe(cfg: dict, out_dir=None) -> dict:
         within = len([t for t in oks.get(check, []) if t > time.time() - 58])
         out["tier"] = {"model": check, "statuses": seen, "refused": bool(refused), "free_named": bool(refused and re.search(r"free", refused, re.I)), "accepted_in_a_minute": within}
         md.append(f"- Answers to quick requests in a row: {seen}; accepted within the last minute, counting the ones above: {within}")
-        if refused or within > lim:           # what the test saw holds for the writer too, for the rest of Google's day
+        if refused or within > most:          # what the test saw holds for the writer too, for the rest of Google's day
             db.put("writer_tier", {"day": llm._day(), "free": bool(refused), "model": check, "at": db.now(), "why": (refused or f"{within} requests within a minute were all accepted")[:300]})
         if refused:
             free = True
             md += ["- **Refused for quota: the limits of the free tier apply**" + (" (Google's refusal names the free tier)." if out["tier"]["free_named"] else "."), f"- Google's words: {refused[:600]}"]
-        elif within > lim:
+        elif within > most:
             free = False
-            md.append(f"- **{within} requests within a minute were all accepted. The free tier would have refused after {lim}: this key's project very probably has billing switched on. Do not use a Gemini model with this key.**")
+            md.append(f"- **{within} requests within a minute were all accepted. The free tier allows {lim} a minute, so at most {most} can pass in any one minute: this key's project very probably has billing switched on. Do not use a Gemini model with this key.**")
         else:
-            md.append("- Not conclusive: the requests were too slow to meet a per-minute limit, or one failed for another reason.")
+            md.append(f"- Not conclusive: no request was refused, and fewer than {most + 1} were sent within a minute (too slow, or one failed for another reason).")
     if any(llm.never_billed(m) for m in cands):
         md.append("- Gemma models cannot be billed with any key: Google's price list has no paid tier for them (aistudio.google.com/docs/pricing, read 24 Dec 2026).")
 
