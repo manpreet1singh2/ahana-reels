@@ -1,0 +1,40 @@
+[32m[INFO][0m Starting server
+
+[32m[INFO][0m To see the GUI go to: http://127.0.0.1:8188
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/vae/vae-ft-mse-840000.safetensors']
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cpu, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m model weight dtype torch.float32, manual cast: None
+[32m[INFO][0m model_type EPS
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/checkpoints/realistic-vision-v6.safetensors']
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/checkpoints/realistic-vision-v6.safetensors']
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cpu, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m Model storage policy: fast_disk=False paths=['/home/runner/comfy/ComfyUI/models/checkpoints/realistic-vision-v6.safetensors']
+[32m[INFO][0m Requested to load SD1ClipModel
+[32m[INFO][0m loaded completely;  235.84 MB loaded, full load: True
+[32m[INFO][0m CLIP/text encoder model load device: cpu, offload device: cpu, current: cpu, dtype: torch.float16
+[32m[INFO][0m Requested to load BaseModel
+[32m[INFO][0m loaded completely;  3278.81 MB loaded, full load: True
+  0%|          | 0/6 [00:00<?, ?it/s] 17%|█▋        | 1/6 [00:13<01:07, 13.46s/it] 33%|███▎      | 2/6 [00:27<00:54, 13.55s/it] 50%|█████     | 3/6 [00:40<00:40, 13.57s/it] 67%|██████▋   | 4/6 [00:54<00:27, 13.62s/it] 83%|████████▎ | 5/6 [01:08<00:13, 13.68s/it]100%|██████████| 6/6 [01:21<00:00, 13.65s/it]100%|██████████| 6/6 [01:21<00:00, 13.62s/it]
+[32m[INFO][0m Requested to load AutoencoderKL
+[32m[INFO][0m loaded completely;  319.11 MB loaded, full load: True
+[32m[INFO][0m [32mPrompt executed in 98.93 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/6 [00:00<?, ?it/s] 17%|█▋        | 1/6 [00:13<01:08, 13.80s/it] 33%|███▎      | 2/6 [00:27<00:55, 13.81s/it] 50%|█████     | 3/6 [00:41<00:41, 13.76s/it] 67%|██████▋   | 4/6 [00:55<00:27, 13.73s/it] 83%|████████▎ | 5/6 [01:08<00:13, 13.70s/it]100%|██████████| 6/6 [01:22<00:00, 13.71s/it]100%|██████████| 6/6 [01:22<00:00, 13.73s/it]
+[32m[INFO][0m [32mPrompt executed in 95.73 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/6 [00:00<?, ?it/s] 17%|█▋        | 1/6 [00:13<01:09, 13.89s/it] 33%|███▎      | 2/6 [00:27<00:55, 13.77s/it] 50%|█████     | 3/6 [00:41<00:40, 13.66s/it] 67%|██████▋   | 4/6 [00:54<00:27, 13.72s/it] 83%|████████▎ | 5/6 [01:08<00:13, 13.72s/it]100%|██████████| 6/6 [01:22<00:00, 13.68s/it]100%|██████████| 6/6 [01:22<00:00, 13.71s/it]
+[32m[INFO][0m [32mPrompt executed in 95.52 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/6 [00:00<?, ?it/s] 17%|█▋        | 1/6 [00:13<01:09, 13.85s/it] 33%|███▎      | 2/6 [00:27<00:54, 13.64s/it] 50%|█████     | 3/6 [00:41<00:40, 13.66s/it] 67%|██████▋   | 4/6 [00:54<00:27, 13.64s/it] 83%|████████▎ | 5/6 [01:08<00:13, 13.67s/it]100%|██████████| 6/6 [01:22<00:00, 13.67s/it]100%|██████████| 6/6 [01:22<00:00, 13.67s/it]
+[32m[INFO][0m [32mPrompt executed in 95.48 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/6 [00:00<?, ?it/s] 17%|█▋        | 1/6 [00:13<01:09, 13.87s/it] 33%|███▎      | 2/6 [00:27<00:55, 13.76s/it] 50%|█████     | 3/6 [00:41<00:40, 13.63s/it] 67%|██████▋   | 4/6 [00:54<00:27, 13.73s/it] 83%|████████▎ | 5/6 [01:08<00:13, 13.68s/it]100%|██████████| 6/6 [01:22<00:00, 13.68s/it]100%|██████████| 6/6 [01:22<00:00, 13.70s/it]
+[32m[INFO][0m [32mPrompt executed in 95.60 seconds[0m
+[32m[INFO][0m got prompt
+  0%|          | 0/6 [00:00<?, ?it/s] 17%|█▋        | 1/6 [00:13<01:09, 13.96s/it] 33%|███▎      | 2/6 [00:27<00:55, 13.98s/it] 50%|█████     | 3/6 [00:41<00:41, 13.83s/it] 67%|██████▋   | 4/6 [00:55<00:27, 13.69s/it] 83%|████████▎ | 5/6 [01:08<00:13, 13.68s/it]100%|██████████| 6/6 [01:22<00:00, 13.70s/it]100%|██████████| 6/6 [01:22<00:00, 13.75s/it]
+[32m[INFO][0m [32mPrompt executed in 95.73 seconds[0m
