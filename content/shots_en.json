@@ -559,7 +559,7 @@
    "seema": "a 32 year old Indian woman, long black hair tied back, small bindi, dark red kurta with long sleeves, beige shawl"
   },
   "shots": {
-   "a": "a faded paper notice pasted on a concrete pillar at an Indian bus stand, a small blurred portrait photo printed on it, torn edges, evening light, buses out of focus behind, no people",
+   "a": "a faded paper notice pasted on a concrete pillar at an Indian bus stand, a small printed portrait photo of {sanjay} on it, torn edges, evening light, buses out of focus behind",
    "b": "medium close-up of {sanjay} staring at a paper notice on a pillar, disbelief on his face, Indian bus stand in the evening, blurred buses behind",
    "c": "medium shot of {sanjay} holding a mobile phone to his ear, half smiling, standing at an Indian bus stand in the evening, blurred buses behind",
    "d": "close-up portrait of {sanjay}, amused frown, holding a mobile phone to his ear, Indian bus stand in the evening behind him, shallow depth of field",
@@ -797,7 +797,7 @@
    "e": "an interview room in an old Indian office, a long wooden table with three empty chairs behind it and one chair in front, files and a glass of water, daylight through blinds, no people",
    "f": "close-up of an old black fountain pen with a gold clip lying on a printed form on a wooden office table, daylight, shallow depth of field, no people",
    "g": "close-up portrait of {aman}, earnest look, office room with wooden shelves behind him, daylight through blinds, shallow depth of field",
-   "h": "an empty waiting corridor of an old office building, a wooden bench, a framed portrait on the wall with a fresh marigold garland hanging on it, soft daylight, no people",
+   "h": "an empty waiting corridor of an old office building, a wooden bench, a framed portrait photograph of {dada} on the wall with a fresh marigold garland hanging on it, soft daylight",
    "i": "a framed portrait photograph of {dada}, smiling, hanging on a wall with a fresh marigold garland around the frame, soft daylight"
   },
   "scenes": [

@@ -58,7 +58,7 @@ jobs:
         run: bash scripts/photos_ci.sh setup
       - name: What is stored and what is missing
         id: plan
-        run: bash scripts/photos_ci.sh plan 14
+        run: bash scripts/photos_ci.sh plan 12
 
   photos:
     needs: plan

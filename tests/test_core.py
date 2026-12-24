@@ -986,7 +986,10 @@ def test_every_written_shot_list_keeps_the_rules_for_people(home):
             if named & women and "portrait photograph of" not in text:          # a woman is shown from the chest up, never full length
                 assert re.match(r"(close-up portrait|medium close-up|close-up|portrait) of \{", text), (title, sid)
             assert kind in "wmo"
-        assert photo.plan({**cfg, "photo": {**cfg["photo"], "enabled": True}}, by[title]), title      # the list can be used as it stands
+        pl = photo.plan({**cfg, "photo": {**cfg["photo"], "enabled": True, "women": True}}, by[title])
+        assert pl, title                                                        # the list can be used as it stands
+        if any(x["kind"] == "w" for x in pl["shots"].values()):                 # while pictures of women are switched off, such a story has no plan
+            assert photo.plan({**cfg, "photo": {**cfg["photo"], "enabled": True, "women": False}}, by[title]) is None, title
 
 
 def _photo(monkeypatch, live=True, review=False, faces=SEES, exposed=lambda img: []):
@@ -994,7 +997,7 @@ def _photo(monkeypatch, live=True, review=False, faces=SEES, exposed=lambda img:
     monkeypatch.setattr(photo, "DIR", config.DATA / "stills"); monkeypatch.setattr(photo, "OUTBOX", config.DATA / "stills_out")
     monkeypatch.setattr(photo, "_faces", faces); monkeypatch.setattr(photo, "_exposed", exposed)
     cfg = config.load(); cfg["content"].update(kind="story", bank="stories_hi.json")
-    cfg["photo"].update(enabled=True, live=live, review=review, retries=1, ahead=len(STORIES))
+    cfg["photo"].update(enabled=True, live=live, review=review, retries=1, ahead=len(STORIES), women=True)
     db.q("SELECT 1")
     return photo, cfg
 

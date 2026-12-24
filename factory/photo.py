@@ -119,6 +119,8 @@ def plan(cfg: dict, script: dict) -> dict | None:
                           "file": _sha([c.get("version", 1), how, prompt, negative, seed], 16)}
     except (KeyError, IndexError, ValueError):
         return None
+    if not c.get("women", True) and any(x["kind"] == "w" for x in shots.values()):
+        return None                     # pictures of women are not made for now (photo.women): the story keeps the drawn look
     key = _sha(sorted(s["file"] for s in shots.values()), 12)
     return {"title": title, "story": hashlib.sha1(title.encode()).hexdigest()[:12], "set": key, "shots": shots, "scenes": list(e["scenes"]), "who": who,
             "passed": e.get("ok") == key or not c.get("review", True)}
@@ -238,7 +240,9 @@ def make(cfg: dict, script: dict, deadline: float | None = None, still=None) -> 
             img = still(cfg, s["prompt"], s["seed"] + 1000 * a, s["negative"], s["how"])
             bad = _exposed(img)
             f = _faces(img) if who or s["kind"] == "o" else []
-            if s["kind"] == "o" and f:
+            # A face of some size in a picture that should show nobody means the model drew a person
+            # after all (a tiny one, as on a newspaper page or a poster in the picture, is let be).
+            if s["kind"] == "o" and any(x[2] >= float(c.get("nobody_face", .03)) for x in f):
                 bad = bad + ["a face in a picture that should show nobody"]
             if bad:
                 refused.append(bad)
