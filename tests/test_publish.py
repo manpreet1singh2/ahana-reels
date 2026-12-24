@@ -363,6 +363,39 @@ def test_cloud_run_gives_up_a_stuck_container_and_posts_in_the_same_run(rig, mon
     assert db.one("SELECT state s FROM reels WHERE id=?", stuck["id"])["s"] == "published"
 
 
+def test_a_video_stuck_twice_goes_to_the_back_and_the_next_story_is_posted(rig, monkeypatch):
+    """24 Dec 2026: Instagram did not finish one video in two containers; the stories behind it must not wait for a third."""
+    from factory import pipeline, render
+    m, cfg = rig
+    cfg["llm"]["enabled"] = False; db.put("cloud_tests_ok:illustrated", True); db.put("fix_processing_v1", True)
+    db.run("DELETE FROM reels WHERE is_test=1")
+    monkeypatch.setenv("FACTORY_LIVE", "true")
+    monkeypatch.setattr(pipeline.identity, "check", lambda c: {"ok": True, "problems": []})
+    def fake_render(c, rid):
+        v = config.OUT / f"{rid}.mp4"; v.parent.mkdir(parents=True, exist_ok=True); v.write_bytes(b"x" * 4000)
+        db.update_reel(rid, state="ready", renderer=c["renderer"], video_path=str(v)); return True
+    monkeypatch.setattr(render, "render_reel", fake_render)
+    real_due, real_tick, at = publisher.due_slot, publisher.tick, [datetime(2026, 12, 24, 7, 5, tzinfo=timezone.utc)]
+    monkeypatch.setattr(publisher, "due_slot", lambda c, a=None: real_due(c, at[0]))
+    monkeypatch.setattr(publisher, "tick", lambda c, a=None, client=None: real_tick(c, at[0]))
+    monkeypatch.setattr(publisher, "RESCUE_POLLS", 2); monkeypatch.setattr(publisher, "POLLS", 2)
+
+    def run(minutes):
+        for f in config.OUT.glob("*.mp4"): f.unlink()     # the runner is thrown away
+        at[0] += timedelta(minutes=minutes); rig_now[0] = at[0]
+        return pipeline.cloud_run(cfg)["publish"]
+    m.fail.update(slow=2, finish_after=10 ** 6); rig_now[0] = at[0]      # Instagram finishes neither the first nor the second container
+    assert pipeline.cloud_run(cfg)["publish"]["did"] == "waiting"
+    first = db.one("SELECT id FROM reels WHERE state='publishing'")["id"]
+    assert run(20)["did"] == "waiting"                    # given up once: the same video again, and it is stuck again
+    assert db.one("SELECT id FROM reels WHERE state='publishing'")["id"] == first and m.calls.count("create") == 2
+    out = run(20)                                          # stuck twice: to the back of the queue, and the next story goes out in this run
+    assert out["did"] == "published" and out["reel"] != first and len(m.posts) == 1
+    again = db.one("SELECT state, container_id c, error e FROM reels WHERE id=?", first)
+    assert again["state"] == "scripted" and again["c"] is None and "back of the queue" in again["e"]
+    assert db.one("SELECT id FROM reels WHERE is_test=0 AND state='scripted' ORDER BY created_at DESC, rowid DESC LIMIT 1")["id"] == first
+
+
 def test_a_run_github_starts_late_still_posts(rig, monkeypatch):
     """Scheduled runs come when GitHub chooses. One that arrives outside every slot is used anyway."""
     m, cfg = rig; live(cfg)

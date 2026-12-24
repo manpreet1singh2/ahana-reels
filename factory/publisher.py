@@ -355,6 +355,18 @@ def _publish(cfg: dict, c: Client, r: dict) -> dict:
                 # goes into a new container.
                 db.log("publish", "the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again", "warn", r["id"])
                 cid, code = None, ""
+                stuck = int(db.get(f"stuck:{r['id']}", 0)) + 1
+                db.put(f"stuck:{r['id']}", stuck)
+                if stuck >= 2:
+                    # The second container of the same video that Instagram did not finish. Whatever the reason,
+                    # the hour's post must not wait for it a third time: this story goes to the back of the queue
+                    # (it is tried again later) and the next one is posted in this run.
+                    db.put(f"stuck:{r['id']}", 0)
+                    later = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat(timespec="seconds")      # behind every story queued meanwhile
+                    db.update_reel(r["id"], state="scripted", slot=None, publish_step=None, container_id=None, created_at=later,
+                                   error="Instagram did not finish processing this video twice; it waits at the back of the queue")
+                    db.log("publish", "Instagram did not finish processing this video twice: it goes to the back of the queue and the next story is posted", "warn", r["id"])
+                    return {"did": "will retry", "reel": r["id"], "why": "Instagram did not finish processing it; moved to the back of the queue", "again": True}
             elif code != "FINISHED":
                 db.log("publish", f"the earlier container ended as {code or 'gone'}; starting again", "warn", r["id"])
                 cid = None
@@ -363,7 +375,7 @@ def _publish(cfg: dict, c: Client, r: dict) -> dict:
                 n = r["publish_attempts"] + 1
                 db.update_reel(r["id"], state="failed" if n >= MAX_TRIES else "scripted", slot=None, publish_step=None, container_id=None,
                                publish_attempts=n, error="video file is missing")
-                return {"did": "failed" if n >= MAX_TRIES else "will retry", "reel": r["id"], "why": "video file is missing"}
+                return {"did": "failed" if n >= MAX_TRIES else "will retry", "reel": r["id"], "why": "video file is missing", "again": True}
             used, total = c.quota()
             if used is not None:
                 db.log("instagram", f"{used} of {total} API posts used in the last 24 hours", reel_id=r["id"])

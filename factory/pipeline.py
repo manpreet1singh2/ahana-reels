@@ -176,10 +176,11 @@ def cloud_run(cfg: dict) -> dict:
             publisher.go_live(cfg)
         except PermissionError as e:
             out["live"] = str(e)
-    def post() -> dict:
+    def post(behind: str = "") -> dict:
+        """Makes ready what the due slot needs and publishes. `behind`: a story that was just sent to the back of the queue; another must go first."""
         stuck = db.one("SELECT 1 x FROM reels WHERE state IN ('uncertain','publishing')")
         if not stuck and not publisher.gates(cfg) and publisher.due_slot(cfg):
-            if not db.one("SELECT 1 x FROM reels WHERE state IN ('ready','scripted') AND is_test=0"):
+            if not db.one("SELECT 1 x FROM reels WHERE state IN ('ready','scripted') AND is_test=0 AND id!=?", behind):
                 content.research(cfg)
                 # A slot is due and nothing is waiting. A bundled story is there at once; a cloud writer can take minutes, so it is
                 # asked here only when no bundled story is left.
@@ -189,10 +190,10 @@ def cloud_run(cfg: dict) -> dict:
                 out["render"] = render_pending(cfg, test=False, limit=1)
         return publisher.tick(cfg) if secrets.get("ig_token") else {"did": "nothing", "why": "no token"}
     out["publish"] = post()
-    if out["publish"].get("did") == "will retry" and out["publish"].get("why") == "video file is missing":
-        # A container an earlier run left with Instagram was dead or stuck and the video is not on this machine: nothing
-        # was sent, so the video is made again and posted in this same run instead of an hour later.
-        out["publish"] = post()
+    if out["publish"].get("again"):
+        # A container an earlier run left with Instagram was dead or stuck. Nothing was sent, so in this same run, instead
+        # of an hour later, the video is made again and posted (or, when the same video got stuck twice, the next story is).
+        out["publish"] = post(out["publish"]["reel"] if "back of the queue" in out["publish"].get("why", "") else "")
     if cfg["content"].get("kind") == "story":      # stories are written ahead of the slots that need them, after
         short = cfg["content"].get("stories_ahead", 3) - db.one("SELECT COUNT(*) n FROM reels WHERE state IN ('ready','scripted') AND is_test=0")["n"]
         if short > 0:                              # this slot's post is out, so that a slow writer never delays a Reel
