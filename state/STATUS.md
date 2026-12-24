@@ -1,9 +1,9 @@
 # Reels Factory status
 
-Updated 2026-12-24T19:28:53+00:00 UTC
+Updated 2026-12-24T19:31:02+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-25T01:00+05:30
+- **Next slot:** 2026-12-25T02:00+05:30
 - **Published:** 25  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
 - **Stories left to post:** 44 (about 2 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
@@ -33,6 +33,7 @@ Updated 2026-12-24T19:28:53+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-24T19:31:01+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T19:28:52+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T19:12:59+00:00 info story: teaser posted to Stories (17937492540430818)
 - 2026-12-24T19:12:27+00:00 info publish: published https://www.instagram.com/reel/DhV7JqyzFeB/
@@ -57,5 +58,4 @@ Updated 2026-12-24T19:28:53+00:00 UTC
 - 2026-12-24T17:28:22+00:00 info render: started 'बाहर से ताला'
 - 2026-12-24T17:28:22+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T16:48:31+00:00 info story: teaser posted to Stories (17995142367106619)
-- 2026-12-24T16:48:01+00:00 info publish: published https://www.instagram.com/reel/DhVqbW3sZOl/
 
