@@ -1,9 +1,9 @@
 # Reels Factory status
 
-Updated 2026-12-24T18:27:52+00:00 UTC
+Updated 2026-12-24T18:43:51+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-25T00:00+05:30
+- **Next slot:** 2026-12-25T01:00+05:30
 - **Published:** 24  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
 - **Stories left to post:** 45 (about 2 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
@@ -33,6 +33,7 @@ Updated 2026-12-24T18:27:52+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-24T18:43:50+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T18:27:51+00:00 info story: teaser posted to Stories (18493728007116086)
 - 2026-12-24T18:27:22+00:00 info publish: published https://www.instagram.com/reel/DhV1aG9yiWp/
 - 2026-12-24T18:21:57+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -57,5 +58,4 @@ Updated 2026-12-24T18:27:52+00:00 UTC
 - 2026-12-24T16:39:26+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
 - 2026-12-24T16:36:43+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T16:29:26+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
-- 2026-12-24T16:21:36+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
 
