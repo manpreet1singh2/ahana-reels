@@ -1,25 +1,26 @@
 # Reels Factory status
 
-Updated 2026-12-25T02:36:46+00:00 UTC
+Updated 2026-12-25T03:42:17+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-25T09:00+05:30
-- **Published:** 33  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 36 (about 2 days at 24 a day)
+- **Next slot:** 2026-12-25T10:00+05:30
+- **Published:** 34  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 35 (about 1 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 0 requests and 0 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 14 have a shot list and 0 a set that was looked at and passed
-- **Story teasers:** 31 posted
+- **Story teasers:** 32 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| हर साल वही मेहमान | scripted |  |  |
+| सिलाई मशीन | published | 2026-12-25T03:41:46+00:00 | https://www.instagram.com/reel/DhW02iwAQ85/ |
 | बारात घर | scripted |  |  |
 | गर्म कुर्सी | published | 2026-12-25T02:36:10+00:00 | https://www.instagram.com/reel/DhWt72pBnWf/ |
 | हाईवे की चाय | scripted |  |  |
 | तस्वीर में एक और | published | 2026-12-25T01:34:57+00:00 | https://www.instagram.com/reel/DhWm8i0sXQ6/ |
-| सिलाई मशीन | scripted |  |  |
 | नाई का आईना | published | 2026-12-25T00:41:40+00:00 | https://www.instagram.com/reel/DhWgPOKxH1m/ |
 | कल का अख़बार | published | 2026-12-24T23:36:54+00:00 | https://www.instagram.com/reel/DhWZa7YSc6q/ |
 | डाकिये की चिट्ठी | published | 2026-12-24T22:39:53+00:00 | https://www.instagram.com/reel/DhWSTPohIq6/ |
@@ -29,10 +30,16 @@ Updated 2026-12-25T02:36:46+00:00 UTC
 | आधी पढ़ी किताब | published | 2026-12-24T19:12:27+00:00 | https://www.instagram.com/reel/DhV7JqyzFeB/ |
 | ग्यारहवीं सवारी | published | 2026-12-24T18:27:22+00:00 | https://www.instagram.com/reel/DhV1aG9yiWp/ |
 | बाहर से ताला | published | 2026-12-24T17:35:07+00:00 | https://www.instagram.com/reel/DhVwB30B8m3/ |
-| बिजूका | published | 2026-12-24T16:48:01+00:00 | https://www.instagram.com/reel/DhVqbW3sZOl/ |
 
 ## Recent activity
 
+- 2026-12-25T03:42:16+00:00 info story: teaser posted to Stories (18006317916029631)
+- 2026-12-25T03:41:46+00:00 info publish: published https://www.instagram.com/reel/DhW02iwAQ85/
+- 2026-12-25T03:36:20+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-25T03:35:47+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
+- 2026-12-25T03:35:46+00:00 info qa: passed
+- 2026-12-25T03:30:20+00:00 info render: started 'सिलाई मशीन'
+- 2026-12-25T03:30:20+00:00 info instagram: verified @ahana_vey
 - 2026-12-25T02:36:45+00:00 info story: teaser posted to Stories (18126748940287823)
 - 2026-12-25T02:36:10+00:00 info publish: published https://www.instagram.com/reel/DhWt72pBnWf/
 - 2026-12-25T02:35:53+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -51,11 +58,4 @@ Updated 2026-12-25T02:36:46+00:00 UTC
 - 2026-12-25T00:36:12+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-25T00:35:38+00:00 info instagram: 48 of 100 API posts used in the last 24 hours
 - 2026-12-25T00:35:37+00:00 info qa: passed
-- 2026-12-25T00:30:21+00:00 info render: started 'नाई का आईना'
-- 2026-12-25T00:30:21+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T23:37:27+00:00 info story: teaser posted to Stories (17913495951333516)
-- 2026-12-24T23:36:54+00:00 info publish: published https://www.instagram.com/reel/DhWZa7YSc6q/
-- 2026-12-24T23:36:38+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-24T23:36:03+00:00 info instagram: 48 of 100 API posts used in the last 24 hours
-- 2026-12-24T23:36:02+00:00 info qa: passed
 
