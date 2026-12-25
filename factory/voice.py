@@ -50,6 +50,17 @@ def _speech_span(a: np.ndarray) -> tuple[int, int]:
     return (int(loud[0]), int(loud[-1])) if len(loud) else (0, len(a))
 
 
+def _room(x: np.ndarray) -> np.ndarray:
+    """A little warmth and a small room around a synthetic voice, so it sounds less like it was made inside a computer."""
+    rng = np.random.default_rng(7)
+    n = int(.18 * SR)
+    ir = rng.standard_normal(n).astype(np.float32) * np.exp(-np.arange(n) / (.045 * SR)).astype(np.float32)
+    ir[0] = 0
+    wet = np.convolve(x, ir / max(float(np.abs(ir).sum()), 1e-6) * 3.0)[: len(x)]
+    warm = np.convolve(x, np.ones(3, np.float32) / 3, mode="same")          # takes the edge off the top
+    return (.72 * x + .28 * warm + .12 * wet).astype(np.float32)
+
+
 def speak(cfg: dict, scenes: list[dict], gap: float = .22, tail: float = .7, cast: dict | None = None) -> tuple[np.ndarray, list[dict], list[dict]]:
     """Returns audio, caption list [{t0,t1,text}] and scene list [{t0,t1}].
 
@@ -74,12 +85,14 @@ def speak(cfg: dict, scenes: list[dict], gap: float = .22, tail: float = .7, cas
                 end = cur + (s1 - s0) * _weight(p) / tot
                 caps.append({"t0": cur / SR, "t1": end / SR, "text": p}); cur = end
             a = a / max(float(np.abs(a).max()), 1e-6) * .85          # voices differ in level; even them out
-            g = np.zeros(int(gap * SR), np.float32)
+            # A longer pause after a question or an unfinished line lets a suspense line land (a person breathes there).
+            g = np.zeros(int((gap + (.28 if sent.rstrip().endswith(("?", "…", "...")) else .1 if sent.rstrip().endswith(("!", "।", ".")) else 0)) * SR), np.float32)
             audio += [a, g]; pos += len(a) + len(g)
         spans.append({"t0": t0 / SR, "t1": pos / SR})
     audio.append(np.zeros(int(tail * SR), np.float32)); pos += int(tail * SR)
     spans[-1]["t1"] = pos / SR
     x = np.concatenate(audio)
+    x = _room(x)
     return x / max(np.abs(x).max(), 1e-6) * .89, caps, spans
 
 
