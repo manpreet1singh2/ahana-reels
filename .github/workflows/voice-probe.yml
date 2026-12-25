@@ -24,8 +24,8 @@ jobs:
         with: {python-version: "3.11"}
       - name: Install (CPU torch)
         run: |
-          pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet voxcpm soundfile
+          pip install --quiet "torch==2.6.0" "torchaudio==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet voxcpm soundfile; python -c "import torch; print(torch.__version__, hasattr(torch.jit, \"script\"))"
       - name: Make a sentence and time it
         run: |
           mkdir -p out
