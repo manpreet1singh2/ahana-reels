@@ -1,9 +1,9 @@
 # Reels Factory status
 
-Updated 2026-12-25T22:15:43+00:00 UTC
+Updated 2026-12-25T22:34:40+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-26T04:00+05:30
+- **Next slot:** 2026-12-26T05:00+05:30
 - **Published:** 51  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
 - **Stories left to post:** 18 (about 1 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 0 requests and 0 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
@@ -33,6 +33,7 @@ Updated 2026-12-25T22:15:43+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-25T22:34:39+00:00 info instagram: verified @ahana_vey
 - 2026-12-25T22:15:40+00:00 info story: teaser posted to Stories (18355103740264363)
 - 2026-12-25T22:15:10+00:00 info publish: published https://www.instagram.com/reel/DhY03DXB4kO/
 - 2026-12-25T22:14:53+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -57,5 +58,4 @@ Updated 2026-12-25T22:15:43+00:00 UTC
 - 2026-12-25T20:38:33+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
 - 2026-12-25T20:38:33+00:00 info qa: passed
 - 2026-12-25T20:33:57+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
-- 2026-12-25T20:31:48+00:00 info render: started 'संस्थापक का पेन'
 
