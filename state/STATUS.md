@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-25T11:43:42+00:00 UTC
+Updated 2026-12-25T12:02:26+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-25T18:00+05:30
@@ -33,6 +33,7 @@ Updated 2026-12-25T11:43:42+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-25T12:02:25+00:00 info instagram: verified @ahana_vey
 - 2026-12-25T11:43:39+00:00 info story: teaser posted to Stories (18144406885653904)
 - 2026-12-25T11:43:04+00:00 info publish: published https://www.instagram.com/reel/DhXshKzPNAz/
 - 2026-12-25T11:42:45+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -57,5 +58,4 @@ Updated 2026-12-25T11:43:42+00:00 UTC
 - 2026-12-25T09:37:03+00:00 info instagram: 48 of 100 API posts used in the last 24 hours
 - 2026-12-25T09:37:03+00:00 info qa: passed
 - 2026-12-25T09:35:47+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
-- 2026-12-25T09:33:42+00:00 info render: started 'चौकीदार की सीटी'
 
