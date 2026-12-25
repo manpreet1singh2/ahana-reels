@@ -1,0 +1,53 @@
+name: Voice test
+
+# Tests whether the open VoxCPM2 text-to-speech model (OpenBMB, Apache-2.0, Hindi among 30 languages) can make the
+# narration on GitHub's free machine (no graphics card): speed and sound. Posts nothing, never touches the factory.
+# The repository https://github.com/allmybusinessorg/Freeelevenlabs is NOT used: it is a Windows desktop app
+# (unreviewed program) around the same model; the model itself is used from its official package.
+# Start it by changing .github/voice-probe, or with "Run workflow". The result is on the branch "voice-probe".
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/voice-probe"]
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install (CPU torch)
+        run: |
+          pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet voxcpm soundfile
+      - name: Make a sentence and time it
+        run: |
+          mkdir -p out
+          python - <<'PY' 2>&1 | tee out/report.txt
+          import time, soundfile as sf
+          t = time.time()
+          from voxcpm import VoxCPM
+          m = VoxCPM.from_pretrained("openbmb/VoxCPM2")
+          print("load seconds", round(time.time() - t))
+          texts = {"a": "रात के तीन बजे, चौकीदार की सीटी अचानक रुक गई। और फिर, किसी ने धीरे से दरवाज़ा खटखटाया।",
+                   "b": "(a calm low voice, slow and tense, as if telling a ghost story) रात के तीन बजे, चौकीदार की सीटी अचानक रुक गई।"}
+          for k, tx in texts.items():
+              t = time.time()
+              try:
+                  w = m.generate(text=tx)
+                  sr = m.tts_model.sample_rate
+                  sf.write(f"out/{k}.wav", w, sr)
+                  print(k, "audio seconds", round(len(w) / sr, 1), "took seconds", round(time.time() - t))
+              except Exception as e:
+                  print(k, "failed", repr(e)[:300])
+          PY
+      - name: Store the result on a side branch
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan voice-probe; git rm -rf -q . ; mv out/* . ; git add report.txt *.wav 2>/dev/null; git commit -q -m "voice probe"; git push -f origin voice-probe
