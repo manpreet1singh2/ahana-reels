@@ -45,9 +45,16 @@ jobs:
                   sf.write(f"out/{k}.wav", w, sr)
                   print(k, "audio seconds", round(len(w) / sr, 1), "took seconds", round(time.time() - t))
               except Exception as e:
-                  print(k, "failed", repr(e)[:300])
+                  import traceback; traceback.print_exc(); print(k, "failed", repr(e)[:300])
           PY
       - name: Store the result on a side branch
+        if: ${{ !cancelled() }}
         run: |
+          cp -r out /tmp/voice_out
+          cat /tmp/voice_out/report.txt >> "$GITHUB_STEP_SUMMARY" || true
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan voice-probe; git rm -rf -q . ; mv out/* . ; git add report.txt *.wav 2>/dev/null; git commit -q -m "voice probe"; git push -f origin voice-probe
+          git checkout -q --orphan voice-probe
+          git rm -rf -q --cached . > /dev/null
+          git clean -fdxq
+          cp /tmp/voice_out/* .
+          git add -A; git commit -q -m "voice probe"; git push -q -f origin voice-probe
