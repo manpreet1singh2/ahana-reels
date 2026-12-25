@@ -1,25 +1,26 @@
 # Reels Factory status
 
-Updated 2026-12-25T20:11:26+00:00 UTC
+Updated 2026-12-25T20:45:10+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-26T02:00+05:30
-- **Published:** 49  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 20 (about 1 days at 24 a day)
+- **Next slot:** 2026-12-26T03:00+05:30
+- **Published:** 50  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 19 (about 1 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 0 requests and 0 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
-- **Photo look (ComfyUI):** on for posts; 2 Reels posted with photos so far; of the next 40 stories 9 have a shot list and 3 a set that was looked at and passed
-- **Story teasers:** 47 posted
+- **Photo look (ComfyUI):** on for posts; 2 Reels posted with photos so far; of the next 40 stories 8 have a shot list and 3 a set that was looked at and passed
+- **Story teasers:** 48 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| ख़ाली कुर्सी की चाल | scripted |  |  |
+| संस्थापक का पेन | published | 2026-12-25T20:44:36+00:00 | https://www.instagram.com/reel/DhYp5lTNbJE/ |
 | हमशक्ल | scripted |  |  |
 | इलायची वाली चाय | published | 2026-12-25T19:51:27+00:00 | https://www.instagram.com/reel/DhYkaQeqLc1/ |
 | लंबित फ़ाइल | scripted |  |  |
 | इकतीसवीं कॉपी | published | 2026-12-25T19:02:04+00:00 | https://www.instagram.com/reel/DhYeKwYhJwC/ |
-| संस्थापक का पेन | scripted |  |  |
 | मोड़ का आईना | published | 2026-12-25T18:01:40+00:00 | https://www.instagram.com/reel/DhYXRW6uSPf/ |
 | सपनों का घर | published | 2026-12-25T17:05:10+00:00 | https://www.instagram.com/reel/DhYRZdAT1eY/ |
 | दूसरा भूत | published | 2026-12-25T16:13:01+00:00 | https://www.instagram.com/reel/DhYKxLlC27V/ |
@@ -29,10 +30,17 @@ Updated 2026-12-25T20:11:26+00:00 UTC
 | दस मिनट आगे | published | 2026-12-25T10:44:21+00:00 | https://www.instagram.com/reel/DhXlMh8vGxn/ |
 | चौकीदार की सीटी | published | 2026-12-25T09:42:58+00:00 | https://www.instagram.com/reel/DhXeMpXNC_5/ |
 | अपनी ही आवाज़ | published | 2026-12-25T08:53:22+00:00 | https://www.instagram.com/reel/DhXYhP3hOpD/ |
-| शून्यपुर | published | 2026-12-25T07:42:44+00:00 | https://www.instagram.com/reel/DhXQbXsJluY/ |
 
 ## Recent activity
 
+- 2026-12-25T20:45:07+00:00 info story: teaser posted to Stories (18115629959240955)
+- 2026-12-25T20:44:36+00:00 info publish: published https://www.instagram.com/reel/DhYp5lTNbJE/
+- 2026-12-25T20:39:07+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-25T20:38:33+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
+- 2026-12-25T20:38:33+00:00 info qa: passed
+- 2026-12-25T20:33:57+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
+- 2026-12-25T20:31:48+00:00 info render: started 'संस्थापक का पेन'
+- 2026-12-25T20:31:48+00:00 info instagram: verified @ahana_vey
 - 2026-12-25T20:11:25+00:00 info instagram: verified @ahana_vey
 - 2026-12-25T19:52:03+00:00 info story: teaser posted to Stories (18228786838342760)
 - 2026-12-25T19:51:27+00:00 info publish: published https://www.instagram.com/reel/DhYkaQeqLc1/
@@ -50,12 +58,4 @@ Updated 2026-12-25T20:11:26+00:00 UTC
 - 2026-12-25T18:56:02+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
 - 2026-12-25T18:56:01+00:00 info qa: passed
 - 2026-12-25T18:49:50+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
-- 2026-12-25T18:42:01+00:00 info render: started 'इकतीसवीं कॉपी'
-- 2026-12-25T18:42:01+00:00 info instagram: verified @ahana_vey
-- 2026-12-25T18:21:25+00:00 info instagram: verified @ahana_vey
-- 2026-12-25T18:02:11+00:00 info story: teaser posted to Stories (18152434834572227)
-- 2026-12-25T18:01:40+00:00 info publish: published https://www.instagram.com/reel/DhYXRW6uSPf/
-- 2026-12-25T17:56:20+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-25T17:55:47+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
-- 2026-12-25T17:55:46+00:00 info qa: passed
 
