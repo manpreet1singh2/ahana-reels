@@ -1,25 +1,26 @@
 # Reels Factory status
 
-Updated 2026-12-24T23:37:28+00:00 UTC
+Updated 2026-12-25T00:42:12+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-25T06:00+05:30
-- **Published:** 30  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
-- **Stories left to post:** 39 (about 2 days at 24 a day)
-- **Story writer (Groq, Free plan):** 0 stories written so far; today 57 requests and 74832 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
-- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 17 have a shot list and 0 a set that was looked at and passed
-- **Story teasers:** 28 posted
+- **Next slot:** 2026-12-25T07:00+05:30
+- **Published:** 31  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
+- **Stories left to post:** 38 (about 2 days at 24 a day)
+- **Story writer (Groq, Free plan):** 0 stories written so far; today 0 requests and 0 tokens, 0 drafts held back; next plot 1; takes over when 12 bundled stories are left
+- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 0 Reels posted with photos so far; of the next 40 stories 16 have a shot list and 0 a set that was looked at and passed
+- **Story teasers:** 29 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| सिलाई मशीन | scripted |  |  |
+| नाई का आईना | published | 2026-12-25T00:41:40+00:00 | https://www.instagram.com/reel/DhWgPOKxH1m/ |
 | गर्म कुर्सी | scripted |  |  |
 | कल का अख़बार | published | 2026-12-24T23:36:54+00:00 | https://www.instagram.com/reel/DhWZa7YSc6q/ |
 | तस्वीर में एक और | scripted |  |  |
 | डाकिये की चिट्ठी | published | 2026-12-24T22:39:53+00:00 | https://www.instagram.com/reel/DhWSTPohIq6/ |
-| नाई का आईना | scripted |  |  |
 | रात का कॉलर | published | 2026-12-24T21:36:59+00:00 | https://www.instagram.com/reel/DhWLrZnNDf4/ |
 | रुकी हुई घड़ी | published | 2026-12-24T20:49:57+00:00 | https://www.instagram.com/reel/DhWFudkOOnX/ |
 | दीवार का निशान | published | 2026-12-24T19:59:44+00:00 | https://www.instagram.com/reel/DhWAjaYhuyc/ |
@@ -29,10 +30,16 @@ Updated 2026-12-24T23:37:28+00:00 UTC
 | बिजूका | published | 2026-12-24T16:48:01+00:00 | https://www.instagram.com/reel/DhVqbW3sZOl/ |
 | दूसरी परछाईं | published | 2026-12-24T14:36:28+00:00 | https://www.instagram.com/reel/DhVbaGUT0JA/ |
 | छुट्टी की घंटी | published | 2026-12-24T13:37:58+00:00 | https://www.instagram.com/reel/DhVUtX5o66L/ |
-| शादी की तस्वीरें | published | 2026-12-24T12:36:28+00:00 | https://www.instagram.com/reel/DhVNpLPMBXu/ |
 
 ## Recent activity
 
+- 2026-12-25T00:42:12+00:00 info story: teaser posted to Stories (17996872583997243)
+- 2026-12-25T00:41:40+00:00 info publish: published https://www.instagram.com/reel/DhWgPOKxH1m/
+- 2026-12-25T00:36:12+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-25T00:35:38+00:00 info instagram: 48 of 100 API posts used in the last 24 hours
+- 2026-12-25T00:35:37+00:00 info qa: passed
+- 2026-12-25T00:30:21+00:00 info render: started 'नाई का आईना'
+- 2026-12-25T00:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-24T23:37:27+00:00 info story: teaser posted to Stories (17913495951333516)
 - 2026-12-24T23:36:54+00:00 info publish: published https://www.instagram.com/reel/DhWZa7YSc6q/
 - 2026-12-24T23:36:38+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -51,11 +58,4 @@ Updated 2026-12-24T23:37:28+00:00 UTC
 - 2026-12-24T21:36:59+00:00 info publish: published https://www.instagram.com/reel/DhWLrZnNDf4/
 - 2026-12-24T21:36:33+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-24T21:35:58+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
-- 2026-12-24T21:35:58+00:00 info qa: passed
-- 2026-12-24T21:30:20+00:00 info render: started 'रात का कॉलर'
-- 2026-12-24T21:30:20+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T21:06:48+00:00 info instagram: verified @ahana_vey
-- 2026-12-24T20:50:30+00:00 info story: teaser posted to Stories (17982126497983230)
-- 2026-12-24T20:49:57+00:00 info publish: published https://www.instagram.com/reel/DhWFudkOOnX/
-- 2026-12-24T20:44:32+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 
