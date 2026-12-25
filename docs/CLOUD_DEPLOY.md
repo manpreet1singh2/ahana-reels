@@ -164,6 +164,15 @@ What it is and is not:
   the same camera position, which keeps that face exact.
 - Every person is written as an adult with an age; no child is ever asked for. Women's clothes
   are asked for fully covered, and revealing clothes are in the negative prompt.
+- **Exposure check.** Every picture goes through a nudity detector (NudeNet) before it is kept; a picture that shows too much,
+  or a face where the shot should show nobody, is made again with another seed, and when no try is fit the set is not stored
+  (a note `blocked-<story>-<set>.txt` says so). It does not catch tight or revealing clothes that show no skin it knows, so a
+  set is still looked at by a person before use.
+- **Women.** `photo.women: false`: a story with a woman in any picture keeps the drawn look. The Realistic Vision model drew
+  women in tight or revealing clothes with every setting tried (24 Dec 2026). `photo.with_women` names the model for such
+  stories (plain Stable Diffusion 1.5, which kept all five test women dressed as described), ready for when the switch is
+  turned on and a set has been looked at.
+- **Test pictures** of the model trials are stored encrypted (`config/review_public.pem`); `photos-clear` empties the store.
 
 How it runs:
 
@@ -198,3 +207,18 @@ Not used, and why: the NVIDIA API key (build.nvidia.com). Its free access is a t
 testing and evaluation; NVIDIA's trial terms do not allow production use or giving the generated
 content to others, so nothing made with it may be posted.
 
+
+
+## The voice (stories)
+
+Stories are spoken by **VoxCPM2** (OpenBMB, Apache-2.0, Hindi among 30 languages) when `voice.voxcpm.enabled` is true and it
+is quick enough; otherwise by Kokoro, the old voice, which is also what every other kind of post uses.
+
+- It runs on the processor: about seven seconds of work for each second of speech (test of 25 Dec 2026, the "Voice test"
+  workflow), so a story takes about six to seven minutes. `voice.voxcpm.budget_s` (660) is the limit; a story not spoken in
+  time is spoken by Kokoro, and a warning is written to the log. The posting run installs CPU torch 2.6 and `voxcpm`
+  (step "Natural voice", allowed to fail) and keeps the model (about 4.5 GB) in the cache `hf-voxcpm2-v1`.
+- One voice per person: a speaker's first line is made from a written description of the voice, that clip is kept, and every
+  later line of that speaker is made from it.
+- Not used: the repository allmybusinessorg/Freeelevenlabs. It is a Windows desktop program around the same model, not
+  ElevenLabs, and was not reviewed; the model is used from its own official package.
