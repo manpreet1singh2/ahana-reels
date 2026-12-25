@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-25T19:21:24+00:00 UTC
+Updated 2026-12-25T19:24:31+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-26T01:00+05:30
@@ -33,6 +33,7 @@ Updated 2026-12-25T19:21:24+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-25T19:24:31+00:00 info instagram: verified @ahana_vey
 - 2026-12-25T19:21:24+00:00 info instagram: verified @ahana_vey
 - 2026-12-25T19:02:36+00:00 info story: teaser posted to Stories (18124162256063695)
 - 2026-12-25T19:02:04+00:00 info publish: published https://www.instagram.com/reel/DhYeKwYhJwC/
@@ -57,5 +58,4 @@ Updated 2026-12-25T19:21:24+00:00 UTC
 - 2026-12-25T17:05:00+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-25T17:04:26+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
 - 2026-12-25T17:04:26+00:00 info qa: passed
-- 2026-12-25T16:58:19+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
 
