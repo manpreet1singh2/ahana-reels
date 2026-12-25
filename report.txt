@@ -1,0 +1,121 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 9 files:  89%|████████▉ | 8/9 [00:03<00:00,  2.27it/s]Fetching 9 files: 100%|██████████| 9/9 [00:28<00:00,  4.18s/it]Fetching 9 files: 100%|██████████| 9/9 [00:28<00:00,  3.18s/it]
+voxcpm_model_path: /home/runner/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd, zipenhancer_model_path: iic/speech_zipenhancer_ans_multiloss_16k_base, enable_denoiser: True
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Loading AudioVAE from pytorch: /home/runner/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/audiovae.pth
+Running on device: cpu, dtype: bfloat16
+Loading model from safetensors: /home/runner/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/model.safetensors
+Warning: torch.compile disabled - VoxCPMModel can only be optimized on CUDA device
+Loaded VoxCPM2Model
+configuration.json:   0%|          | 0.00/973 [00:00<?, ?B/s]                                                             2026-12-25 06:58:07,755 | INFO    | modelscope_hub.download | Downloading 11 files from iic/speech_zipenhancer_ans_multiloss_16k_base@master
+Downloading:   0%|          | 0/11 [00:00<?, ?file/s]
+block.jpg:   0%|          | 0.00/91.7k [00:00<?, ?B/s][A
+block.jpg:  18%|█▊        | 16.6k/91.7k [00:00<00:00, 119kB/s][A
+block.jpg:  48%|████▊     | 43.8k/91.7k [00:00<00:00, 154kB/s][A
+                                                              [ADownloading:  18%|█▊        | 2/11 [00:02<00:09,  1.10s/file]
+README.md:   0%|          | 0.00/19.6k [00:00<?, ?B/s][A
+
+.gitattributes:   0%|          | 0.00/1.69k [00:00<?, ?B/s][A[A
+
+                                                           [A[ADownloading:  27%|██▋       | 3/11 [00:02<00:05,  1.40file/s]
+README.md:  40%|███▉      | 7.81k/19.6k [00:00<00:00, 19.7kB/s][A
+                                                               [ADownloading:  36%|███▋      | 4/11 [00:02<00:04,  1.65file/s]
+matrix_voicebank.jpg:   0%|          | 0.00/273k [00:00<?, ?B/s][A
+
+matrix.jpg:   0%|          | 0.00/166k [00:00<?, ?B/s][A[A
+matrix_voicebank.jpg:  19%|█▉        | 52.3k/273k [00:00<00:00, 318kB/s][A
+
+
+model.jpg:   0%|          | 0.00/97.2k [00:00<?, ?B/s][A[A[A
+matrix_voicebank.jpg:  58%|█████▊    | 158k/273k [00:00<00:00, 528kB/s] [A
+
+matrix.jpg:  10%|█         | 16.6k/166k [00:00<00:02, 54.1kB/s][A[A
+                                                                       [ADownloading:  45%|████▌     | 5/11 [00:03<00:03,  1.81file/s]
+
+
+model.jpg:  16%|█▌        | 15.2k/97.2k [00:00<00:00, 95.8kB/s][A[A[A
+
+matrix.jpg:  49%|████▉     | 82.0k/166k [00:00<00:00, 216kB/s] [A[A
+speech_with_noise.wav:   0%|          | 0.00/76.8k [00:00<?, ?B/s][A
+
+matrix.jpg:  69%|██████▉   | 115k/166k [00:00<00:00, 242kB/s] [A[A
+
+                                                             [A[ADownloading:  55%|█████▍    | 6/11 [00:03<00:02,  2.34file/s]
+
+
+model.jpg:  46%|████▋     | 45.2k/97.2k [00:00<00:00, 151kB/s] [A[A[A
+speech_with_noise.wav:  64%|██████▍   | 49.0k/76.8k [00:00<00:00, 327kB/s][A
+                                                                          [ADownloading:  64%|██████▎   | 7/11 [00:03<00:01,  3.09file/s]
+
+
+model.jpg:  80%|████████  | 77.9k/97.2k [00:00<00:00, 195kB/s][A[A[A
+
+
+                                                              [A[A[A
+pytorch_model.bin:   0%|          | 0.00/8.42M [00:00<?, ?B/s][A
+pytorch_model.bin:   1%|          | 65.3k/8.42M [00:00<00:12, 649kB/s][A
+
+onnx_model.onnx:   0%|          | 0.00/9.81M [00:00<?, ?B/s][A[A
+pytorch_model.bin:   2%|▏         | 168k/8.42M [00:00<00:10, 809kB/s] [A
+
+
+speech_with_noise1.wav:   0%|          | 0.00/156k [00:00<?, ?B/s][A[A[A
+
+onnx_model.onnx:   1%|          | 98.1k/9.81M [00:00<00:11, 835kB/s][A[A
+pytorch_model.bin:   4%|▍         | 361k/8.42M [00:00<00:06, 1.26MB/s][A
+
+
+                                                                  [A[A[ADownloading:  82%|████████▏ | 9/11 [00:04<00:00,  2.70file/s]
+
+onnx_model.onnx:   3%|▎         | 250k/9.81M [00:00<00:07, 1.21MB/s][A[A
+pytorch_model.bin:   9%|▉         | 761k/8.42M [00:00<00:03, 2.29MB/s][A
+
+onnx_model.onnx:   6%|▌         | 563k/9.81M [00:00<00:04, 1.97MB/s][A[A
+pytorch_model.bin:  15%|█▌        | 1.28M/8.42M [00:00<00:02, 3.30MB/s][A
+
+onnx_model.onnx:  11%|█         | 1.08M/9.81M [00:00<00:02, 3.15MB/s][A[A
+pytorch_model.bin:  27%|██▋       | 2.24M/8.42M [00:00<00:01, 4.53MB/s][A
+
+onnx_model.onnx:  19%|█▉        | 1.88M/9.81M [00:00<00:01, 4.86MB/s][A[A
+pytorch_model.bin:  56%|█████▌    | 4.69M/8.42M [00:00<00:00, 8.89MB/s][A
+
+onnx_model.onnx:  24%|██▍       | 2.38M/9.81M [00:00<00:01, 4.07MB/s][A[A
+                                                                       [ADownloading:  91%|█████████ | 10/11 [00:04<00:00,  2.34file/s]
+
+onnx_model.onnx:  29%|██▉       | 2.89M/9.81M [00:00<00:01, 3.93MB/s][A[A
+
+onnx_model.onnx:  36%|███▋      | 3.56M/9.81M [00:01<00:02, 2.41MB/s][A[A
+
+onnx_model.onnx:  45%|████▌     | 4.45M/9.81M [00:01<00:01, 3.32MB/s][A[A
+
+onnx_model.onnx:  54%|█████▍    | 5.34M/9.81M [00:01<00:01, 4.10MB/s][A[A
+
+onnx_model.onnx:  63%|██████▎   | 6.15M/9.81M [00:01<00:00, 4.53MB/s][A[A
+
+onnx_model.onnx:  68%|██████▊   | 6.68M/9.81M [00:02<00:01, 1.57MB/s][A[A
+
+onnx_model.onnx:  78%|███████▊  | 7.62M/9.81M [00:02<00:00, 2.20MB/s][A[A
+
+onnx_model.onnx:  85%|████████▍ | 8.33M/9.81M [00:03<00:00, 2.67MB/s][A[A
+
+onnx_model.onnx:  90%|█████████ | 8.86M/9.81M [00:03<00:00, 3.01MB/s][A[A
+
+onnx_model.onnx:  96%|█████████▌| 9.37M/9.81M [00:03<00:00, 3.29MB/s][A[A
+
+                                                                     [A[ADownloading: 100%|██████████| 11/11 [00:07<00:00,  1.00file/s]Downloading: 100%|██████████| 11/11 [00:07<00:00,  1.46file/s]
+2026-12-25 06:58:15,281 - modelscope - INFO - initiate model from /home/runner/.cache/modelscope/models/iic--speech_zipenhancer_ans_multiloss_16k_base/snapshots/master
+2026-12-25 06:58:15,281 - modelscope - INFO - initiate model from location /home/runner/.cache/modelscope/models/iic--speech_zipenhancer_ans_multiloss_16k_base/snapshots/master.
+2026-12-25 06:58:15,282 - modelscope - INFO - initialize model from /home/runner/.cache/modelscope/models/iic--speech_zipenhancer_ans_multiloss_16k_base/snapshots/master
+2026-12-25 06:58:15,355 - modelscope - WARNING - No preprocessor field found in cfg.
+2026-12-25 06:58:15,355 - modelscope - WARNING - No val key and type key found in preprocessor domain of configuration.json file.
+2026-12-25 06:58:15,355 - modelscope - WARNING - Cannot find available config to build preprocessor at mode inference, current config: {'model_dir': '/home/runner/.cache/modelscope/models/iic--speech_zipenhancer_ans_multiloss_16k_base/snapshots/master'}. trying to build by task and model information.
+2026-12-25 06:58:15,355 - modelscope - INFO - No preprocessor key ('speech_zipenhancer_ans_multiloss_16k_base', 'acoustic-noise-suppression') found in PREPROCESSOR_MAP, skip building preprocessor. If the pipeline runs normally, please ignore this log.
+2026-12-25 06:58:15,356 - modelscope - INFO - cuda is not available, using cpu instead.
+Warm up VoxCPMModel...
+  0%|          | 0/10 [00:00<?, ?it/s] 10%|█         | 1/10 [00:00<00:08,  1.11it/s] 20%|██        | 2/10 [00:01<00:07,  1.12it/s] 30%|███       | 3/10 [00:02<00:06,  1.11it/s] 40%|████      | 4/10 [00:03<00:05,  1.12it/s] 50%|█████     | 5/10 [00:04<00:04,  1.13it/s] 60%|██████    | 6/10 [00:05<00:03,  1.14it/s] 70%|███████   | 7/10 [00:06<00:02,  1.14it/s] 80%|████████  | 8/10 [00:07<00:01,  1.14it/s] 90%|█████████ | 9/10 [00:07<00:00,  1.14it/s]100%|██████████| 10/10 [00:08<00:00,  1.12it/s]100%|██████████| 10/10 [00:08<00:00,  1.13it/s]
+load seconds 78
+  0%|          | 0/832 [00:00<?, ?it/s]  0%|          | 1/832 [00:00<11:51,  1.17it/s]  0%|          | 2/832 [00:01<12:00,  1.15it/s]  0%|          | 3/832 [00:02<11:58,  1.15it/s]  0%|          | 4/832 [00:03<11:56,  1.16it/s]  1%|          | 5/832 [00:04<11:51,  1.16it/s]  1%|          | 6/832 [00:05<11:56,  1.15it/s]  1%|          | 7/832 [00:06<11:52,  1.16it/s]  1%|          | 8/832 [00:06<11:49,  1.16it/s]  1%|          | 9/832 [00:07<11:47,  1.16it/s]  1%|          | 10/832 [00:08<11:49,  1.16it/s]  1%|▏         | 11/832 [00:09<11:49,  1.16it/s]  1%|▏         | 12/832 [00:10<11:48,  1.16it/s]  2%|▏         | 13/832 [00:11<11:44,  1.16it/s]  2%|▏         | 14/832 [00:12<11:48,  1.15it/s]  2%|▏         | 15/832 [00:12<11:46,  1.16it/s]  2%|▏         | 16/832 [00:13<11:45,  1.16it/s]  2%|▏         | 17/832 [00:14<11:41,  1.16it/s]  2%|▏         | 18/832 [00:15<11:44,  1.16it/s]  2%|▏         | 19/832 [00:16<11:43,  1.16it/s]  2%|▏         | 20/832 [00:17<11:41,  1.16it/s]  3%|▎         | 21/832 [00:18<11:37,  1.16it/s]  3%|▎         | 22/832 [00:19<11:41,  1.15it/s]  3%|▎         | 23/832 [00:19<11:40,  1.15it/s]  3%|▎         | 24/832 [00:20<11:39,  1.15it/s]  3%|▎         | 25/832 [00:21<11:36,  1.16it/s]  3%|▎         | 26/832 [00:22<11:38,  1.15it/s]  3%|▎         | 27/832 [00:23<11:35,  1.16it/s]  3%|▎         | 28/832 [00:24<11:33,  1.16it/s]  3%|▎         | 29/832 [00:25<11:30,  1.16it/s]  4%|▎         | 30/832 [00:25<11:51,  1.13it/s]  4%|▎         | 31/832 [00:26<11:44,  1.14it/s]  4%|▍         | 32/832 [00:27<11:38,  1.14it/s]  4%|▍         | 33/832 [00:28<11:56,  1.11it/s]  4%|▍         | 34/832 [00:29<12:04,  1.10it/s]  4%|▍         | 35/832 [00:30<11:53,  1.12it/s]  4%|▍         | 36/832 [00:31<11:42,  1.13it/s]  4%|▍         | 37/832 [00:32<11:39,  1.14it/s]  5%|▍         | 38/832 [00:33<11:33,  1.15it/s]  5%|▍         | 39/832 [00:33<11:28,  1.15it/s]  5%|▍         | 40/832 [00:34<11:23,  1.16it/s]  5%|▍         | 41/832 [00:35<11:28,  1.15it/s]  5%|▌         | 42/832 [00:36<11:32,  1.14it/s]  5%|▌         | 43/832 [00:37<11:35,  1.13it/s]  5%|▌         | 44/832 [00:38<11:35,  1.13it/s]  5%|▌         | 45/832 [00:39<11:33,  1.14it/s]  6%|▌         | 46/832 [00:40<11:34,  1.13it/s]  6%|▌         | 47/832 [00:41<11:47,  1.11it/s]  6%|▌         | 48/832 [00:41<11:42,  1.12it/s]  6%|▌         | 49/832 [00:42<11:38,  1.12it/s]  6%|▌         | 50/832 [00:43<11:43,  1.11it/s]  6%|▌         | 51/832 [00:44<11:39,  1.12it/s]  6%|▋         | 52/832 [00:45<11:32,  1.13it/s]  6%|▋         | 53/832 [00:46<11:28,  1.13it/s]  6%|▋         | 54/832 [00:47<11:35,  1.12it/s]  7%|▋         | 55/832 [00:48<11:31,  1.12it/s]  7%|▋         | 55/832 [00:48<11:23,  1.14it/s]
+a audio seconds 9.0 took seconds 62
+  0%|          | 0/538 [00:00<?, ?it/s]  0%|          | 1/538 [00:00<08:27,  1.06it/s]  0%|          | 2/538 [00:01<07:57,  1.12it/s]  1%|          | 3/538 [00:02<07:46,  1.15it/s]  1%|          | 4/538 [00:03<07:39,  1.16it/s]  1%|          | 5/538 [00:04<07:43,  1.15it/s]  1%|          | 6/538 [00:05<07:39,  1.16it/s]  1%|▏         | 7/538 [00:06<07:35,  1.17it/s]  1%|▏         | 8/538 [00:06<07:32,  1.17it/s]  2%|▏         | 9/538 [00:07<07:30,  1.18it/s]  2%|▏         | 10/538 [00:08<07:27,  1.18it/s]  2%|▏         | 11/538 [00:09<07:22,  1.19it/s]  2%|▏         | 12/538 [00:10<07:32,  1.16it/s]  2%|▏         | 13/538 [00:11<07:29,  1.17it/s]  3%|▎         | 14/538 [00:12<07:26,  1.17it/s]  3%|▎         | 15/538 [00:12<07:34,  1.15it/s]  3%|▎         | 16/538 [00:13<07:34,  1.15it/s]  3%|▎         | 17/538 [00:14<07:31,  1.15it/s]  3%|▎         | 18/538 [00:15<07:28,  1.16it/s]  4%|▎         | 19/538 [00:16<07:24,  1.17it/s]  4%|▎         | 20/538 [00:17<07:24,  1.17it/s]  4%|▍         | 21/538 [00:18<07:30,  1.15it/s]  4%|▍         | 22/538 [00:18<07:25,  1.16it/s]  4%|▍         | 23/538 [00:19<07:19,  1.17it/s]  4%|▍         | 24/538 [00:20<07:21,  1.17it/s]  5%|▍         | 25/538 [00:21<07:19,  1.17it/s]  5%|▍         | 25/538 [00:21<07:26,  1.15it/s]
+b audio seconds 4.2 took seconds 28
