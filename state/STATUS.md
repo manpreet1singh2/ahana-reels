@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-25T07:43:16+00:00 UTC
+Updated 2026-12-25T07:47:14+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-25T14:00+05:30
@@ -33,6 +33,7 @@ Updated 2026-12-25T07:43:16+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-25T07:47:13+00:00 info instagram: verified @ahana_vey
 - 2026-12-25T07:43:15+00:00 info story: teaser posted to Stories (17926676217522437)
 - 2026-12-25T07:42:44+00:00 info publish: published https://www.instagram.com/reel/DhXQbXsJluY/
 - 2026-12-25T07:37:17+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -57,5 +58,4 @@ Updated 2026-12-25T07:43:16+00:00 UTC
 - 2026-12-25T04:37:47+00:00 info story: teaser posted to Stories (17974627964963034)
 - 2026-12-25T04:37:13+00:00 info publish: published https://www.instagram.com/reel/DhW7zQfIe0x/
 - 2026-12-25T04:37:03+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-25T04:36:27+00:00 info instagram: 48 of 100 API posts used in the last 24 hours
 
