@@ -161,6 +161,7 @@ def _speak_vox(cfg: dict, scenes: list[dict], gap: float, tail: float, cast: dic
     refs: dict[str, str] = {}
     tmp = tempfile.mkdtemp(prefix="vox_")
     audio, caps, spans, pos = [np.zeros(int(.12 * SR), np.float32)], [], [], int(.12 * SR)
+    t_start, said, chars_all = time.time(), 0, sum(len(x["say"]) for x in scenes)
     for i, sc in enumerate(scenes):
         t0 = pos if i else 0
         key = sc.get("who") or ""
@@ -181,6 +182,10 @@ def _speak_vox(cfg: dict, scenes: list[dict], gap: float, tail: float, cast: dic
                 refs[key] = f"{tmp}/{key or 'narrator'}.wav"
                 sf.write(refs[key], w, sr_m)
             a = _to_sr(w, sr_m)
+            # Not worth waiting for when it is plainly too slow: after a few lines, work out how long the whole story would take.
+            said += len(sent)
+            if said >= 80 and (time.time() - t_start) / said * chars_all > budget_s:
+                raise TimeoutError("VoxCPM2 is too slow on this machine for the whole story")
             s0, s1 = _speech_span(a)
             parts = chunks(sent)
             tot = sum(map(_weight, parts)); cur = pos + s0

@@ -100,8 +100,8 @@ voice:
   lang: hi
   voxcpm:                      # a more natural voice for stories (VoxCPM2, runs on the processor: slow). Kokoro is the fallback
     enabled: true
-    budget_s: 660              # a story not spoken within this many seconds is spoken by Kokoro instead
-    steps: 8                   # inference timesteps: more = better and slower
+    budget_s: 540              # a story that would take longer than this (judged after a few lines) is spoken by Kokoro instead
+    steps: 5                   # inference timesteps: more = better and slower
     cfg: 2.0
 music:
   enabled: true
