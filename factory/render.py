@@ -306,7 +306,7 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
     script = {**script, "scenes": staged(script)}
     # A story ends on its last line; the call to action stays in the caption.
     scenes = script["scenes"] if story else script["scenes"][:-1] + [{**script["scenes"][-1], "say": script["scenes"][-1]["say"] + " " + script["cta"]}]
-    a, caps, spans = voice.speak(cfg, scenes, cast=script.get("cast"), gap=.26 if story else .22, tail=END_S if story else .7)
+    a, caps, spans = voice.speak(cfg, scenes, cast=script.get("cast"), gap=.26 if story else .22, tail=END_S if story else .7, natural=bool(story))
     if len(a) / voice.SR > STORY_MAX_S:
         # About a minute is the length that holds attention, and Instagram's upload step is
         # quicker on shorter files, so a long story is played slightly faster, pitch unchanged.

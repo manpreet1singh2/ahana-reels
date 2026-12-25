@@ -1265,3 +1265,32 @@ def test_plot_maker_continues_after_the_ready_made_plots(home, monkeypatch):
     assert i == n and text == good
     content.plot_done(i, True)
     assert content.next_plot(cfg)[1].endswith("2")
+
+
+def test_natural_voice_keeps_one_voice_per_speaker_and_falls_back(monkeypatch, tmp_path):
+    from factory import voice
+    calls = []
+
+    class Fake:
+        class tts_model:
+            sample_rate = 48000
+
+        def generate(self, text, **kw):
+            calls.append((text, kw.get("reference_wav_path")))
+            return (np.sin(np.arange(48000) * 0.05) * 0.3).astype(np.float32)           # one second
+
+    cfg = {"voice": {"voice": "hf_alpha", "speed": .95, "lang": "hi", "voxcpm": {"enabled": True, "budget_s": 60}}}
+    scenes = [{"say": "पहली बात। दूसरी बात?"}, {"say": "मैं बोलता हूँ।", "who": "ravi"}, {"say": "फिर से मैं।", "who": "ravi"}]
+    cast = {"ravi": {"look": "man"}}
+    a, caps, spans = voice._speak_vox(cfg, scenes, .2, .5, cast, 60, model=Fake())
+    assert len(spans) == 3 and caps and len(a) / voice.SR > 4
+    assert calls[0][0].startswith("(") and calls[0][1] is None                   # narrator, first line: described, no clip yet
+    assert not calls[1][0].startswith("(") and calls[1][1].endswith("narrator.wav")  # narrator, later: from his own clip
+    assert calls[2][0].startswith("(an adult Indian man") and calls[2][1] is None     # ravi, first line: described
+    assert not calls[3][0].startswith("(") and calls[3][1].endswith("ravi.wav")       # ravi, later: his clip
+    with pytest.raises(TimeoutError):
+        voice._speak_vox(cfg, scenes, .2, .5, cast, -1, model=Fake())
+    monkeypatch.setattr(voice, "_speak_vox", lambda *a, **k: (_ for _ in ()).throw(ImportError("no voxcpm")))
+    monkeypatch.setattr(voice, "_speak_kokoro", lambda *a, **k: "kokoro")
+    assert voice.speak(cfg, scenes, cast=cast, natural=True) == "kokoro"        # not installed: the old voice
+    assert voice.speak(cfg, scenes, cast=cast, natural=False) == "kokoro"

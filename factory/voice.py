@@ -61,7 +61,7 @@ def _room(x: np.ndarray) -> np.ndarray:
     return (.72 * x + .28 * warm + .12 * wet).astype(np.float32)
 
 
-def speak(cfg: dict, scenes: list[dict], gap: float = .22, tail: float = .7, cast: dict | None = None) -> tuple[np.ndarray, list[dict], list[dict]]:
+def _speak_kokoro(cfg: dict, scenes: list[dict], gap: float = .22, tail: float = .7, cast: dict | None = None) -> tuple[np.ndarray, list[dict], list[dict]]:
     """Returns audio, caption list [{t0,t1,text}] and scene list [{t0,t1}].
 
     Each sentence is synthesised separately, so its start and end are exact; only the
@@ -116,3 +116,97 @@ def pitch(a: np.ndarray) -> float:
         if r[j] > .5 * r[0]:
             f.append(SR / j)
     return float(np.median(f)) if f else 0.0
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# VoxCPM2 (OpenBMB, Apache-2.0, Hindi among 30 languages): a more natural voice than Kokoro, but a 2B model that runs
+# on the processor here: about seven seconds of work for each second of speech (tested on GitHub's free machine on
+# 25 Dec 2026). So it is used for a story only when `voice.voxcpm` is switched on, the package is installed, and the whole
+# story is spoken inside `budget_s`; in every other case the story is spoken by Kokoro, as before.
+
+_v = None
+LOOKS = {"man": "an adult Indian man, natural conversational voice", "man_old": "an elderly Indian man, deep slow gravelly voice",
+         "woman": "an adult Indian woman, natural warm voice", "woman_old": "an elderly Indian woman, soft slow voice"}
+NARRATOR = "a calm adult Indian storyteller, natural human voice, slow and quiet, tense and mysterious"
+
+
+def vox_engine():
+    global _v
+    with _l:
+        if _v is None:
+            from voxcpm import VoxCPM
+            _v = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
+        return _v
+
+
+def _to_sr(a: np.ndarray, sr: int) -> np.ndarray:
+    a = np.asarray(a, np.float32).reshape(-1)
+    if sr != SR:
+        from math import gcd
+        from scipy.signal import resample_poly
+        g = gcd(SR, sr)
+        a = resample_poly(a, SR // g, sr // g).astype(np.float32)
+    return a
+
+
+def _speak_vox(cfg: dict, scenes: list[dict], gap: float, tail: float, cast: dict | None, budget_s: float, model=None):
+    """Like _speak_kokoro, with VoxCPM2. A speaker's first line is made from a written description of the voice; the clip
+    is kept and every later line of that speaker is made from it, so one person keeps one voice through the story."""
+    import tempfile
+    import time
+    import soundfile as sf
+    m = model or vox_engine()
+    vx, t_end = cfg["voice"].get("voxcpm") or {}, time.time() + budget_s
+    sr_m = int(getattr(getattr(m, "tts_model", None), "sample_rate", SR))
+    refs: dict[str, str] = {}
+    tmp = tempfile.mkdtemp(prefix="vox_")
+    audio, caps, spans, pos = [np.zeros(int(.12 * SR), np.float32)], [], [], int(.12 * SR)
+    for i, sc in enumerate(scenes):
+        t0 = pos if i else 0
+        key = sc.get("who") or ""
+        who = (cast or {}).get(key, {})
+        for sent in re.findall(r"[^.!?।]+[.!?।]*", sc["say"]):
+            if not re.search(r"\w", sent):
+                continue
+            if time.time() > t_end:
+                raise TimeoutError("VoxCPM2 did not finish the story in time")
+            kw = dict(cfg_value=float(vx.get("cfg", 2.0)), inference_timesteps=int(vx.get("steps", 8)))
+            if key in refs:
+                kw["reference_wav_path"] = refs[key]
+                text = sent.strip()
+            else:
+                text = f"({LOOKS.get(who.get('look', ''), NARRATOR) if key else NARRATOR}){sent.strip()}"
+            w = np.asarray(m.generate(text=text, **kw), np.float32).reshape(-1)
+            if key not in refs:
+                refs[key] = f"{tmp}/{key or 'narrator'}.wav"
+                sf.write(refs[key], w, sr_m)
+            a = _to_sr(w, sr_m)
+            s0, s1 = _speech_span(a)
+            parts = chunks(sent)
+            tot = sum(map(_weight, parts)); cur = pos + s0
+            for p in parts:
+                end = cur + (s1 - s0) * _weight(p) / tot
+                caps.append({"t0": cur / SR, "t1": end / SR, "text": p}); cur = end
+            a = a / max(float(np.abs(a).max()), 1e-6) * .85
+            g = np.zeros(int((gap + (.28 if sent.rstrip().endswith(("?", "…", "...")) else .1 if sent.rstrip().endswith(("!", "।", ".")) else 0)) * SR), np.float32)
+            audio += [a, g]; pos += len(a) + len(g)
+        spans.append({"t0": t0 / SR, "t1": pos / SR})
+    audio.append(np.zeros(int(tail * SR), np.float32)); pos += int(tail * SR)
+    spans[-1]["t1"] = pos / SR
+    x = np.concatenate(audio)
+    return x / max(np.abs(x).max(), 1e-6) * .89, caps, spans
+
+
+def speak(cfg: dict, scenes: list[dict], gap: float = .22, tail: float = .7, cast: dict | None = None, natural: bool = False):
+    """The voiceover. With natural=True and voice.voxcpm.enabled it is VoxCPM2's; any failure or lack of time means Kokoro's."""
+    vx = cfg["voice"].get("voxcpm") or {}
+    if natural and vx.get("enabled"):
+        try:
+            return _speak_vox(cfg, scenes, gap, tail, cast, float(vx.get("budget_s", 660)))
+        except Exception as e:  # not installed, no model, too slow, anything: the story is not held up
+            from . import db
+            try:
+                db.log("voice", f"VoxCPM2 not used for this story ({type(e).__name__}: {str(e)[:120]}); Kokoro speaks it", "warn")
+            except Exception:
+                pass
+    return _speak_kokoro(cfg, scenes, gap, tail, cast)
