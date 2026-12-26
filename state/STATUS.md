@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-26T14:42:10+00:00 UTC
+Updated 2026-12-26T14:58:04+00:00 UTC
 
 - **Posting:** not posting: Instagram connection is not verified
 - **Next slot:** 2026-12-27T08:00+05:30
@@ -33,6 +33,7 @@ Updated 2026-12-26T14:42:10+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T14:58:03+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
 - 2026-12-26T14:42:09+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
 - 2026-12-26T14:12:02+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
 - 2026-12-26T14:10:33+00:00 error instagram: InvalidHeader on GET debug_token
@@ -57,5 +58,4 @@ Updated 2026-12-26T14:42:10+00:00 UTC
 - 2026-12-26T11:39:42+00:00 warn script: draft 'ख़ाली स्ट्रिप' dropped: 104 spoken words (468 letters); needs 125 to 145 words to fit sixty seconds
 - 2026-12-26T11:38:05+00:00 warn script: draft 'खाली स्ट्रिप' dropped: 96 spoken words (431 letters); needs 125 to 145 words to fit sixty seconds
 - 2026-12-26T11:38:03+00:00 warn publish: slot 2026-12-26T17:00+05:30 is due but no finished Reel is waiting
-- 2026-12-26T11:38:03+00:00 error qa: duration 67.9s is outside 5-64s
 
