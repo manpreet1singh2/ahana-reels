@@ -1,11 +1,11 @@
 # Reels Factory status
 
-Updated 2026-12-26T12:37:59+00:00 UTC
+Updated 2026-12-26T12:56:41+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-26T19:00+05:30
 - **Published:** 66  |  **Queued:** 3  |  **Failed:** 5  |  **Checking with Instagram:** 0
-- **Stories left to post:** 8 (about 0 days at 24 a day)
+- **Stories left to post:** 8 (about 2 days at 4 a day)
 - **Story writer (Groq, Free plan):** 5 stories written so far; today 40 requests and 102696 tokens, 17 drafts held back; next plot 14; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 64 posted
@@ -33,6 +33,7 @@ Updated 2026-12-26T12:37:59+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T12:56:41+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T12:37:58+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-26T12:36:23+00:00 warn script: draft 'हर जन्मदिन का बक्सा' dropped: editor: year count mismatch with plot; editor: Hindi grammar errors; editor: awkward phrasing; editor: quote typo
 - 2026-12-26T12:36:19+00:00 info story: teaser posted to Stories (18071755946656189)
@@ -57,5 +58,4 @@ Updated 2026-12-26T12:37:59+00:00 UTC
 - 2026-12-26T11:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T11:04:07+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T10:44:45+00:00 info script: new story written: 'सात बजकर पंद्रह' (qwen/qwen3.8-27b (Groq))
-- 2026-12-26T10:44:41+00:00 info story: teaser posted to Stories (18175390708466770)
 
