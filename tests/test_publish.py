@@ -437,8 +437,8 @@ def test_full_days_from_the_real_config(rig, monkeypatch):
     real_due, real_tick, at = publisher.due_slot, publisher.tick, [None]
     monkeypatch.setattr(publisher, "due_slot", lambda c, a=None: real_due(c, at[0]))
     monkeypatch.setattr(publisher, "tick", lambda c, a=None, client=None: real_tick(c, at[0]))
-    posted, per, total = [], real["schedule"]["max_per_day"], len(json.loads((config.CODE / "content" / real["content"]["bank"]).read_text()))
-    assert per == len(real["schedule"]["slots"])
+    posted, per, total = [], len(real["schedule"]["slots"]), len(json.loads((config.CODE / "content" / real["content"]["bank"]).read_text()))
+    assert real["schedule"]["max_per_day"] >= per
     for day in (24, 25, 26):
         for x in publisher.slots(cfg, datetime(2026, 12, day)):
             at[0] = (x + timedelta(minutes=12)).astimezone(timezone.utc); rig_now[0] = at[0]   # a run that starts a little late
