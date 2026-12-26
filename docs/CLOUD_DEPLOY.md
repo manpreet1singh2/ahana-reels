@@ -36,7 +36,7 @@ The run commits `state/factory.db` after every cycle. That file is what prevents
 ## What a run does now (Hindi stories)
 
 - **A Reel every hour** (see "The public copy and its own clock" below for the schedule and how it keeps time).
-- **Stories**: the bundled ones in `content/stories_hi.json` (62 on 24 Dec 2026), posted in order, three always kept ready
+- **Stories**: the bundled ones in `content/stories_hi.json` (68 on 26 Dec 2026), posted in order, three always kept ready
   ahead of their slot; `state/STATUS.md` shows how many are left. A cloud writer adds new ones: see "The story writer" at
   the end. Two other free services were tried on 23 Dec 2026 and dropped: GitHub Models answered every request with a
   bare `OK`, and the anonymous Pollinations text model wrote repetitive stories without a twist.
@@ -70,9 +70,10 @@ solves both inside GitHub:
 - **Catching up**: a slot stays open for five hours. If the clock stood still for a while, the missed slots are posted
   one hour apart until the day is back on time, so the day still ends with thirteen. Slots of the day before are not
   caught up after 01:00 at night (`schedule.night_cutoff`).
-- **Schedule**: one Reel every hour, day and night (`schedule.slots`, 24 a day, since 24 December 2026). A run wakes a
-  few minutes before the hour and the Reel is public about eight minutes past. When the slots are changed, set
-  `schedule.starts` to the time of the change, or the hours before it are caught up as if they had been missed.
+- **Schedule**: four Reels a day (`schedule.slots`: 08:00, 13:00, 19:00, 21:00 IST; `max_per_day: 4`, `min_gap_minutes: 40`) since
+  26 December 2026; fewer, better-spaced posts keep the story supply lasting. For one an hour, put 24 hourly slots back and
+  raise `max_per_day`. A run wakes a few minutes before the slot. When the slots are changed, set `schedule.starts` to the
+  time of the change, or the slots before it are caught up as if they had been missed.
 - **Instagram's daily allowance**: the account's own figure is read before every post (Meta's pages give both 50 and 100
   in 24 hours). Reels come first; a Story teaser is skipped when fewer than six posts of the allowance are left.
 - **No line on the picture**: `content.screen_label: false` leaves the small "AI story, fiction" line off the video. The
@@ -211,14 +212,19 @@ content to others, so nothing made with it may be posted.
 
 ## The voice (stories)
 
-Stories are spoken by **VoxCPM2** (OpenBMB, Apache-2.0, Hindi among 30 languages) when `voice.voxcpm.enabled` is true and it
-is quick enough; otherwise by Kokoro, the old voice, which is also what every other kind of post uses.
+Stories are spoken by **Kokoro** (`hf_alpha`, slightly slow, with a little room and warmth added). **VoxCPM2** (OpenBMB,
+Apache-2.0, Hindi) is built in but switched off (`voice.voxcpm.enabled: false`): on the free processor it needs about seven
+seconds of work for each second of speech, so a story did not finish in time (tests of 25-26 Dec 2026, workflow "Voice test").
+Switching it on only makes sense on a faster machine.
 
-- It runs on the processor: about seven seconds of work for each second of speech (test of 25 Dec 2026, the "Voice test"
-  workflow), so a story takes about six to seven minutes. `voice.voxcpm.budget_s` (660) is the limit; a story not spoken in
-  time is spoken by Kokoro, and a warning is written to the log. The posting run installs CPU torch 2.6 and `voxcpm`
-  (step "Natural voice", allowed to fail) and keeps the model (about 4.5 GB) in the cache `hf-voxcpm2-v1`.
-- One voice per person: a speaker's first line is made from a written description of the voice, that clip is kept, and every
-  later line of that speaker is made from it.
+- One voice per person within a story; pauses are longer after questions and dots, but a story must stay under 64 seconds.
 - Not used: the repository allmybusinessorg/Freeelevenlabs. It is a Windows desktop program around the same model, not
-  ElevenLabs, and was not reviewed; the model is used from its own official package.
+  ElevenLabs, and was not reviewed.
+
+## Insights and Facebook
+
+- **Insights**: every six hours the run reads views, reach, shares, saves and watch time of the last Reels and shows them in
+  `state/STATUS.md`. If the token lacks the permission, one warning is written and posting goes on.
+- **Facebook Page copy**: `facebook.enabled: true` puts each Reel also on the Page linked to the Instagram account. It needs a
+  token with `pages_manage_posts`; until then each Reel logs a warning and nothing else changes. Monetization on Facebook is by
+  Meta's invitation only; nothing in this project can apply for it.
