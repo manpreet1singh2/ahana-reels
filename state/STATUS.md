@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-26T17:49:30+00:00 UTC
+Updated 2026-12-26T18:04:40+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-27T08:00+05:30
@@ -33,6 +33,8 @@ Updated 2026-12-26T17:49:30+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T18:04:39+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
+- 2026-12-26T18:04:36+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T17:49:30+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (4743890895891671)
 - 2026-12-26T17:49:21+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1178332411728116)
 - 2026-12-26T17:49:14+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1753899063000320)
@@ -56,6 +58,4 @@ Updated 2026-12-26T17:49:30+00:00 UTC
 - 2026-12-26T17:40:36+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1473791844413286)
 - 2026-12-26T17:40:26+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T17:31:36+00:00 warn facebook: older Reel not copied to the Page: Facebook did not take the file (HTTP 422): {"debug_info":{"retriable":false,"type":"FileUrlProcessingError","message":"Unable
-- 2026-12-26T17:31:33+00:00 info instagram: verified @ahana_vey
-- 2026-12-26T17:08:07+00:00 warn script: draft 'अनजान नंबर' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 301 s; the spare key is 
 
