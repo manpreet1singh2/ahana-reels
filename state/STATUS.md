@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-26T14:03:11+00:00 UTC
+Updated 2026-12-26T14:10:33+00:00 UTC
 
 - **Posting:** not posting: Instagram connection is not verified
 - **Next slot:** 2026-12-27T08:00+05:30
@@ -33,6 +33,7 @@ Updated 2026-12-26T14:03:11+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T14:10:33+00:00 error instagram: InvalidHeader on GET debug_token
 - 2026-12-26T14:03:11+00:00 error instagram: InvalidHeader on GET debug_token
 - 2026-12-26T14:03:11+00:00 warn insights: Instagram gave no numbers for the last Reels (too new, or the metrics are not offered for them)
 - 2026-12-26T12:56:41+00:00 info instagram: verified @ahana_vey
@@ -57,5 +58,4 @@ Updated 2026-12-26T14:03:11+00:00 UTC
 - 2026-12-26T11:38:03+00:00 error qa: duration 67.9s is outside 5-64s
 - 2026-12-26T11:32:48+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
 - 2026-12-26T11:30:21+00:00 info render: started 'तीन बजे का अलार्म'
-- 2026-12-26T11:30:21+00:00 info instagram: verified @ahana_vey
 
