@@ -203,9 +203,10 @@ def wait_for_slot(cfg: dict, most: int = 16) -> float:
 
 
 def next_slot(cfg: dict, at: datetime | None = None) -> str:
+    """When the next Reel can go out: the next open slot, after the day's allowance (max_per_day) and the minimum gap."""
     at = at or datetime.now(timezone.utc)
-    d = at.astimezone(ZoneInfo(cfg["schedule"]["timezone"])).date()
-    return next(x for i in range(3) for x in slots(cfg, d + timedelta(days=i)) if x > at).isoformat(timespec="minutes")
+    t = next_post_time(cfg, at).astimezone(ZoneInfo(cfg["schedule"]["timezone"]))
+    return t.isoformat(timespec="minutes")
 
 
 # ---------------------------------------------------------------- publishing
