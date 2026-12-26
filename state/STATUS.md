@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-26T18:12:29+00:00 UTC
+Updated 2026-12-26T18:27:40+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-27T08:00+05:30
@@ -33,6 +33,8 @@ Updated 2026-12-26T18:12:29+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T18:27:39+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
+- 2026-12-26T18:27:36+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T18:12:29+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
 - 2026-12-26T18:12:26+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T18:04:39+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
@@ -56,6 +58,4 @@ Updated 2026-12-26T18:12:29+00:00 UTC
 - 2026-12-26T17:41:16+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1739503607688905)
 - 2026-12-26T17:41:07+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2647732665690829)
 - 2026-12-26T17:40:56+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2327596098089322)
-- 2026-12-26T17:40:47+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1209963921367651)
-- 2026-12-26T17:40:36+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1473791844413286)
 
