@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-26T06:34:09+00:00 UTC
+Updated 2026-12-26T06:53:00+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-26T13:00+05:30
@@ -33,6 +33,7 @@ Updated 2026-12-26T06:34:09+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T06:52:59+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T06:34:04+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-26T06:32:29+00:00 warn script: draft 'दूध का फ़ोन' dropped: 92 spoken words (432 letters); needs 125 to 145 words to fit sixty seconds
 - 2026-12-26T06:32:26+00:00 info story: teaser posted to Stories (18119517574847068)
@@ -57,5 +58,4 @@ Updated 2026-12-26T06:34:09+00:00 UTC
 - 2026-12-26T05:10:15+00:00 warn script: draft 'एक रुपए का ज़ेरो' dropped: 98 spoken words (456 letters); needs 125 to 145 words to fit sixty seconds
 - 2026-12-26T05:10:12+00:00 warn publish: slot 2026-12-26T10:00+05:30 is due but no finished Reel is waiting
 - 2026-12-26T05:10:12+00:00 error qa: a subtitle is shown over silence
-- 2026-12-26T05:06:30+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
 
