@@ -1,0 +1,58 @@
+"""The same Reel on the Facebook Page that is linked to the Instagram account (official Graph API, video_reels).
+
+Nothing here may stop or slow an Instagram post: it runs after the Reel is out, once per Reel, and any problem is a line
+in the log. It needs a token that also has the permission `pages_manage_posts` (the Instagram-only token has not); without it
+the Reel simply is not copied. Only the Page linked to the Instagram account named in the config is ever used."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import requests
+
+from . import content, db, net, secrets
+from .instagram import ApiError, Client, Unknown
+
+
+def page_of(c: Client) -> dict | None:
+    """The Facebook Page (id, name, its own access token) that holds the Instagram account in use."""
+    want = (db.get("ig_account") or {}).get("id")
+    for a in c.call("GET", "me/accounts", fields="id,name,access_token,instagram_business_account{id}", limit=100).get("data", []):
+        if (a.get("instagram_business_account") or {}).get("id") == want and a.get("access_token"):
+            return a
+    return None
+
+
+def crosspost(cfg: dict, c: Client, rid: str, path: Path | None = None) -> dict:
+    fb = cfg.get("facebook") or {}
+    key = f"facebook:{rid}"
+    if not fb.get("enabled") or db.get("paused", False) or not db.get("live", False) or db.get(key):
+        return {"did": "nothing"}
+    r = db.one("SELECT script,video_path FROM reels WHERE id=?", rid)
+    p = path or Path(r["video_path"] or "")
+    if not p.exists():
+        db.put(key, {"state": "skipped", "why": "no video file on this machine"})
+        return {"did": "nothing", "why": "no video file"}
+    db.put(key, {"state": "sent", "at": db.now()})                       # tried once only: a Reel is never put on the Page twice
+    try:
+        page = page_of(c)
+        if not page:
+            raise PermissionError("no Page with this Instagram account was found for the token")
+        tok, base, ver = page["access_token"], cfg["instagram"]["graph_base"], cfg["instagram"]["api_version"]
+        cl = Client.__new__(Client); cl.c, cl.token = cfg["instagram"], tok
+        start = cl.call("POST", f"{page['id']}/video_reels", upload_phase="start")
+        net.check(start["upload_url"])
+        with open(p, "rb") as f:
+            up = net.request("POST", start["upload_url"], data=f, timeout=600,
+                             headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(p.stat().st_size), "Content-Type": "application/octet-stream"})
+        if not up.ok or not up.json().get("success"):
+            raise Unknown(f"Facebook did not take the file (HTTP {up.status_code}): {secrets.redact(up.text)[:200]}")
+        done = cl.call("POST", f"{page['id']}/video_reels", upload_phase="finish", video_id=start["video_id"], video_state="PUBLISHED",
+                       description=content.caption(json.loads(r["script"]))[:2000])
+        db.put(key, {"state": "published", "at": db.now(), "id": start["video_id"], "page": page["name"]})
+        db.log("facebook", f"Reel put on the Facebook Page '{page['name']}' ({start['video_id']})", reel_id=rid)
+        return {"did": "published", "id": start["video_id"], "ok": bool(done.get("success", True))}
+    except (ApiError, Unknown, PermissionError, requests.RequestException, KeyError, ValueError) as e:
+        db.put(key, {"state": "failed", "why": secrets.redact(str(e))[:300]})
+        db.log("facebook", f"not put on the Facebook Page: {secrets.redact(str(e))[:240]}", "warn", rid)
+        return {"did": "failed", "why": str(e)}

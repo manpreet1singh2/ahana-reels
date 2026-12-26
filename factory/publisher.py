@@ -214,6 +214,11 @@ def tick(cfg: dict, at: datetime | None = None, client: Client | None = None) ->
     out = _tick(cfg, at, client)
     if out.get("did") == "published":
         out["story"] = story(cfg, client or Client(cfg), out["reel"])
+        try:
+            from . import facebook
+            out["facebook"] = facebook.crosspost(cfg, client or Client(cfg), out["reel"])
+        except Exception as e:                      # whatever happens there, the Instagram post stands
+            db.log("facebook", f"not put on the Facebook Page: {str(e)[:200]}", "warn", out["reel"])
     return out
 
 

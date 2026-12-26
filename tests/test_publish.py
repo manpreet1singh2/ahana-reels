@@ -619,3 +619,22 @@ def test_insights_are_collected_rarely_and_never_stop_a_run(rig):
     assert pipeline.collect_insights(cfg, Denied()) == 0                                # a log line, no exception
     assert "insights not read" in db.q("SELECT message FROM events ORDER BY id DESC LIMIT 1")[0]["message"]
     assert "How the last Reels did" in pipeline.status_markdown(cfg)
+
+
+def test_facebook_copy_is_tried_once_and_never_breaks_instagram(rig, tmp_path, monkeypatch):
+    from factory import db, facebook
+    m, cfg = rig
+    cfg["facebook"] = {"enabled": True}
+    vid = tmp_path / "v.mp4"; vid.write_bytes(b"x")
+    db.put("live", True); db.put("paused", False); db.put("ig_account", {"id": "ig1"})
+    db.run("INSERT INTO reels(id,created_at,updated_at,title,source,script,is_test,state,video_path) VALUES('r9',?,?,'T','s',?,0,'published',?)",
+           db.now(), db.now(), json.dumps({"title": "T", "caption": "c", "hashtags": []}), str(vid))
+
+    class NoPerm:
+        def call(self, method, path, **kw):
+            raise facebook.ApiError(403, {"message": "(#200) requires pages_manage_posts permission"})
+    out = facebook.crosspost(cfg, NoPerm(), "r9")
+    assert out["did"] == "failed" and db.get("facebook:r9")["state"] == "failed"
+    assert facebook.crosspost(cfg, NoPerm(), "r9") == {"did": "nothing"}                  # not again
+    cfg["facebook"] = {"enabled": False}
+    assert facebook.crosspost(cfg, NoPerm(), "r8") == {"did": "nothing"}
