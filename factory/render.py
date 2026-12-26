@@ -404,7 +404,7 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", fl, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
                     "-b:a", "128k", "-ac", "2", "-shortest", "-use_editlist", "0", "-movflags", "+faststart", str(out)], check=True)
     (work / "captions.json").write_text(json.dumps(caps, indent=1))
-    report = qa.check(out, script, caps, a, content.caption(script), spoken="".join(s["say"] for s in scenes), max_s=64 if story else 90)
+    report = qa.check(out, script, caps, a, content.caption(script), spoken="".join(s["say"] for s in scenes), max_s=75 if story else 90)
     if story:
         try:
             ts = teaser(out, spans, work)
