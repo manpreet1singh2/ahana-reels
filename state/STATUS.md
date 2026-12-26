@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-26T05:44:16+00:00 UTC
+Updated 2026-12-26T06:02:58+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-26T12:00+05:30
@@ -33,6 +33,7 @@ Updated 2026-12-26T05:44:16+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T06:02:58+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T05:44:14+00:00 info script: new story written: 'माँ की दवा' (qwen/qwen3.8-27b (Groq))
 - 2026-12-26T05:44:11+00:00 info story: teaser posted to Stories (18196139770406819)
 - 2026-12-26T05:43:40+00:00 info publish: published https://www.instagram.com/reel/DhZnnM2tHSy/
@@ -57,5 +58,4 @@ Updated 2026-12-26T05:44:16+00:00 UTC
 - 2026-12-26T04:18:54+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-26T04:18:20+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
 - 2026-12-26T04:18:19+00:00 info qa: passed
-- 2026-12-26T04:12:51+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
 
