@@ -1,25 +1,26 @@
 # Reels Factory status
 
-Updated 2026-12-26T12:07:25+00:00 UTC
+Updated 2026-12-26T12:37:59+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-26T18:00+05:30
-- **Published:** 65  |  **Queued:** 3  |  **Failed:** 5  |  **Checking with Instagram:** 0
-- **Stories left to post:** 9 (about 0 days at 24 a day)
-- **Story writer (Groq, Free plan):** 5 stories written so far; today 37 requests and 97569 tokens, 16 drafts held back; next plot 14; takes over when 12 bundled stories are left
+- **Next slot:** 2026-12-26T19:00+05:30
+- **Published:** 66  |  **Queued:** 3  |  **Failed:** 5  |  **Checking with Instagram:** 0
+- **Stories left to post:** 8 (about 0 days at 24 a day)
+- **Story writer (Groq, Free plan):** 5 stories written so far; today 40 requests and 102696 tokens, 17 drafts held back; next plot 14; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
-- **Story teasers:** 63 posted
+- **Story teasers:** 64 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| बारिश वाला मेहमान | scripted |  |  |
+| सात बजकर पंद्रह | published | 2026-12-26T12:35:47+00:00 | https://www.instagram.com/reel/DhaWxsdyMbK/ |
 | दादी की ड्यूटी | scripted |  |  |
 | दादी का आख़िरी फ़ोन | rejected |  | duration 64.6s is outside 5-64s |
 | सीसीटीवी का तीसरा आदमी | scripted |  |  |
 | तीन बजे का अलार्म | rejected |  | duration 67.9s is outside 5-64s |
-| सात बजकर पंद्रह | scripted |  |  |
 | तीस साल की देरी | published | 2026-12-26T10:44:11+00:00 | https://www.instagram.com/reel/DhaKAlyBtQZ/ |
 | सहाब की किताब | published | 2026-12-26T09:51:43+00:00 | https://www.instagram.com/reel/DhaEjyNuXTQ/ |
 | उधार की सवारी | published | 2026-12-26T09:00:45+00:00 | https://www.instagram.com/reel/DhZ-J8HgiEL/ |
@@ -29,10 +30,18 @@ Updated 2026-12-26T12:07:25+00:00 UTC
 | स्टेशन की आवाज़ | published | 2026-12-26T05:43:40+00:00 | https://www.instagram.com/reel/DhZnnM2tHSy/ |
 | लिफ़्ट की आवाज़ | rejected |  | a subtitle is shown over silence |
 | खाना खाया? | published | 2026-12-26T04:24:18+00:00 | https://www.instagram.com/reel/DhZehMupogO/ |
-| दस साल पुराना दस्तख़त | published | 2026-12-26T03:30:22+00:00 | https://www.instagram.com/reel/DhZY8gZuf0O/ |
 
 ## Recent activity
 
+- 2026-12-26T12:37:58+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
+- 2026-12-26T12:36:23+00:00 warn script: draft 'हर जन्मदिन का बक्सा' dropped: editor: year count mismatch with plot; editor: Hindi grammar errors; editor: awkward phrasing; editor: quote typo
+- 2026-12-26T12:36:19+00:00 info story: teaser posted to Stories (18071755946656189)
+- 2026-12-26T12:35:47+00:00 info publish: published https://www.instagram.com/reel/DhaWxsdyMbK/
+- 2026-12-26T12:30:29+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-26T12:29:56+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
+- 2026-12-26T12:29:55+00:00 info qa: passed
+- 2026-12-26T12:25:00+00:00 info render: started 'सात बजकर पंद्रह'
+- 2026-12-26T12:25:00+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T12:07:21+00:00 info script: new story written: 'दादी की ड्यूटी' (qwen/qwen3.8-27b (Groq))
 - 2026-12-26T12:07:17+00:00 warn publish: slot 2026-12-26T17:00+05:30 is due but no finished Reel is waiting
 - 2026-12-26T12:07:17+00:00 error qa: duration 64.6s is outside 5-64s
@@ -49,13 +58,4 @@ Updated 2026-12-26T12:07:25+00:00 UTC
 - 2026-12-26T11:04:07+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T10:44:45+00:00 info script: new story written: 'सात बजकर पंद्रह' (qwen/qwen3.8-27b (Groq))
 - 2026-12-26T10:44:41+00:00 info story: teaser posted to Stories (18175390708466770)
-- 2026-12-26T10:44:11+00:00 info publish: published https://www.instagram.com/reel/DhaKAlyBtQZ/
-- 2026-12-26T10:38:56+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-26T10:38:22+00:00 info instagram: 48 of 100 API posts used in the last 24 hours
-- 2026-12-26T10:38:22+00:00 info qa: passed
-- 2026-12-26T10:34:06+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
-- 2026-12-26T10:32:03+00:00 info render: started 'तीस साल की देरी'
-- 2026-12-26T10:32:03+00:00 info instagram: verified @ahana_vey
-- 2026-12-26T10:13:14+00:00 info instagram: verified @ahana_vey
-- 2026-12-26T09:53:56+00:00 warn script: draft 'पानी की बाल्टी' dropped: editor: unclear phrase 'उत्तर लाए'; editor: grammar errors in ramu's dialogue; editor: grammar errors in narrator line 9; editor
 
