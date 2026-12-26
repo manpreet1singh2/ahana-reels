@@ -344,8 +344,8 @@ def auto_problems(script: dict, others: list[dict]) -> list[str]:
     if not 9 <= len(scenes) <= 12:
         bad.append(f"{len(scenes)} scenes; needs 10 or 11")
     n, chars = sum(len(s["say"].split()) for s in scenes), sum(len(s["say"]) for s in scenes)
-    if not 105 <= n <= 160 or chars > 730:
-        bad.append(f"{n} spoken words ({chars} letters); needs 125 to 145 words to fit sixty seconds")
+    if not 85 <= n <= 160 or chars > 730:
+        bad.append(f"{n} spoken words ({chars} letters); needs 85 to 160 words (about 125 to 145 is best) to fit sixty seconds")
     if any(len(s["say"].split()) > 26 for s in scenes):
         bad.append("a line is longer than 26 words")
     if not script["title"] or deva(script["title"]) < 3:

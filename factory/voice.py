@@ -86,7 +86,7 @@ def _speak_kokoro(cfg: dict, scenes: list[dict], gap: float = .22, tail: float =
                 caps.append({"t0": cur / SR, "t1": end / SR, "text": p}); cur = end
             a = a / max(float(np.abs(a).max()), 1e-6) * .85          # voices differ in level; even them out
             # A longer pause after a question or an unfinished line lets a suspense line land (a person breathes there).
-            g = np.zeros(int((gap + (.28 if sent.rstrip().endswith(("?", "…", "...")) else .1 if sent.rstrip().endswith(("!", "।", ".")) else 0)) * SR), np.float32)
+            g = np.zeros(int((gap + (.12 if sent.rstrip().endswith(("?", "…", "...")) else .04 if sent.rstrip().endswith(("!", "।", ".")) else 0)) * SR), np.float32)
             audio += [a, g]; pos += len(a) + len(g)
         spans.append({"t0": t0 / SR, "t1": pos / SR})
     audio.append(np.zeros(int(tail * SR), np.float32)); pos += int(tail * SR)
@@ -193,7 +193,7 @@ def _speak_vox(cfg: dict, scenes: list[dict], gap: float, tail: float, cast: dic
                 end = cur + (s1 - s0) * _weight(p) / tot
                 caps.append({"t0": cur / SR, "t1": end / SR, "text": p}); cur = end
             a = a / max(float(np.abs(a).max()), 1e-6) * .85
-            g = np.zeros(int((gap + (.28 if sent.rstrip().endswith(("?", "…", "...")) else .1 if sent.rstrip().endswith(("!", "।", ".")) else 0)) * SR), np.float32)
+            g = np.zeros(int((gap + (.12 if sent.rstrip().endswith(("?", "…", "...")) else .04 if sent.rstrip().endswith(("!", "।", ".")) else 0)) * SR), np.float32)
             audio += [a, g]; pos += len(a) + len(g)
         spans.append({"t0": t0 / SR, "t1": pos / SR})
     audio.append(np.zeros(int(tail * SR), np.float32)); pos += int(tail * SR)

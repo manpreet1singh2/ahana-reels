@@ -216,7 +216,7 @@ SOURCES = {"illustrated": Illustrated, "comfyui": Photoreal}
 
 
 # ---------------------------------------------------------------------- render
-STORY_MAX_S, MAX_TEMPO = 60.0, 1.18
+STORY_MAX_S, MAX_TEMPO = 60.0, 1.25
 HOOK_S, END_S = 2.8, 2.0      # the opening line on screen, and the closing call to follow
 TEASER_AT, TEASER_TAIL = 13.0, 2.8   # the Story teaser: cut near this second, then a card that sends people to the Reel
 RAIN, LAMP = "बारिश", ("बत्ती", "बल्ब", "लालटेन", "मोमबत्ती", "टॉर्च")

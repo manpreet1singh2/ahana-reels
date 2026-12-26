@@ -145,21 +145,8 @@ jobs:
         with:
           path: models
           key: models-kokoro-v1.0-sface-2021dec
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/huggingface
-          key: hf-voxcpm2-v1
       - name: Models
         run: bash scripts/download_models.sh voice face
-      - name: Natural voice (VoxCPM2)
-        # Stories are spoken by VoxCPM2 (open model, Apache-2.0) when it is installed and quick enough; otherwise by Kokoro,
-        # so nothing here may stop a post. The model (about 4.5 GB) is kept in the cache after the first run.
-        continue-on-error: true
-        timeout-minutes: 15
-        run: |
-          pip install -q --retries 2 --timeout 30 "torch==2.6.0" "torchaudio==2.6.0" --index-url https://download.pytorch.org/whl/cpu
-          pip install -q --retries 2 --timeout 30 voxcpm soundfile
-          python -c "from voxcpm import VoxCPM; VoxCPM.from_pretrained('openbmb/VoxCPM2', load_denoiser=False)" 2>&1 | tail -2
       - name: Restore state
         run: mkdir -p data && if [ -f state/factory.db ]; then cp state/factory.db data/factory.db; fi
       - name: Photos for this story
