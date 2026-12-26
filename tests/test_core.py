@@ -1294,3 +1294,9 @@ def test_natural_voice_keeps_one_voice_per_speaker_and_falls_back(monkeypatch, t
     monkeypatch.setattr(voice, "_speak_kokoro", lambda *a, **k: "kokoro")
     assert voice.speak(cfg, scenes, cast=cast, natural=True) == "kokoro"        # not installed: the old voice
     assert voice.speak(cfg, scenes, cast=cast, natural=False) == "kokoro"
+
+
+def test_secret_with_line_break_or_space_is_cleaned(monkeypatch):
+    from factory import secrets
+    monkeypatch.setenv("FACTORY_IG_TOKEN", "  EAAabc123\n ")
+    assert secrets.get("ig_token") == "EAAabc123"

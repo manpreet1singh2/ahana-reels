@@ -9,11 +9,14 @@ NAMES = {"ig_token": "FACTORY_IG_TOKEN", "gemini_key": "FACTORY_GEMINI_KEY", "gr
 
 
 def get(name: str) -> str | None:
-    if os.environ.get(NAMES[name]):
-        return os.environ[NAMES[name]]
+    # A secret pasted into GitHub often carries a line break or space at the end; a header cannot hold those.
+    v = (os.environ.get(NAMES[name]) or "").strip().strip("\"'")
+    if v:
+        return "".join(v.split())
     try:
         import keyring
-        return keyring.get_password(SERVICE, name)
+        v = (keyring.get_password(SERVICE, name) or "").strip().strip("\"'")
+        return "".join(v.split()) or None
     except Exception:
         return None
 
