@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-26T17:41:17+00:00 UTC
+Updated 2026-12-26T17:49:30+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-27T08:00+05:30
@@ -33,6 +33,22 @@ Updated 2026-12-26T17:41:17+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T17:49:30+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (4743890895891671)
+- 2026-12-26T17:49:21+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1178332411728116)
+- 2026-12-26T17:49:14+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1753899063000320)
+- 2026-12-26T17:49:07+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1643277097122059)
+- 2026-12-26T17:48:58+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1029234989746649)
+- 2026-12-26T17:48:52+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1876827143524140)
+- 2026-12-26T17:48:44+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1683030143569901)
+- 2026-12-26T17:48:37+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1969345463861113)
+- 2026-12-26T17:48:28+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (4626060974387890)
+- 2026-12-26T17:48:20+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2209735172913152)
+- 2026-12-26T17:48:11+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1136580096076736)
+- 2026-12-26T17:48:03+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1558727843989461)
+- 2026-12-26T17:47:55+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1808375890230269)
+- 2026-12-26T17:47:47+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1908978963621608)
+- 2026-12-26T17:47:39+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2454107772074102)
+- 2026-12-26T17:47:30+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T17:41:16+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1739503607688905)
 - 2026-12-26T17:41:07+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2647732665690829)
 - 2026-12-26T17:40:56+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2327596098089322)
@@ -42,20 +58,4 @@ Updated 2026-12-26T17:41:17+00:00 UTC
 - 2026-12-26T17:31:36+00:00 warn facebook: older Reel not copied to the Page: Facebook did not take the file (HTTP 422): {"debug_info":{"retriable":false,"type":"FileUrlProcessingError","message":"Unable
 - 2026-12-26T17:31:33+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T17:08:07+00:00 warn script: draft 'अनजान नंबर' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 301 s; the spare key is 
-- 2026-12-26T17:06:30+00:00 warn script: draft 'अनजान नंबर' dropped: editor: garbled Hindi word; editor: nonsensical phrase
-- 2026-12-26T17:06:26+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (1490604425845123)
-- 2026-12-26T17:06:16+00:00 info story: teaser posted to Stories (17871419385679171)
-- 2026-12-26T17:05:45+00:00 info publish: published https://www.instagram.com/reel/Dha2PiopJmC/
-- 2026-12-26T17:05:27+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-26T17:04:53+00:00 info instagram: 42 of 100 API posts used in the last 24 hours
-- 2026-12-26T17:04:53+00:00 info qa: passed
-- 2026-12-26T17:01:15+00:00 info render: started 'दादी की ड्यूटी'
-- 2026-12-26T17:01:14+00:00 info instagram: verified @ahana_vey
-- 2026-12-26T16:57:13+00:00 warn script: draft 'अनजान नंबर' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 174 s; the spare key is 
-- 2026-12-26T16:55:35+00:00 warn script: draft 'हर जन्मदिन का बस्ता' dropped: editor: garbled Hindi in line 1; editor: nonsensical phrase in line 8; editor: unclear meaning of payment description; edit
-- 2026-12-26T16:55:31+00:00 warn publish: slot 2026-12-26T21:00+05:30 is due but no finished Reel is waiting
-- 2026-12-26T16:55:31+00:00 error qa: duration 64.9s is outside 5-64s
-- 2026-12-26T16:50:28+00:00 info render: started 'सीसीटीवी का तीसरा आदमी'
-- 2026-12-26T16:50:28+00:00 info instagram: verified @ahana_vey
-- 2026-12-26T16:35:27+00:00 info instagram: verified @ahana_vey
 
