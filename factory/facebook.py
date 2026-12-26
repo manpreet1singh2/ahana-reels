@@ -58,15 +58,21 @@ def crosspost(cfg: dict, c: Client, rid: str, path: Path | None = None) -> dict:
         return {"did": "failed", "why": str(e)}
 
 
+def _todo(rid: str) -> bool:
+    """Not on the Page yet. A copy that failed only because Facebook could not fetch the address (an earlier method) is tried again."""
+    v = db.get(f"facebook:{rid}")
+    return not v or (v.get("state") == "failed" and "FileUrlProcessingError" in str(v.get("why", "")))
+
+
 def backfill(cfg: dict, c: Client, limit: int = 5) -> dict:
-    """Reels already on Instagram that are not on the Page yet: Facebook fetches each one itself from the address Instagram gives
-    for it (header `file_url`), so no video has to be kept or downloaded here. A few per run, newest first; each tried once.
-    A problem with the Page or the token stops the loop at once and is only a log line."""
+    """Reels already on Instagram that are not on the Page yet: the video is downloaded from Instagram's own address for it and
+    sent to the Page like a new Reel. A few per run, newest first; each tried once. A problem with the Page or the token stops
+    the loop at once and is only a log line."""
     fb = cfg.get("facebook") or {}
     if not fb.get("enabled") or db.get("paused", False) or not db.get("live", False) or limit <= 0:
         return {"did": "nothing", "n": 0}
     rows = [r for r in db.q("SELECT id,script,media_id FROM reels WHERE is_test=0 AND state='published' AND media_id IS NOT NULL ORDER BY published_at DESC")
-            if not db.get(f"facebook:{r['id']}")]
+            if _todo(r["id"])]
     if not rows:
         return {"did": "nothing", "n": 0}
     try:
@@ -87,9 +93,13 @@ def backfill(cfg: dict, c: Client, limit: int = 5) -> dict:
             if not url:
                 db.put(key, {"state": "skipped", "why": "Instagram gives no video address for this Reel"}); continue
             db.put(key, {"state": "sent", "at": db.now()})
+            dl = net.request("GET", url, timeout=300)
+            if not dl.ok or len(dl.content) < 10_000:
+                raise Unknown(f"the Instagram video could not be downloaded (HTTP {dl.status_code})")
             start = cl.call("POST", f"{page['id']}/video_reels", upload_phase="start")
             net.check(start["upload_url"])
-            up = net.request("POST", start["upload_url"], headers={"Authorization": f"OAuth {tok}", "file_url": url}, timeout=300)
+            up = net.request("POST", start["upload_url"], data=dl.content, timeout=600,
+                             headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(dl.content)), "Content-Type": "application/octet-stream"})
             if not up.ok or not up.json().get("success"):
                 raise Unknown(f"Facebook did not take the file (HTTP {up.status_code}): {secrets.redact(up.text)[:200]}")
             cl.call("POST", f"{page['id']}/video_reels", upload_phase="finish", video_id=start["video_id"], video_state="PUBLISHED",

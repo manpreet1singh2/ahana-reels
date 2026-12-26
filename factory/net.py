@@ -24,7 +24,10 @@ FREE_HOSTS = {
     "news.google.com": "Google News RSS - free, no key",
     "feeds.bbci.co.uk": "BBC Hindi RSS - free, no key",
 }
-FREE_SUFFIXES: dict[str, str] = {}   # whole families of hosts, e.g. a storage service's per-account names
+FREE_SUFFIXES: dict[str, str] = {   # whole families of hosts, e.g. a storage service's per-account names
+    ".cdninstagram.com": "Instagram video storage - download of this account's own Reels",
+    ".fbcdn.net": "Facebook/Instagram video storage - download of this account's own Reels",
+}
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 
 

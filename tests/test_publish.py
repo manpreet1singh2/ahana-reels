@@ -664,7 +664,9 @@ def test_older_reels_are_copied_to_the_page_a_few_at_a_time_and_only_once(rig, m
         ok = True; status_code = 200; text = ""
         def json(self): return {"success": True}
     sent = []
-    monkeypatch.setattr(net, "request", lambda method, url, **kw: (sent.append(kw["headers"].get("file_url")), Resp())[1])
+    class Dl(Resp):
+        content = b"v" * 20000
+    monkeypatch.setattr(net, "request", lambda method, url, **kw: (sent.append(url) if method == "GET" else None, Dl())[1])
     monkeypatch.setattr(facebook.Client, "__new__", lambda cls, *a, **k: object.__new__(cls))
     monkeypatch.setattr(facebook, "Client", type("C", (), {"__new__": lambda cls, *a, **k: Meta()}))
     out = facebook.backfill(cfg, Meta(), limit=5)
