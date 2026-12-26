@@ -229,6 +229,12 @@ def cloud_run(cfg: dict) -> dict:
             except Exception as e:                 # whatever a writer does wrong, the run that has just posted must end well and save its state
                 db.log("script", f"filling the story queue failed: {type(e).__name__}: {e}", "error")
                 out["written"] = 0
+    if secrets.get("ig_token") and db.get("ig_account"):   # Reels already on Instagram but not yet on the Facebook Page: a few per run
+        try:
+            from . import facebook
+            out["facebook_backfill"] = facebook.backfill(cfg, instagram.Client(cfg), int((cfg.get("facebook") or {}).get("backfill_per_run", 5)))
+        except Exception as e:                     # never lets a finished run end badly
+            db.log("facebook", f"older Reels not copied to the Page: {secrets.redact(str(e))[:200]}", "warn")
     out["blocked_by"], out["next_slot"] = publisher.gates(cfg), publisher.next_slot(cfg)
     return out
 

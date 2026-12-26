@@ -56,3 +56,49 @@ def crosspost(cfg: dict, c: Client, rid: str, path: Path | None = None) -> dict:
         db.put(key, {"state": "failed", "why": secrets.redact(str(e))[:300]})
         db.log("facebook", f"not put on the Facebook Page: {secrets.redact(str(e))[:240]}", "warn", rid)
         return {"did": "failed", "why": str(e)}
+
+
+def backfill(cfg: dict, c: Client, limit: int = 5) -> dict:
+    """Reels already on Instagram that are not on the Page yet: Facebook fetches each one itself from the address Instagram gives
+    for it (header `file_url`), so no video has to be kept or downloaded here. A few per run, newest first; each tried once.
+    A problem with the Page or the token stops the loop at once and is only a log line."""
+    fb = cfg.get("facebook") or {}
+    if not fb.get("enabled") or db.get("paused", False) or not db.get("live", False) or limit <= 0:
+        return {"did": "nothing", "n": 0}
+    rows = [r for r in db.q("SELECT id,script,media_id FROM reels WHERE is_test=0 AND state='published' AND media_id IS NOT NULL ORDER BY published_at DESC")
+            if not db.get(f"facebook:{r['id']}")]
+    if not rows:
+        return {"did": "nothing", "n": 0}
+    try:
+        page = page_of(c)
+    except (ApiError, Unknown, PermissionError, requests.RequestException) as e:
+        db.log("facebook", f"older Reels not copied to the Page: {secrets.redact(str(e))[:200]}", "warn")
+        return {"did": "failed", "n": 0}
+    if not page:
+        db.log("facebook", "older Reels not copied to the Page: no Page with this Instagram account was found for the token", "warn")
+        return {"did": "failed", "n": 0}
+    tok = page["access_token"]
+    cl = Client.__new__(Client); cl.c, cl.token = cfg["instagram"], tok
+    done = 0
+    for r in rows[:limit]:
+        key = f"facebook:{r['id']}"
+        try:
+            url = c.call("GET", r["media_id"], fields="media_url").get("media_url")
+            if not url:
+                db.put(key, {"state": "skipped", "why": "Instagram gives no video address for this Reel"}); continue
+            db.put(key, {"state": "sent", "at": db.now()})
+            start = cl.call("POST", f"{page['id']}/video_reels", upload_phase="start")
+            net.check(start["upload_url"])
+            up = net.request("POST", start["upload_url"], headers={"Authorization": f"OAuth {tok}", "file_url": url}, timeout=300)
+            if not up.ok or not up.json().get("success"):
+                raise Unknown(f"Facebook did not take the file (HTTP {up.status_code}): {secrets.redact(up.text)[:200]}")
+            cl.call("POST", f"{page['id']}/video_reels", upload_phase="finish", video_id=start["video_id"], video_state="PUBLISHED",
+                    description=content.caption(json.loads(r["script"]))[:2000])
+            db.put(key, {"state": "published", "at": db.now(), "id": start["video_id"], "page": page["name"], "backfill": True})
+            db.log("facebook", f"older Reel copied to the Facebook Page '{page['name']}' ({start['video_id']})", reel_id=r["id"])
+            done += 1
+        except (ApiError, Unknown, PermissionError, requests.RequestException, KeyError, ValueError) as e:
+            db.put(key, {"state": "failed", "why": secrets.redact(str(e))[:300]})
+            db.log("facebook", f"older Reel not copied to the Page: {secrets.redact(str(e))[:240]}", "warn", r["id"])
+            break
+    return {"did": "published" if done else "nothing", "n": done}

@@ -638,3 +638,36 @@ def test_facebook_copy_is_tried_once_and_never_breaks_instagram(rig, tmp_path, m
     assert facebook.crosspost(cfg, NoPerm(), "r9") == {"did": "nothing"}                  # not again
     cfg["facebook"] = {"enabled": False}
     assert facebook.crosspost(cfg, NoPerm(), "r8") == {"did": "nothing"}
+
+
+def test_older_reels_are_copied_to_the_page_a_few_at_a_time_and_only_once(rig, monkeypatch):
+    from factory import db, facebook, net
+    m, cfg = rig
+    cfg["facebook"] = {"enabled": True}
+    db.put("live", True); db.put("paused", False); db.put("ig_account", {"id": "ig1"})
+    for i in range(3):
+        db.run("INSERT INTO reels(id,created_at,updated_at,title,source,script,is_test,state,media_id,published_at) VALUES(?,?,?,'T','s',?,0,'published',?,?)",
+               f"o{i}", db.now(), db.now(), json.dumps({"title": "T", "caption": "c", "cta": "f", "hashtags": []}), f"m{i}", f"2026-12-2{i}T10:00:00+00:00")
+    db.put("facebook:o2", {"state": "published"})                       # this one is already on the Page
+    seen = []
+
+    class Meta:
+        def call(self, method, path, **kw):
+            if path == "me/accounts":
+                return {"data": [{"id": "p1", "name": "Ahana Vey", "access_token": "PT", "instagram_business_account": {"id": "ig1"}}]}
+            if kw.get("fields") == "media_url":
+                return {"media_url": f"https://cdn.example/{path}.mp4"}
+            seen.append((path, kw.get("upload_phase")))
+            return {"upload_url": "https://rupload.facebook.com/x", "video_id": "v1"} if kw.get("upload_phase") == "start" else {"success": True}
+
+    class Resp:
+        ok = True; status_code = 200; text = ""
+        def json(self): return {"success": True}
+    sent = []
+    monkeypatch.setattr(net, "request", lambda method, url, **kw: (sent.append(kw["headers"].get("file_url")), Resp())[1])
+    monkeypatch.setattr(facebook.Client, "__new__", lambda cls, *a, **k: object.__new__(cls))
+    monkeypatch.setattr(facebook, "Client", type("C", (), {"__new__": lambda cls, *a, **k: Meta()}))
+    out = facebook.backfill(cfg, Meta(), limit=5)
+    assert out["n"] == 2 and sent == ["https://cdn.example/m0.mp4", "https://cdn.example/m1.mp4"] or sorted(sent) == ["https://cdn.example/m0.mp4", "https://cdn.example/m1.mp4"]
+    assert db.get("facebook:o0")["state"] == "published" and db.get("facebook:o1")["state"] == "published"
+    assert facebook.backfill(cfg, Meta(), limit=5)["n"] == 0                  # nothing is copied twice
