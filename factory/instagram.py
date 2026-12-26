@@ -135,6 +135,25 @@ class Client:
     def recent(self) -> list[dict]:
         return self.call("GET", f"{db.get('ig_account')['id']}/media", fields="id,caption,permalink,timestamp", limit=25).get("data", [])
 
+    # What Instagram says about how a Reel did. The names changed between API versions, so the list is tried whole and
+    # then one metric at a time; a metric the token or the version does not give is simply left out.
+    METRICS = ("views", "reach", "likes", "comments", "shares", "saved", "ig_reels_avg_watch_time")
+
+    def insights(self, media: str) -> dict:
+        out: dict = {}
+        for m in self.METRICS:
+            try:
+                for d in self.call("GET", f"{media}/insights", metric=m).get("data", []):
+                    v = (d.get("values") or [{}])[0].get("value", (d.get("total_value") or {}).get("value"))
+                    if isinstance(v, (int, float)):
+                        out[d.get("name", m)] = v
+            except ApiError as e:
+                if e.status in (400, 403) and "permission" in str(e).lower():
+                    raise PermissionError("the token has no permission to read insights (instagram_manage_insights)")
+            except Unknown:
+                pass
+        return out
+
     def permalink(self, media: str) -> str | None:
         try:
             return self.call("GET", media, fields="permalink").get("permalink")

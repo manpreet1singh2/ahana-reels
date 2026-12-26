@@ -117,6 +117,32 @@ def builtin_scheduler(stop: threading.Event) -> None:
         stop.wait(300)
 
 
+def collect_insights(cfg: dict, client=None, limit: int = 12, every_s: int = 6 * 3600) -> int:
+    """How the last posted Reels did (views, reach, shares, saves, average watch time), read from Instagram at most every six
+    hours and kept in the database, so the status page shows what works. Never stops anything: no permission = one line in the log."""
+    from datetime import datetime, timezone
+    last = db.get("insights_at")
+    if last and (datetime.now(timezone.utc) - datetime.fromisoformat(last)).total_seconds() < every_s:
+        return 0
+    db.put("insights_at", datetime.now(timezone.utc).isoformat())
+    try:
+        from . import instagram
+        client = client or instagram.Client(cfg)
+        rows = db.q("SELECT id,media_id FROM reels WHERE is_test=0 AND state='published' AND media_id IS NOT NULL ORDER BY published_at DESC LIMIT ?", limit)
+        n = 0
+        for r in rows:
+            got = client.insights(r["media_id"])
+            if got:
+                db.put(f"insights:{r['id']}", got); n += 1
+        if rows and not n:
+            db.log("insights", "Instagram gave no numbers for the last Reels (too new, or the metrics are not offered for them)", "warn")
+        return n
+    except Exception as e:
+        if db.get("insights_note") != str(e)[:100]:
+            db.put("insights_note", str(e)[:100]); db.log("insights", f"insights not read: {str(e)[:160]}", "warn")
+        return 0
+
+
 def cloud_run(cfg: dict) -> dict:
     """One self-contained cycle for a machine that keeps nothing but the database
     between runs (GitHub Actions). Renders only what the due slot needs, then publishes."""
@@ -125,6 +151,7 @@ def cloud_run(cfg: dict) -> dict:
     from . import instagram, secrets
     out: dict = {}
     recover()
+    collect_insights(cfg)
     if cfg["content"].get("kind") == "story":   # the format changed: older queued Reels are not posted
         n = db.run("UPDATE reels SET state='rejected', error='format changed to stories', updated_at=? "
                    "WHERE is_test=0 AND state IN ('scripted','ready') AND script NOT LIKE '%\"kind\": \"story\"%'", db.now())
@@ -700,6 +727,11 @@ def status_markdown(cfg: dict) -> str:
         look = (f"- **Photo look (ComfyUI):** {'on for posts' if pc.get('live') else 'being prepared, posts keep the drawn look'}; "
                 f"{with_photos} Reels posted with photos so far; of the next {pc.get('ahead', 8)} stories {len(pls)} have a shot list and "
                 f"{sum(pl['passed'] for pl in pls)} a set that was looked at and passed")
+    reach = []
+    for r in db.q("SELECT id,title FROM reels WHERE is_test=0 AND state='published' ORDER BY published_at DESC LIMIT 10"):
+        i = db.get(f"insights:{r['id']}")
+        if i:
+            reach.append(f"| {r['title']} | {i.get('views', '')} | {i.get('reach', '')} | {i.get('shares', '')} | {i.get('saved', '')} | {round(i['ig_reels_avg_watch_time'] / 1000, 1) if i.get('ig_reels_avg_watch_time') else ''} |")
     return "\n".join([
         "# Reels Factory status", "", f"Updated {db.now()} UTC", "",
         f"- **Posting:** {'LIVE' if not g else 'not posting: ' + '; '.join(g)}",
@@ -711,6 +743,7 @@ def status_markdown(cfg: dict) -> str:
         f"- **Story teasers:** {st.get('published', 0)} posted" + (f", {st.get('failed', 0) + st.get('unknown', 0)} not posted" if st.get('failed') or st.get('unknown') else ""),
         f"- **Paid expenditure:** Rs {spent:g}", "", "## Reels", "", "| Title | State | Published (UTC) | Link / error |", "|---|---|---|---|",
         *[f"| {r['title']} | {r['state']} | {r['published_at'] or ''} | {r['permalink'] or (r['error'] or '')[:80]} |" for r in rows],
+        *(["", "## How the last Reels did (Instagram insights)", "", "| Title | Views | Reach | Shares | Saves | Avg watch (s) |", "|---|---|---|---|---|---|", *reach] if reach else []),
         "", "## Recent activity", "", *[f"- {e['at']} {e['level']} {e['area']}: {e['message'][:160]}" for e in ev], ""])
 
 

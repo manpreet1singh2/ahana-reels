@@ -597,3 +597,25 @@ def test_one_reel_every_hour_with_the_shipped_schedule(rig, monkeypatch):
     assert len(day(24)) == 21 and len(day(25)) == 24                         # 04:00 to 23:00 plus the one by hand; then a full day
     assert all(w.astimezone(IST).minute == 8 for s, w in posted[1:])         # every one of them about eight minutes past the hour
 
+
+
+def test_insights_are_collected_rarely_and_never_stop_a_run(rig):
+    from factory import db, pipeline
+    m, cfg = rig
+    db.run("INSERT INTO reels(id,created_at,updated_at,title,source,script,is_test,state,media_id,published_at) VALUES('r1',?,?,'T','s','{}',0,'published','m1',?)", db.now(), db.now(), db.now())
+
+    class C:
+        calls = 0
+        def insights(self, media):
+            C.calls += 1
+            return {"views": 120, "reach": 90, "shares": 4}
+    assert pipeline.collect_insights(cfg, C()) == 1 and db.get("insights:r1")["reach"] == 90
+    assert pipeline.collect_insights(cfg, C()) == 0 and C.calls == 1                   # not again within six hours
+    db.put("insights_at", None)
+
+    class Denied:
+        def insights(self, media):
+            raise PermissionError("the token has no permission to read insights")
+    assert pipeline.collect_insights(cfg, Denied()) == 0                                # a log line, no exception
+    assert "insights not read" in db.q("SELECT message FROM events ORDER BY id DESC LIMIT 1")[0]["message"]
+    assert "How the last Reels did" in pipeline.status_markdown(cfg)
