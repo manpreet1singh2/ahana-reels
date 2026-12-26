@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-26T16:35:27+00:00 UTC
+Updated 2026-12-26T16:57:14+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-27T08:00+05:30
-- **Published:** 66  |  **Queued:** 3  |  **Failed:** 5  |  **Checking with Instagram:** 0
-- **Stories left to post:** 12 (about 1 days at 12 a day)
-- **Story writer (Groq, Free plan):** 5 stories written so far; today 40 requests and 102696 tokens, 17 drafts held back; next plot 14; takes over when 12 bundled stories are left
+- **Next slot:** 2026-12-26T22:27+05:30
+- **Published:** 66  |  **Queued:** 3  |  **Failed:** 6  |  **Checking with Instagram:** 0
+- **Stories left to post:** 12 (about 1 days at 20 a day)
+- **Story writer (Groq, Free plan):** 5 stories written so far; today 44 requests and 111594 tokens, 19 drafts held back; next plot 15; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 64 posted
 - **Paid expenditure:** Rs 0
@@ -15,11 +15,12 @@ Updated 2026-12-26T16:35:27+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| चौदहवीं चाबी | scripted |  |  |
+| सीसीटीवी का तीसरा आदमी | rejected |  | duration 64.9s is outside 5-64s |
 | बारिश वाला मेहमान | scripted |  |  |
 | सात बजकर पंद्रह | published | 2026-12-26T12:35:47+00:00 | https://www.instagram.com/reel/DhaWxsdyMbK/ |
 | दादी की ड्यूटी | scripted |  |  |
 | दादी का आख़िरी फ़ोन | rejected |  | duration 64.6s is outside 5-64s |
-| सीसीटीवी का तीसरा आदमी | scripted |  |  |
 | तीन बजे का अलार्म | rejected |  | duration 67.9s is outside 5-64s |
 | तीस साल की देरी | published | 2026-12-26T10:44:11+00:00 | https://www.instagram.com/reel/DhaKAlyBtQZ/ |
 | सहाब की किताब | published | 2026-12-26T09:51:43+00:00 | https://www.instagram.com/reel/DhaEjyNuXTQ/ |
@@ -29,10 +30,15 @@ Updated 2026-12-26T16:35:27+00:00 UTC
 | बारह चिट्ठियाँ | published | 2026-12-26T06:31:55+00:00 | https://www.instagram.com/reel/DhZttJSzqlg/ |
 | स्टेशन की आवाज़ | published | 2026-12-26T05:43:40+00:00 | https://www.instagram.com/reel/DhZnnM2tHSy/ |
 | लिफ़्ट की आवाज़ | rejected |  | a subtitle is shown over silence |
-| खाना खाया? | published | 2026-12-26T04:24:18+00:00 | https://www.instagram.com/reel/DhZehMupogO/ |
 
 ## Recent activity
 
+- 2026-12-26T16:57:13+00:00 warn script: draft 'अनजान नंबर' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 174 s; the spare key is 
+- 2026-12-26T16:55:35+00:00 warn script: draft 'हर जन्मदिन का बस्ता' dropped: editor: garbled Hindi in line 1; editor: nonsensical phrase in line 8; editor: unclear meaning of payment description; edit
+- 2026-12-26T16:55:31+00:00 warn publish: slot 2026-12-26T21:00+05:30 is due but no finished Reel is waiting
+- 2026-12-26T16:55:31+00:00 error qa: duration 64.9s is outside 5-64s
+- 2026-12-26T16:50:28+00:00 info render: started 'सीसीटीवी का तीसरा आदमी'
+- 2026-12-26T16:50:28+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T16:35:27+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T16:18:10+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T16:06:05+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
@@ -52,10 +58,4 @@ Updated 2026-12-26T16:35:27+00:00 UTC
 - 2026-12-26T12:30:29+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-26T12:29:56+00:00 info instagram: 46 of 100 API posts used in the last 24 hours
 - 2026-12-26T12:29:55+00:00 info qa: passed
-- 2026-12-26T12:25:00+00:00 info render: started 'सात बजकर पंद्रह'
-- 2026-12-26T12:25:00+00:00 info instagram: verified @ahana_vey
-- 2026-12-26T12:07:21+00:00 info script: new story written: 'दादी की ड्यूटी' (qwen/qwen3.8-27b (Groq))
-- 2026-12-26T12:07:17+00:00 warn publish: slot 2026-12-26T17:00+05:30 is due but no finished Reel is waiting
-- 2026-12-26T12:07:17+00:00 error qa: duration 64.6s is outside 5-64s
-- 2026-12-26T12:02:29+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
 
