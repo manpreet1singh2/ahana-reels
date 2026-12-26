@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-26T17:08:08+00:00 UTC
+Updated 2026-12-26T17:31:36+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-27T08:00+05:30
@@ -33,6 +33,8 @@ Updated 2026-12-26T17:08:08+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T17:31:36+00:00 warn facebook: older Reel not copied to the Page: Facebook did not take the file (HTTP 422): {"debug_info":{"retriable":false,"type":"FileUrlProcessingError","message":"Unable
+- 2026-12-26T17:31:33+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T17:08:07+00:00 warn script: draft 'अनजान नंबर' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 301 s; the spare key is 
 - 2026-12-26T17:06:30+00:00 warn script: draft 'अनजान नंबर' dropped: editor: garbled Hindi word; editor: nonsensical phrase
 - 2026-12-26T17:06:26+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (1490604425845123)
@@ -56,6 +58,4 @@ Updated 2026-12-26T17:08:08+00:00 UTC
 - 2026-12-26T15:08:07+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
 - 2026-12-26T14:58:03+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
 - 2026-12-26T14:42:09+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
-- 2026-12-26T14:12:02+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
-- 2026-12-26T14:10:33+00:00 error instagram: InvalidHeader on GET debug_token
 
