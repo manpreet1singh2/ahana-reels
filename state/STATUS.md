@@ -1,9 +1,9 @@
 # Reels Factory status
 
-Updated 2026-12-26T08:12:16+00:00 UTC
+Updated 2026-12-26T08:31:06+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-26T14:00+05:30
+- **Next slot:** 2026-12-26T15:00+05:30
 - **Published:** 62  |  **Queued:** 3  |  **Failed:** 3  |  **Checking with Instagram:** 0
 - **Stories left to post:** 10 (about 0 days at 24 a day)
 - **Story writer (Groq, Free plan):** 3 stories written so far; today 25 requests and 61942 tokens, 10 drafts held back; next plot 9; takes over when 12 bundled stories are left
@@ -33,6 +33,7 @@ Updated 2026-12-26T08:12:16+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T08:31:05+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T08:12:13+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-26T08:12:12+00:00 info story: teaser posted to Stories (17892727731485741)
 - 2026-12-26T08:11:41+00:00 info publish: published https://www.instagram.com/reel/DhZ5KADNlTR/
@@ -57,5 +58,4 @@ Updated 2026-12-26T08:12:16+00:00 UTC
 - 2026-12-26T06:32:29+00:00 warn script: draft 'दूध का फ़ोन' dropped: 92 spoken words (432 letters); needs 125 to 145 words to fit sixty seconds
 - 2026-12-26T06:32:26+00:00 info story: teaser posted to Stories (18119517574847068)
 - 2026-12-26T06:31:55+00:00 info publish: published https://www.instagram.com/reel/DhZttJSzqlg/
-- 2026-12-26T06:31:36+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 
