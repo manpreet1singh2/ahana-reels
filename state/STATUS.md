@@ -1,8 +1,8 @@
 # Reels Factory status
 
-Updated 2026-12-26T16:06:06+00:00 UTC
+Updated 2026-12-26T16:18:11+00:00 UTC
 
-- **Posting:** not posting: Instagram connection is not verified
+- **Posting:** LIVE
 - **Next slot:** 2026-12-27T08:00+05:30
 - **Published:** 66  |  **Queued:** 3  |  **Failed:** 5  |  **Checking with Instagram:** 0
 - **Stories left to post:** 12 (about 2 days at 5 a day)
@@ -33,6 +33,7 @@ Updated 2026-12-26T16:06:06+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T16:18:10+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T16:06:05+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
 - 2026-12-26T15:30:42+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
 - 2026-12-26T15:08:07+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
@@ -57,5 +58,4 @@ Updated 2026-12-26T16:06:06+00:00 UTC
 - 2026-12-26T12:07:17+00:00 error qa: duration 64.6s is outside 5-64s
 - 2026-12-26T12:02:29+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
 - 2026-12-26T11:58:41+00:00 info render: started 'दादी का आख़िरी फ़ोन'
-- 2026-12-26T11:58:41+00:00 info instagram: verified @ahana_vey
 
