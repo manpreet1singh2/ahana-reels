@@ -1,9 +1,9 @@
 # Reels Factory status
 
-Updated 2026-12-26T04:26:31+00:00 UTC
+Updated 2026-12-26T04:45:20+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-26T10:00+05:30
+- **Next slot:** 2026-12-26T11:00+05:30
 - **Published:** 58  |  **Queued:** 3  |  **Failed:** 2  |  **Checking with Instagram:** 0
 - **Stories left to post:** 11 (about 0 days at 24 a day)
 - **Story writer (Groq, Free plan):** 0 stories written so far; today 14 requests and 35804 tokens, 7 drafts held back; next plot 4; takes over when 12 bundled stories are left
@@ -33,6 +33,7 @@ Updated 2026-12-26T04:26:31+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T04:45:19+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T04:26:27+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-26T04:24:52+00:00 warn script: draft 'एक रुपया' dropped: editor: misspelled word
 - 2026-12-26T04:24:49+00:00 info story: teaser posted to Stories (17890356591512126)
@@ -57,5 +58,4 @@ Updated 2026-12-26T04:26:31+00:00 UTC
 - 2026-12-26T02:48:51+00:00 warn script: draft 'पुरानी नोट' dropped: editor: garbled phrase "सिक्का-दार नोट"; editor: unnatural wording "सावधान चलाओ"; editor: awkward/incorrect expressions (e.g., "एक म
 - 2026-12-26T02:47:12+00:00 warn script: draft 'पुरानी नोट' dropped: editor: grammar errors in line 8; editor: driver's line unrealistic; editor: ending missing or contradicts plot; editor: some dialog
 - 2026-12-26T02:47:08+00:00 info story: teaser posted to Stories (17925353142540973)
-- 2026-12-26T02:46:34+00:00 info publish: published https://www.instagram.com/reel/DhZTUnMuZ06/
 
