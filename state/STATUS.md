@@ -1,11 +1,11 @@
 # Reels Factory status
 
-Updated 2026-12-26T14:10:33+00:00 UTC
+Updated 2026-12-26T14:12:03+00:00 UTC
 
 - **Posting:** not posting: Instagram connection is not verified
 - **Next slot:** 2026-12-27T08:00+05:30
 - **Published:** 66  |  **Queued:** 3  |  **Failed:** 5  |  **Checking with Instagram:** 0
-- **Stories left to post:** 12 (about 3 days at 4 a day)
+- **Stories left to post:** 12 (about 2 days at 5 a day)
 - **Story writer (Groq, Free plan):** 5 stories written so far; today 40 requests and 102696 tokens, 17 drafts held back; next plot 14; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 64 posted
@@ -33,6 +33,7 @@ Updated 2026-12-26T14:10:33+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-26T14:12:02+00:00 error instagram: The token cannot reach a professional Instagram account named @ahana_vey
 - 2026-12-26T14:10:33+00:00 error instagram: InvalidHeader on GET debug_token
 - 2026-12-26T14:03:11+00:00 error instagram: InvalidHeader on GET debug_token
 - 2026-12-26T14:03:11+00:00 warn insights: Instagram gave no numbers for the last Reels (too new, or the metrics are not offered for them)
@@ -57,5 +58,4 @@ Updated 2026-12-26T14:10:33+00:00 UTC
 - 2026-12-26T11:38:03+00:00 warn publish: slot 2026-12-26T17:00+05:30 is due but no finished Reel is waiting
 - 2026-12-26T11:38:03+00:00 error qa: duration 67.9s is outside 5-64s
 - 2026-12-26T11:32:48+00:00 warn voice: VoxCPM2 not used for this story (TimeoutError: VoxCPM2 is too slow on this machine for the whole story); Kokoro speaks it
-- 2026-12-26T11:30:21+00:00 info render: started 'तीन बजे का अलार्म'
 
