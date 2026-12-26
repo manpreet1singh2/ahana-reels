@@ -568,7 +568,8 @@ def test_one_reel_every_hour_with_the_shipped_schedule(rig, monkeypatch):
     import yaml
     from zoneinfo import ZoneInfo
     m, cfg = rig; live(cfg)
-    cfg["schedule"] = yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"]
+    # The mechanics of an hourly schedule (the shipped one is four a day since 26 Dec 2026; this test keeps the hourly case covered).
+    cfg["schedule"] = {**yaml.safe_load((config.CODE / "config/config.yaml").read_text())["schedule"], "slots": [f"{h:02d}:00" for h in range(24)], "max_per_day": 24, "min_gap_minutes": 40, "slot_grace_minutes": 300, "starts": "2026-12-24T03:45+05:30"}
     assert len(cfg["schedule"]["slots"]) == cfg["schedule"]["max_per_day"] == 24 and cfg["schedule"]["min_gap_minutes"] < 60
     monkeypatch.delenv("FACTORY_FLEXIBLE", raising=False); monkeypatch.delenv("FACTORY_POST_NOW", raising=False)
     IST = ZoneInfo("Asia/Kolkata")

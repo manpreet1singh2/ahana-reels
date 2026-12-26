@@ -152,16 +152,16 @@ photo:                         # the photo look: photoreal stills made by ComfyU
 
 schedule:
   timezone: Asia/Kolkata
-  # One Reel every hour, day and night (the owner's choice, 24 December 2026). A run wakes a few
-  # minutes before the hour, makes the video and publishes it about eight minutes past.
-  slots: ["00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00",
-          "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"]
-  starts: "2026-12-24T03:45+05:30"   # when this schedule came into use: earlier slots are not treated as missed.
+  # Four Reels a day, at the hours when most people in India are on Instagram (the owner's choice, 26 December 2026,
+  # after one an hour gave no reach). Instagram shows each new Reel to a small group first and goes on only if they
+  # watch it to the end and send it to friends, so fewer and better Reels, at busy hours, give each its best chance.
+  # Hourly again: put the 24 hour slots back (see git history) and max_per_day 24.
+  slots: ["08:00", "13:00", "19:00", "21:00"]
+  starts: "2026-12-26T18:30+05:30"   # when this schedule came into use: earlier slots are not treated as missed.
                                # Set it to the time of the change whenever the slots are changed.
-  max_per_day: 24
+  max_per_day: 4
   min_gap_minutes: 40          # less than the hour between slots, so a post a few minutes late does not push the next one
-  slot_grace_minutes: 300      # a slot missed by up to this long is still posted, so a day that lost a few hours
-                               # catches up, one post every 40 minutes, until it is back on time
+  slot_grace_minutes: 180      # a slot missed by up to this long is still posted
   night_cutoff: "01:00"        # a slot missed the day before is not caught up after this time of night
   flexible_hours: ["05:30", "23:59"]   # GitHub Actions only: a run GitHub starts by itself may post at any time inside these hours
   engine: n8n                  # n8n | builtin (builtin needs no n8n; do not run both)
