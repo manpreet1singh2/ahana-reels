@@ -168,7 +168,7 @@ schedule:
 
 facebook:                      # the same Reels on the Facebook Page linked to the Instagram account (never a personal profile)
   enabled: true                # it only works once the token also has the permission pages_manage_posts; until then each Reel logs one line
-  backfill_per_run: 5          # Reels already on Instagram are copied to the Page, this many per run, each once
+  backfill_per_run: 15         # Reels already on Instagram are copied to the Page, this many per run, each once
 instagram:
   graph_base: https://graph.facebook.com
   upload_base: https://rupload.facebook.com
