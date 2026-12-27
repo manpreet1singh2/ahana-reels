@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-27T07:39:39+00:00 UTC
+Updated 2026-12-27T13:10:30+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-27T19:00+05:30
@@ -33,6 +33,8 @@ Updated 2026-12-27T07:39:39+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-27T13:10:30+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
+- 2026-12-27T13:10:27+00:00 info instagram: verified @ahana_vey
 - 2026-12-27T07:39:38+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
 - 2026-12-27T07:39:36+00:00 warn script: draft 'पीली रेनकोट वाली' dropped: editor: broken grammar line 4; editor: broken grammar line 6; editor: unnatural phrasing; editor: non‑Hindi word 'रेनकोट'
 - 2026-12-27T07:37:57+00:00 warn script: draft 'पीली रैनकोट वाली' dropped: editor: misspelled Hindi word; editor: ending contradicts plot
@@ -56,6 +58,4 @@ Updated 2026-12-27T07:39:39+00:00 UTC
 - 2026-12-27T02:45:52+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1490335776564582)
 - 2026-12-27T02:45:42+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1673267297871921)
 - 2026-12-27T02:45:31+00:00 info script: new story written: 'कुक्कुर की चाल' (qwen/qwen3.8-27b (Groq))
-- 2026-12-27T02:43:53+00:00 warn script: draft 'अनजान नंबर' dropped: editor: landlady uses masculine address "बेटा" to female; editor: awkward phrasing in line 9 makes meaning unclear; editor: landlady
-- 2026-12-27T02:43:48+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (1169353959403843)
 
