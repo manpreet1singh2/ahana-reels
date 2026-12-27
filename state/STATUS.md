@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-26T23:58:56+00:00 UTC
+Updated 2026-12-27T01:15:15+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-27T08:00+05:30
 - **Published:** 67  |  **Queued:** 3  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 11 (about 1 days at 20 a day)
-- **Story writer (Groq, Free plan):** 5 stories written so far; today 48 requests and 120726 tokens, 21 drafts held back; next plot 15; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 5 stories written so far; today 0 requests and 0 tokens, 0 drafts held back; next plot 15; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 65 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,10 @@ Updated 2026-12-26T23:58:56+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-27T01:15:14+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1793915585031329)
+- 2026-12-27T01:15:06+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1443745534257013)
+- 2026-12-27T01:14:58+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1770158338112649)
+- 2026-12-27T01:14:47+00:00 info instagram: verified @ahana_vey
 - 2026-12-26T23:58:55+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2385245635642920)
 - 2026-12-26T23:58:48+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1562858995782226)
 - 2026-12-26T23:58:41+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1729314815477019)
@@ -54,8 +58,4 @@ Updated 2026-12-26T23:58:56+00:00 UTC
 - 2026-12-26T17:49:07+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1643277097122059)
 - 2026-12-26T17:48:58+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1029234989746649)
 - 2026-12-26T17:48:52+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1876827143524140)
-- 2026-12-26T17:48:44+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1683030143569901)
-- 2026-12-26T17:48:37+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1969345463861113)
-- 2026-12-26T17:48:28+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (4626060974387890)
-- 2026-12-26T17:48:20+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2209735172913152)
 
