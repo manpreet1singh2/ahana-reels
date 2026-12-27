@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-27T22:03:11+00:00 UTC
+Updated 2026-12-27T23:19:28+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-28T08:00+05:30
@@ -33,6 +33,10 @@ Updated 2026-12-27T22:03:11+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-27T23:19:27+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2313817886213617)
+- 2026-12-27T23:19:19+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1217096787464587)
+- 2026-12-27T23:19:11+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1540350047999861)
+- 2026-12-27T23:18:59+00:00 info instagram: verified @ahana_vey
 - 2026-12-27T22:03:10+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1798178447946882)
 - 2026-12-27T22:02:57+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2265195147397018)
 - 2026-12-27T22:02:44+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (3332325403617467)
@@ -54,8 +58,4 @@ Updated 2026-12-27T22:03:11+00:00 UTC
 - 2026-12-27T16:06:55+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
 - 2026-12-27T16:06:51+00:00 warn script: draft 'पाँच नंबर की आवाज़' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 71 s; the spare 
 - 2026-12-27T16:06:49+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
-- 2026-12-27T15:58:59+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-27T15:53:14+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-27T15:52:40+00:00 info instagram: 8 of 100 API posts used in the last 24 hours
-- 2026-12-27T15:52:39+00:00 info qa: passed
 
