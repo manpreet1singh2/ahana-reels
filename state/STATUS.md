@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-27T15:07:59+00:00 UTC
+Updated 2026-12-27T15:23:50+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-27T21:17+05:30
@@ -33,6 +33,8 @@ Updated 2026-12-27T15:07:59+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-27T15:23:50+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
+- 2026-12-27T15:23:47+00:00 info instagram: verified @ahana_vey
 - 2026-12-27T15:07:59+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
 - 2026-12-27T15:07:56+00:00 warn facebook: not put on the Facebook Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community from 
 - 2026-12-27T15:07:55+00:00 info story: teaser posted to Stories (18126093871941638)
@@ -56,6 +58,4 @@ Updated 2026-12-27T15:07:59+00:00 UTC
 - 2026-12-27T13:50:51+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
 - 2026-12-27T13:50:47+00:00 info script: new story written: 'बेजवाब चिट्ठियाँ' (qwen/qwen3.8-27b (Groq))
 - 2026-12-27T13:49:09+00:00 warn script: draft 'उसी अक्षर में' dropped: 78 spoken words; a story needs 90 to 330
-- 2026-12-27T13:49:07+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
-- 2026-12-27T13:41:18+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
 
