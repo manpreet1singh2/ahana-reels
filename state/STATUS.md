@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-27T13:10:30+00:00 UTC
+Updated 2026-12-27T13:50:51+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-27T19:00+05:30
+- **Next slot:** 2026-12-27T19:20+05:30
 - **Published:** 69  |  **Queued:** 3  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 10 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 6 stories written so far; today 8 requests and 21256 tokens, 3 drafts held back; next plot 18; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 7 stories written so far; today 11 requests and 29841 tokens, 4 drafts held back; next plot 19; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 67 posted
 - **Paid expenditure:** Rs 0
@@ -15,11 +15,12 @@ Updated 2026-12-27T13:10:30+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| बेजवाब चिट्ठियाँ | scripted |  |  |
+| बारहवाँ बस्ता | publishing |  |  |
 | पहली मंज़िल का किराएदार | scripted |  |  |
 | चौदहवीं चाबी | published | 2026-12-27T07:37:19+00:00 | https://www.instagram.com/reel/DhcZ_Tzo8xF/ |
 | कुक्कुर की चाल | scripted |  |  |
 | बारिश वाला मेहमान | published | 2026-12-27T02:42:44+00:00 | https://www.instagram.com/reel/Dhb3rvctcwu/ |
-| बारहवाँ बस्ता | scripted |  |  |
 | दादी की ड्यूटी | published | 2026-12-26T17:05:45+00:00 | https://www.instagram.com/reel/Dha2PiopJmC/ |
 | सीसीटीवी का तीसरा आदमी | rejected |  | duration 64.9s is outside 5-64s |
 | सात बजकर पंद्रह | published | 2026-12-26T12:35:47+00:00 | https://www.instagram.com/reel/DhaWxsdyMbK/ |
@@ -29,10 +30,19 @@ Updated 2026-12-27T13:10:30+00:00 UTC
 | सहाब की किताब | published | 2026-12-26T09:51:43+00:00 | https://www.instagram.com/reel/DhaEjyNuXTQ/ |
 | उधार की सवारी | published | 2026-12-26T09:00:45+00:00 | https://www.instagram.com/reel/DhZ-J8HgiEL/ |
 | माँ की दवा | published | 2026-12-26T08:11:41+00:00 | https://www.instagram.com/reel/DhZ5KADNlTR/ |
-| तीसरी रात की चाय | published | 2026-12-26T07:20:21+00:00 | https://www.instagram.com/reel/DhZzPK8vWlD/ |
 
 ## Recent activity
 
+- 2026-12-27T13:50:51+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
+- 2026-12-27T13:50:47+00:00 info script: new story written: 'बेजवाब चिट्ठियाँ' (qwen/qwen3.8-27b (Groq))
+- 2026-12-27T13:49:09+00:00 warn script: draft 'उसी अक्षर में' dropped: 78 spoken words; a story needs 90 to 330
+- 2026-12-27T13:49:07+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-27T13:41:18+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-27T13:35:34+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-27T13:35:00+00:00 info instagram: 6 of 100 API posts used in the last 24 hours
+- 2026-12-27T13:34:59+00:00 info qa: passed
+- 2026-12-27T13:30:21+00:00 info render: started 'बारहवाँ बस्ता'
+- 2026-12-27T13:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-27T13:10:30+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
 - 2026-12-27T13:10:27+00:00 info instagram: verified @ahana_vey
 - 2026-12-27T07:39:38+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
@@ -48,14 +58,4 @@ Updated 2026-12-27T13:10:30+00:00 UTC
 - 2026-12-27T07:30:20+00:00 info instagram: verified @ahana_vey
 - 2026-12-27T07:10:31+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
 - 2026-12-27T07:10:27+00:00 info instagram: verified @ahana_vey
-- 2026-12-27T06:34:52+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
-- 2026-12-27T06:34:49+00:00 info instagram: verified @ahana_vey
-- 2026-12-27T05:18:49+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
-- 2026-12-27T05:18:46+00:00 info instagram: verified @ahana_vey
-- 2026-12-27T04:02:17+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
-- 2026-12-27T04:02:15+00:00 info instagram: verified @ahana_vey
-- 2026-12-27T02:46:00+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1896805257994042)
-- 2026-12-27T02:45:52+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1490335776564582)
-- 2026-12-27T02:45:42+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1673267297871921)
-- 2026-12-27T02:45:31+00:00 info script: new story written: 'कुक्कुर की चाल' (qwen/qwen3.8-27b (Groq))
 
