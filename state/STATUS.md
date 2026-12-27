@@ -1,9 +1,9 @@
 # Reels Factory status
 
-Updated 2026-12-27T13:50:51+00:00 UTC
+Updated 2026-12-27T14:55:05+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-27T19:20+05:30
+- **Next slot:** 2026-12-27T20:25+05:30
 - **Published:** 69  |  **Queued:** 3  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 10 (about 0 days at 20 a day)
 - **Story writer (Groq, Free plan):** 7 stories written so far; today 11 requests and 29841 tokens, 4 drafts held back; next plot 19; takes over when 12 bundled stories are left
@@ -15,8 +15,8 @@ Updated 2026-12-27T13:50:51+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
-| बेजवाब चिट्ठियाँ | scripted |  |  |
 | बारहवाँ बस्ता | publishing |  |  |
+| बेजवाब चिट्ठियाँ | scripted |  |  |
 | पहली मंज़िल का किराएदार | scripted |  |  |
 | चौदहवीं चाबी | published | 2026-12-27T07:37:19+00:00 | https://www.instagram.com/reel/DhcZ_Tzo8xF/ |
 | कुक्कुर की चाल | scripted |  |  |
@@ -33,6 +33,15 @@ Updated 2026-12-27T13:50:51+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-27T14:55:05+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
+- 2026-12-27T14:55:02+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-27T14:47:16+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-27T14:41:37+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-27T14:41:05+00:00 info instagram: 6 of 100 API posts used in the last 24 hours
+- 2026-12-27T14:41:04+00:00 info qa: passed
+- 2026-12-27T14:36:19+00:00 info render: started 'बारहवाँ बस्ता'
+- 2026-12-27T14:36:19+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
+- 2026-12-27T14:33:36+00:00 info instagram: verified @ahana_vey
 - 2026-12-27T13:50:51+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
 - 2026-12-27T13:50:47+00:00 info script: new story written: 'बेजवाब चिट्ठियाँ' (qwen/qwen3.8-27b (Groq))
 - 2026-12-27T13:49:09+00:00 warn script: draft 'उसी अक्षर में' dropped: 78 spoken words; a story needs 90 to 330
@@ -49,13 +58,4 @@ Updated 2026-12-27T13:50:51+00:00 UTC
 - 2026-12-27T07:39:36+00:00 warn script: draft 'पीली रेनकोट वाली' dropped: editor: broken grammar line 4; editor: broken grammar line 6; editor: unnatural phrasing; editor: non‑Hindi word 'रेनकोट'
 - 2026-12-27T07:37:57+00:00 warn script: draft 'पीली रैनकोट वाली' dropped: editor: misspelled Hindi word; editor: ending contradicts plot
 - 2026-12-27T07:37:54+00:00 warn facebook: not put on the Facebook Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community from 
-- 2026-12-27T07:37:52+00:00 info story: teaser posted to Stories (17910751905355896)
-- 2026-12-27T07:37:19+00:00 info publish: published https://www.instagram.com/reel/DhcZ_Tzo8xF/
-- 2026-12-27T07:37:03+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-27T07:36:28+00:00 info instagram: 14 of 100 API posts used in the last 24 hours
-- 2026-12-27T07:36:27+00:00 info qa: passed
-- 2026-12-27T07:30:20+00:00 info render: started 'चौदहवीं चाबी'
-- 2026-12-27T07:30:20+00:00 info instagram: verified @ahana_vey
-- 2026-12-27T07:10:31+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
-- 2026-12-27T07:10:27+00:00 info instagram: verified @ahana_vey
 
