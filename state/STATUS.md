@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-28T01:52:08+00:00 UTC
+Updated 2026-12-28T02:08:06+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-28T08:00+05:30
@@ -33,6 +33,8 @@ Updated 2026-12-28T01:52:08+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-28T02:08:05+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1608400504662476)
+- 2026-12-28T02:07:52+00:00 info instagram: verified @ahana_vey
 - 2026-12-28T01:52:07+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2398917407508796)
 - 2026-12-28T01:52:00+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1967253277774700)
 - 2026-12-28T01:51:51+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2106925143318836)
@@ -56,6 +58,4 @@ Updated 2026-12-28T01:52:08+00:00 UTC
 - 2026-12-27T16:31:35+00:00 warn facebook: older Reel not copied to the Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community 
 - 2026-12-27T16:31:33+00:00 warn facebook: not put on the Facebook Page: We limit how often you can post, comment or do other things in a given amount of time in order to help protect the community from 
 - 2026-12-27T16:31:32+00:00 info story: teaser posted to Stories (18005086716051700)
-- 2026-12-27T16:31:02+00:00 info publish: published https://www.instagram.com/reel/DhdXE0YNXV0/
-- 2026-12-27T16:30:49+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 
