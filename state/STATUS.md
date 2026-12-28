@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-28T21:11:16+00:00 UTC
+Updated 2026-12-28T22:28:47+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-29T08:00+05:30
 - **Published:** 75  |  **Queued:** 2  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 6 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 8 stories written so far; today 18 requests and 50500 tokens, 10 drafts held back; next plot 25; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 8 stories written so far; today 20 requests and 57714 tokens, 12 drafts held back; next plot 26; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 73 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,10 @@ Updated 2026-12-28T21:11:16+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-28T22:28:46+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-28T22:28:46+00:00 warn script: draft 'दादा की कुर्सी' dropped: 67 spoken words; a story needs 90 to 330
+- 2026-12-28T22:27:09+00:00 warn script: draft 'दादाजी की कुर्सी' dropped: 78 spoken words; a story needs 90 to 330
+- 2026-12-28T22:27:06+00:00 info instagram: verified @ahana_vey
 - 2026-12-28T21:11:16+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-28T21:11:16+00:00 warn script: draft 'पुरानी सिक्का' dropped: editor: garbled Hindi line; editor: awkward phrasing
 - 2026-12-28T21:09:34+00:00 warn script: draft 'वही पुरानी सिक्का' dropped: a spoken line is not in Devanagari
@@ -54,8 +58,4 @@ Updated 2026-12-28T21:11:16+00:00 UTC
 - 2026-12-28T15:30:01+00:00 info instagram: verified @ahana_vey
 - 2026-12-28T15:13:50+00:00 info instagram: verified @ahana_vey
 - 2026-12-28T14:58:00+00:00 info instagram: verified @ahana_vey
-- 2026-12-28T13:42:13+00:00 warn script: draft 'उधार का भोजन' dropped: editor: non-Hindi word "कश्ती" used; editor: incorrect word "शर्तदार"; editor: gender agreement error in doctor line; editor: uncl
-- 2026-12-28T13:40:35+00:00 warn script: draft 'खाली थाली' dropped: editor: missing student detail; editor: unclear speaker line; editor: ending not fully resolved
-- 2026-12-28T13:40:30+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (2471136850302470)
-- 2026-12-28T13:40:16+00:00 info story: teaser posted to Stories (18121574528025405)
 
