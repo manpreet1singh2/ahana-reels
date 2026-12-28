@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-28T15:38:13+00:00 UTC
+Updated 2026-12-28T17:47:55+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-29T08:00+05:30
 - **Published:** 75  |  **Queued:** 2  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 6 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 8 stories written so far; today 11 requests and 32069 tokens, 6 drafts held back; next plot 23; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 8 stories written so far; today 14 requests and 41449 tokens, 8 drafts held back; next plot 24; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 73 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,10 @@ Updated 2026-12-28T15:38:13+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-28T17:47:54+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-28T17:47:54+00:00 warn script: draft 'खाली कॉपी' dropped: the first and the last scene each need their short on-screen words
+- 2026-12-28T17:46:17+00:00 warn script: draft 'फ़्री कॉपी' dropped: editor: grammar errors; editor: spelling mistakes; editor: unclear speaker line
+- 2026-12-28T17:46:12+00:00 info instagram: verified @ahana_vey
 - 2026-12-28T15:38:12+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-28T15:38:12+00:00 warn script: draft 'बारहवाँ बिस्तर' dropped: a spoken line is not in Devanagari; needs two characters who both speak
 - 2026-12-28T15:36:35+00:00 warn script: draft 'बेड ट्वेल्व की लड़की' dropped: editor: missing ending; editor: speaker confusion; editor: plot inconsistency
@@ -54,8 +58,4 @@ Updated 2026-12-28T15:38:13+00:00 UTC
 - 2026-12-28T13:34:15+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-28T13:33:37+00:00 info instagram: 8 of 100 API posts used in the last 24 hours
 - 2026-12-28T13:33:37+00:00 info qa: passed
-- 2026-12-28T13:30:20+00:00 info render: started 'बारहवाँ बस्ता'
-- 2026-12-28T13:30:20+00:00 info instagram: verified @ahana_vey
-- 2026-12-28T13:07:53+00:00 info instagram: verified @ahana_vey
-- 2026-12-28T08:04:39+00:00 info instagram: verified @ahana_vey
 
