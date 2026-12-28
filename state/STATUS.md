@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-28T00:35:44+00:00 UTC
+Updated 2026-12-28T01:52:08+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-28T08:00+05:30
@@ -33,6 +33,10 @@ Updated 2026-12-28T00:35:44+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-28T01:52:07+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2398917407508796)
+- 2026-12-28T01:52:00+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1967253277774700)
+- 2026-12-28T01:51:51+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2106925143318836)
+- 2026-12-28T01:51:42+00:00 info instagram: verified @ahana_vey
 - 2026-12-28T00:35:43+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1863448781559080)
 - 2026-12-28T00:35:34+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (1553770456850353)
 - 2026-12-28T00:35:26+00:00 info facebook: older Reel copied to the Facebook Page 'Ahana Vey' (2539888526541451)
@@ -54,8 +58,4 @@ Updated 2026-12-28T00:35:44+00:00 UTC
 - 2026-12-27T16:31:32+00:00 info story: teaser posted to Stories (18005086716051700)
 - 2026-12-27T16:31:02+00:00 info publish: published https://www.instagram.com/reel/DhdXE0YNXV0/
 - 2026-12-27T16:30:49+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-27T16:30:16+00:00 info instagram: 8 of 100 API posts used in the last 24 hours
-- 2026-12-27T16:30:15+00:00 info qa: passed
-- 2026-12-27T16:25:22+00:00 info render: started 'पहली मंज़िल का किराएदार'
-- 2026-12-27T16:25:22+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
 
