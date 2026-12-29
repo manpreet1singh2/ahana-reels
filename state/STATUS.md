@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-29T15:32:26+00:00 UTC
+Updated 2026-12-29T15:48:30+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-29T21:02+05:30
+- **Next slot:** 2026-12-29T21:18+05:30
 - **Published:** 78  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 9 stories written so far; today 33 requests and 78016 tokens, 15 drafts held back; next plot 34; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 9 stories written so far; today 36 requests and 83516 tokens, 16 drafts held back; next plot 34; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 76 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,13 @@ Updated 2026-12-29T15:32:26+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-29T15:48:29+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T15:48:29+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
+- 2026-12-29T15:46:54+00:00 warn script: draft 'बेबी मॉनिटर' dropped: editor: Hindi grammar errors; editor: Ending unclear/missing old‑lady detail; editor: Line 10 confusing and contradicts plot; edito
+- 2026-12-29T15:46:50+00:00 warn publish: slot 2026-12-29T21:00+05:30 is due but no finished Reel is waiting
+- 2026-12-29T15:46:50+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
+- 2026-12-29T15:46:50+00:00 info research: 1 new topics
+- 2026-12-29T15:46:48+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T15:32:25+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T15:32:25+00:00 warn script: draft 'मेरे ही नंबर' dropped: editor: garbled time phrase in line 1; editor: father speaks in a missed‑call scenario; editor: line 1 unclear timing; editor: unr
 - 2026-12-29T15:30:46+00:00 warn script: draft 'अपना ही नंबर' dropped: 166 spoken words (739 letters); needs 85 to 160 words (about 125 to 145 is best) to fit sixty seconds; the last line is too long t
@@ -51,11 +58,4 @@ Updated 2026-12-29T15:32:26+00:00 UTC
 - 2026-12-29T13:34:56+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T13:34:56+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-29T13:34:56+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (2597780817370279)
-- 2026-12-29T13:34:45+00:00 info story: teaser posted to Stories (17985160338189668)
-- 2026-12-29T13:34:08+00:00 info publish: published https://www.instagram.com/reel/DhiMaWeBRxu/
-- 2026-12-29T13:33:17+00:00 info instagram: 8 of 100 API posts used in the last 24 hours
-- 2026-12-29T13:33:16+00:00 info qa: passed
-- 2026-12-29T13:30:20+00:00 info render: started 'दादा की डायरी'
-- 2026-12-29T13:30:20+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T13:09:37+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 
