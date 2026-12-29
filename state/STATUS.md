@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-29T05:15:54+00:00 UTC
+Updated 2026-12-29T06:33:31+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-29T13:00+05:30
-- **Published:** 76  |  **Queued:** 1  |  **Failed:** 6  |  **Checking with Instagram:** 0
-- **Stories left to post:** 5 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 8 stories written so far; today 9 requests and 19594 tokens, 4 drafts held back; next plot 29; takes over when 12 bundled stories are left
+- **Published:** 76  |  **Queued:** 2  |  **Failed:** 6  |  **Checking with Instagram:** 0
+- **Stories left to post:** 6 (about 0 days at 20 a day)
+- **Story writer (Groq, Free plan):** 9 stories written so far; today 13 requests and 30089 tokens, 5 drafts held back; next plot 30; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 74 posted
 - **Paid expenditure:** Rs 0
@@ -15,6 +15,7 @@ Updated 2026-12-29T05:15:54+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| दादा की डायरी | scripted |  |  |
 | नदी किनारे की चिट्ठी | published | 2026-12-29T02:41:30+00:00 | https://www.instagram.com/reel/DhhBGAvCURN/ |
 | खाली बिस्तर | published | 2026-12-28T15:35:47+00:00 | https://www.instagram.com/reel/Dhf1iZpvOLm/ |
 | आख़िरी कॉल | scripted |  |  |
@@ -29,10 +30,13 @@ Updated 2026-12-29T05:15:54+00:00 UTC
 | सीसीटीवी का तीसरा आदमी | rejected |  | duration 64.9s is outside 5-64s |
 | सात बजकर पंद्रह | published | 2026-12-26T12:35:47+00:00 | https://www.instagram.com/reel/DhaWxsdyMbK/ |
 | दादी का आख़िरी फ़ोन | rejected |  | duration 64.6s is outside 5-64s |
-| तीन बजे का अलार्म | rejected |  | duration 67.9s is outside 5-64s |
 
 ## Recent activity
 
+- 2026-12-29T06:33:30+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T06:33:30+00:00 warn script: draft 'दूसरा थाली' dropped: editor: misspelled Hindi word
+- 2026-12-29T06:31:50+00:00 info script: new story written: 'दादा की डायरी' (qwen/qwen3.8-27b (Groq))
+- 2026-12-29T06:31:46+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T05:15:53+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T05:15:53+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-29T05:15:53+00:00 info instagram: verified @ahana_vey
@@ -54,8 +58,4 @@ Updated 2026-12-29T05:15:54+00:00 UTC
 - 2026-12-29T01:02:40+00:00 warn script: draft 'सहायक की सीट' dropped: editor: missing final question about time; editor: ending incomplete
 - 2026-12-29T01:01:01+00:00 warn script: draft 'सहायक का कॉलम' dropped: editor: Wrong speaker on line 10; editor: Ending does not match plot
 - 2026-12-29T01:00:58+00:00 info instagram: verified @ahana_vey
-- 2026-12-28T23:44:37+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-28T23:44:37+00:00 warn script: draft 'सहायक की क़िस्मत' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 185 s; the spare k
-- 2026-12-28T23:44:34+00:00 info instagram: verified @ahana_vey
-- 2026-12-28T23:24:04+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 
