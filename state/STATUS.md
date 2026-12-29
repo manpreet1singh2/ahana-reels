@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-29T07:38:41+00:00 UTC
+Updated 2026-12-29T08:19:34+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-29T19:00+05:30
 - **Published:** 77  |  **Queued:** 1  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 5 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 9 stories written so far; today 17 requests and 41045 tokens, 7 drafts held back; next plot 31; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 9 stories written so far; today 19 requests and 44719 tokens, 8 drafts held back; next plot 31; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 75 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,9 @@ Updated 2026-12-29T07:38:41+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-29T08:19:33+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T08:19:33+00:00 warn script: draft 'उधार की चाय' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 145 s; the spare key is
+- 2026-12-29T08:19:31+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T07:38:40+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T07:38:40+00:00 warn script: draft 'ट्रक वाला चाय' dropped: editor: Line 1 is nonsensical or garbled; editor: Line 6 is unclear/grammatically odd; editor: Character naming/confusion between
 - 2026-12-29T07:37:00+00:00 warn script: draft 'दूसरा प्लेट' dropped: editor: Line 5 has broken grammar; editor: Unclear phrasing
@@ -55,7 +58,4 @@ Updated 2026-12-29T07:38:41+00:00 UTC
 - 2026-12-29T03:59:59+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T02:44:02+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T02:44:01+00:00 warn script: draft 'तीसरा ड्राइवर' dropped: 78 spoken words; a story needs 90 to 330
-- 2026-12-29T02:42:24+00:00 warn script: draft 'तीसरी सवारी' dropped: editor: plot mismatch: drop request missing; editor: ending contradicts plot; editor: mother's reaction not shown; editor: driver d
-- 2026-12-29T02:42:19+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (29259891563712959)
-- 2026-12-29T02:42:05+00:00 info story: teaser posted to Stories (18131506771912343)
 
