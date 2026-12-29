@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-29T16:53:11+00:00 UTC
+Updated 2026-12-29T18:09:24+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-29T22:23+05:30
+- **Next slot:** 2026-12-29T23:39+05:30
 - **Published:** 78  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 9 stories written so far; today 41 requests and 92978 tokens, 18 drafts held back; next plot 35; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 9 stories written so far; today 42 requests and 92978 tokens, 18 drafts held back; next plot 35; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 76 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,12 @@ Updated 2026-12-29T16:53:11+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-29T18:09:24+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T18:09:24+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
+- 2026-12-29T18:09:23+00:00 warn publish: slot 2026-12-29T21:00+05:30 is due but no finished Reel is waiting
+- 2026-12-29T18:09:23+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
+- 2026-12-29T18:09:23+00:00 info research: 0 new topics
+- 2026-12-29T18:09:20+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T16:53:10+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T16:53:10+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-29T16:53:10+00:00 warn publish: slot 2026-12-29T21:00+05:30 is due but no finished Reel is waiting
@@ -52,10 +58,4 @@ Updated 2026-12-29T16:53:11+00:00 UTC
 - 2026-12-29T15:49:25+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
 - 2026-12-29T15:49:25+00:00 info research: 0 new topics
 - 2026-12-29T15:49:24+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T15:48:29+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T15:48:29+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
-- 2026-12-29T15:46:54+00:00 warn script: draft 'बेबी मॉनिटर' dropped: editor: Hindi grammar errors; editor: Ending unclear/missing old‑lady detail; editor: Line 10 confusing and contradicts plot; edito
-- 2026-12-29T15:46:50+00:00 warn publish: slot 2026-12-29T21:00+05:30 is due but no finished Reel is waiting
-- 2026-12-29T15:46:50+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
-- 2026-12-29T15:46:50+00:00 info research: 1 new topics
 
