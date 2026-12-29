@@ -1,22 +1,22 @@
 # Reels Factory status
 
-Updated 2026-12-29T13:09:39+00:00 UTC
+Updated 2026-12-29T13:34:56+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-29T19:00+05:30
-- **Published:** 77  |  **Queued:** 1  |  **Failed:** 6  |  **Checking with Instagram:** 0
-- **Stories left to post:** 5 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 9 stories written so far; today 21 requests and 48460 tokens, 9 drafts held back; next plot 31; takes over when 12 bundled stories are left
+- **Next slot:** 2026-12-29T21:00+05:30
+- **Published:** 78  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
+- **Stories left to post:** 4 (about 0 days at 20 a day)
+- **Story writer (Groq, Free plan):** 9 stories written so far; today 22 requests and 48460 tokens, 9 drafts held back; next plot 31; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
-- **Story teasers:** 75 posted
+- **Story teasers:** 76 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| दादा की डायरी | published | 2026-12-29T13:34:08+00:00 | https://www.instagram.com/reel/DhiMaWeBRxu/ |
 | आख़िरी कॉल | published | 2026-12-29T07:36:20+00:00 | https://www.instagram.com/reel/Dhhje9wO2af/ |
-| दादा की डायरी | scripted |  |  |
 | नदी किनारे की चिट्ठी | published | 2026-12-29T02:41:30+00:00 | https://www.instagram.com/reel/DhhBGAvCURN/ |
 | खाली बिस्तर | published | 2026-12-28T15:35:47+00:00 | https://www.instagram.com/reel/Dhf1iZpvOLm/ |
 | बारहवाँ बस्ता | published | 2026-12-28T13:39:41+00:00 | https://www.instagram.com/reel/Dhfnqd5KwNS/ |
@@ -33,6 +33,15 @@ Updated 2026-12-29T13:09:39+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-29T13:34:56+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T13:34:56+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
+- 2026-12-29T13:34:56+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (2597780817370279)
+- 2026-12-29T13:34:45+00:00 info story: teaser posted to Stories (17985160338189668)
+- 2026-12-29T13:34:08+00:00 info publish: published https://www.instagram.com/reel/DhiMaWeBRxu/
+- 2026-12-29T13:33:17+00:00 info instagram: 8 of 100 API posts used in the last 24 hours
+- 2026-12-29T13:33:16+00:00 info qa: passed
+- 2026-12-29T13:30:20+00:00 info render: started 'दादा की डायरी'
+- 2026-12-29T13:30:20+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T13:09:37+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T13:09:37+00:00 warn script: draft 'चाय की किताब' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key i
 - 2026-12-29T13:09:34+00:00 info instagram: verified @ahana_vey
@@ -49,13 +58,4 @@ Updated 2026-12-29T13:09:39+00:00 UTC
 - 2026-12-29T07:35:39+00:00 info qa: passed
 - 2026-12-29T07:30:21+00:00 info render: started 'आख़िरी कॉल'
 - 2026-12-29T07:30:21+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T06:33:30+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T06:33:30+00:00 warn script: draft 'दूसरा थाली' dropped: editor: misspelled Hindi word
-- 2026-12-29T06:31:50+00:00 info script: new story written: 'दादा की डायरी' (qwen/qwen3.8-27b (Groq))
-- 2026-12-29T06:31:46+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T05:15:53+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T05:15:53+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
-- 2026-12-29T05:15:53+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T03:59:59+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T03:59:59+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 
