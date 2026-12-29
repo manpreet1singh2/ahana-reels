@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-29T15:10:07+00:00 UTC
+Updated 2026-12-29T15:32:26+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-29T21:00+05:30
+- **Next slot:** 2026-12-29T21:02+05:30
 - **Published:** 78  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 9 stories written so far; today 30 requests and 69052 tokens, 13 drafts held back; next plot 33; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 9 stories written so far; today 33 requests and 78016 tokens, 15 drafts held back; next plot 34; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 76 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,13 @@ Updated 2026-12-29T15:10:07+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-29T15:32:25+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T15:32:25+00:00 warn script: draft 'मेरे ही नंबर' dropped: editor: garbled time phrase in line 1; editor: father speaks in a missed‑call scenario; editor: line 1 unclear timing; editor: unr
+- 2026-12-29T15:30:46+00:00 warn script: draft 'अपना ही नंबर' dropped: 166 spoken words (739 letters); needs 85 to 160 words (about 125 to 145 is best) to fit sixty seconds; the last line is too long t
+- 2026-12-29T15:30:43+00:00 warn publish: slot 2026-12-29T21:00+05:30 is due but no finished Reel is waiting
+- 2026-12-29T15:30:43+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
+- 2026-12-29T15:30:43+00:00 info research: 9 new topics
+- 2026-12-29T15:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T15:10:06+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T15:10:06+00:00 warn script: draft 'मैं का कॉल' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key is 
 - 2026-12-29T15:08:28+00:00 warn script: draft 'गली का मोड़' dropped: editor: awkward grammar; editor: unclear ending with watchman; editor: confusing phrase; editor: odd wording
@@ -51,11 +58,4 @@ Updated 2026-12-29T15:10:07+00:00 UTC
 - 2026-12-29T13:30:20+00:00 info render: started 'दादा की डायरी'
 - 2026-12-29T13:30:20+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T13:09:37+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T13:09:37+00:00 warn script: draft 'चाय की किताब' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key i
-- 2026-12-29T13:09:34+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T08:19:33+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T08:19:33+00:00 warn script: draft 'उधार की चाय' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 145 s; the spare key is
-- 2026-12-29T08:19:31+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T07:38:40+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T07:38:40+00:00 warn script: draft 'ट्रक वाला चाय' dropped: editor: Line 1 is nonsensical or garbled; editor: Line 6 is unclear/grammatically odd; editor: Character naming/confusion between
 
