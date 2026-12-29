@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-28T23:44:37+00:00 UTC
+Updated 2026-12-29T01:02:40+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-29T08:00+05:30
 - **Published:** 75  |  **Queued:** 2  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 6 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 8 stories written so far; today 26 requests and 72003 tokens, 15 drafts held back; next plot 27; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 8 stories written so far; today 4 requests and 10518 tokens, 2 drafts held back; next plot 28; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 73 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,10 @@ Updated 2026-12-28T23:44:37+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-29T01:02:40+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T01:02:40+00:00 warn script: draft 'सहायक की सीट' dropped: editor: missing final question about time; editor: ending incomplete
+- 2026-12-29T01:01:01+00:00 warn script: draft 'सहायक का कॉलम' dropped: editor: Wrong speaker on line 10; editor: Ending does not match plot
+- 2026-12-29T01:00:58+00:00 info instagram: verified @ahana_vey
 - 2026-12-28T23:44:37+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-28T23:44:37+00:00 warn script: draft 'सहायक की क़िस्मत' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 185 s; the spare k
 - 2026-12-28T23:44:34+00:00 info instagram: verified @ahana_vey
@@ -54,8 +58,4 @@ Updated 2026-12-28T23:44:37+00:00 UTC
 - 2026-12-28T17:46:12+00:00 info instagram: verified @ahana_vey
 - 2026-12-28T15:38:12+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-28T15:38:12+00:00 warn script: draft 'बारहवाँ बिस्तर' dropped: a spoken line is not in Devanagari; needs two characters who both speak
-- 2026-12-28T15:36:35+00:00 warn script: draft 'बेड ट्वेल्व की लड़की' dropped: editor: missing ending; editor: speaker confusion; editor: plot inconsistency
-- 2026-12-28T15:36:31+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (1034978296337667)
-- 2026-12-28T15:36:20+00:00 info story: teaser posted to Stories (18226001371342753)
-- 2026-12-28T15:35:47+00:00 info publish: published https://www.instagram.com/reel/Dhf1iZpvOLm/
 
