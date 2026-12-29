@@ -1,24 +1,24 @@
 # Reels Factory status
 
-Updated 2026-12-29T06:33:31+00:00 UTC
+Updated 2026-12-29T07:38:41+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-29T13:00+05:30
-- **Published:** 76  |  **Queued:** 2  |  **Failed:** 6  |  **Checking with Instagram:** 0
-- **Stories left to post:** 6 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 9 stories written so far; today 13 requests and 30089 tokens, 5 drafts held back; next plot 30; takes over when 12 bundled stories are left
+- **Next slot:** 2026-12-29T19:00+05:30
+- **Published:** 77  |  **Queued:** 1  |  **Failed:** 6  |  **Checking with Instagram:** 0
+- **Stories left to post:** 5 (about 0 days at 20 a day)
+- **Story writer (Groq, Free plan):** 9 stories written so far; today 17 requests and 41045 tokens, 7 drafts held back; next plot 31; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
-- **Story teasers:** 74 posted
+- **Story teasers:** 75 posted
 - **Paid expenditure:** Rs 0
 
 ## Reels
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| आख़िरी कॉल | published | 2026-12-29T07:36:20+00:00 | https://www.instagram.com/reel/Dhhje9wO2af/ |
 | दादा की डायरी | scripted |  |  |
 | नदी किनारे की चिट्ठी | published | 2026-12-29T02:41:30+00:00 | https://www.instagram.com/reel/DhhBGAvCURN/ |
 | खाली बिस्तर | published | 2026-12-28T15:35:47+00:00 | https://www.instagram.com/reel/Dhf1iZpvOLm/ |
-| आख़िरी कॉल | scripted |  |  |
 | बारहवाँ बस्ता | published | 2026-12-28T13:39:41+00:00 | https://www.instagram.com/reel/Dhfnqd5KwNS/ |
 | ग्यारह नंबर की सीट | published | 2026-12-28T07:34:46+00:00 | https://www.instagram.com/reel/Dhe-fdDhPdk/ |
 | बेजवाब चिट्ठियाँ | published | 2026-12-28T02:39:43+00:00 | https://www.instagram.com/reel/DhecI5UhTwR/ |
@@ -33,6 +33,16 @@ Updated 2026-12-29T06:33:31+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-29T07:38:40+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T07:38:40+00:00 warn script: draft 'ट्रक वाला चाय' dropped: editor: Line 1 is nonsensical or garbled; editor: Line 6 is unclear/grammatically odd; editor: Character naming/confusion between
+- 2026-12-29T07:37:00+00:00 warn script: draft 'दूसरा प्लेट' dropped: editor: Line 5 has broken grammar; editor: Unclear phrasing
+- 2026-12-29T07:36:57+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (1650320426897624)
+- 2026-12-29T07:36:49+00:00 info story: teaser posted to Stories (18348323374276366)
+- 2026-12-29T07:36:20+00:00 info publish: published https://www.instagram.com/reel/Dhhje9wO2af/
+- 2026-12-29T07:35:40+00:00 info instagram: 6 of 100 API posts used in the last 24 hours
+- 2026-12-29T07:35:39+00:00 info qa: passed
+- 2026-12-29T07:30:21+00:00 info render: started 'आख़िरी कॉल'
+- 2026-12-29T07:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T06:33:30+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T06:33:30+00:00 warn script: draft 'दूसरा थाली' dropped: editor: misspelled Hindi word
 - 2026-12-29T06:31:50+00:00 info script: new story written: 'दादा की डायरी' (qwen/qwen3.8-27b (Groq))
@@ -48,14 +58,4 @@ Updated 2026-12-29T06:33:31+00:00 UTC
 - 2026-12-29T02:42:24+00:00 warn script: draft 'तीसरी सवारी' dropped: editor: plot mismatch: drop request missing; editor: ending contradicts plot; editor: mother's reaction not shown; editor: driver d
 - 2026-12-29T02:42:19+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (29259891563712959)
 - 2026-12-29T02:42:05+00:00 info story: teaser posted to Stories (18131506771912343)
-- 2026-12-29T02:41:30+00:00 info publish: published https://www.instagram.com/reel/DhhBGAvCURN/
-- 2026-12-29T02:35:42+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-29T02:35:07+00:00 info instagram: 8 of 100 API posts used in the last 24 hours
-- 2026-12-29T02:35:06+00:00 info qa: passed
-- 2026-12-29T02:30:21+00:00 info render: started 'नदी किनारे की चिट्ठी'
-- 2026-12-29T02:30:21+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T01:02:40+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T01:02:40+00:00 warn script: draft 'सहायक की सीट' dropped: editor: missing final question about time; editor: ending incomplete
-- 2026-12-29T01:01:01+00:00 warn script: draft 'सहायक का कॉलम' dropped: editor: Wrong speaker on line 10; editor: Ending does not match plot
-- 2026-12-29T01:00:58+00:00 info instagram: verified @ahana_vey
 
