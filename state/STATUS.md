@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-29T13:34:56+00:00 UTC
+Updated 2026-12-29T14:52:31+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-29T21:00+05:30
 - **Published:** 78  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 9 stories written so far; today 22 requests and 48460 tokens, 9 drafts held back; next plot 31; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 9 stories written so far; today 26 requests and 59693 tokens, 11 drafts held back; next plot 32; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 76 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,10 @@ Updated 2026-12-29T13:34:56+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-29T14:52:30+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T14:52:30+00:00 warn script: draft 'गली का मोड़' dropped: editor: multiple lines contain broken Hindi grammar; editor: speaker lines are inconsistent with characters; editor: dialogue does 
+- 2026-12-29T14:50:50+00:00 warn script: draft 'कल की चाय' dropped: editor: garbled Hindi word "दूना" in line 6; editor: Ramu's line calls brother a child, unrealistic; editor: nonsensical dialogue in 
+- 2026-12-29T14:50:45+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T13:34:56+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T13:34:56+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-29T13:34:56+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (2597780817370279)
@@ -54,8 +58,4 @@ Updated 2026-12-29T13:34:56+00:00 UTC
 - 2026-12-29T07:36:57+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (1650320426897624)
 - 2026-12-29T07:36:49+00:00 info story: teaser posted to Stories (18348323374276366)
 - 2026-12-29T07:36:20+00:00 info publish: published https://www.instagram.com/reel/Dhhje9wO2af/
-- 2026-12-29T07:35:40+00:00 info instagram: 6 of 100 API posts used in the last 24 hours
-- 2026-12-29T07:35:39+00:00 info qa: passed
-- 2026-12-29T07:30:21+00:00 info render: started 'आख़िरी कॉल'
-- 2026-12-29T07:30:21+00:00 info instagram: verified @ahana_vey
 
