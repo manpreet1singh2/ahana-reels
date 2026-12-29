@@ -1,9 +1,9 @@
 # Reels Factory status
 
-Updated 2026-12-29T15:48:30+00:00 UTC
+Updated 2026-12-29T15:49:26+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-29T21:18+05:30
+- **Next slot:** 2026-12-29T21:19+05:30
 - **Published:** 78  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
 - **Story writer (Groq, Free plan):** 9 stories written so far; today 36 requests and 83516 tokens, 16 drafts held back; next plot 34; takes over when 12 bundled stories are left
@@ -33,6 +33,12 @@ Updated 2026-12-29T15:48:30+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-29T15:49:25+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-29T15:49:25+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key is at its limit until 2026-12-29T15:49:59+00:00; the spare key is not used to get around a limit
+- 2026-12-29T15:49:25+00:00 warn publish: slot 2026-12-29T21:00+05:30 is due but no finished Reel is waiting
+- 2026-12-29T15:49:25+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
+- 2026-12-29T15:49:25+00:00 info research: 0 new topics
+- 2026-12-29T15:49:24+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T15:48:29+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T15:48:29+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-29T15:46:54+00:00 warn script: draft 'बेबी मॉनिटर' dropped: editor: Hindi grammar errors; editor: Ending unclear/missing old‑lady detail; editor: Line 10 confusing and contradicts plot; edito
@@ -52,10 +58,4 @@ Updated 2026-12-29T15:48:30+00:00 UTC
 - 2026-12-29T15:08:28+00:00 warn script: draft 'गली का मोड़' dropped: editor: awkward grammar; editor: unclear ending with watchman; editor: confusing phrase; editor: odd wording
 - 2026-12-29T15:08:24+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T14:52:30+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T14:52:30+00:00 warn script: draft 'गली का मोड़' dropped: editor: multiple lines contain broken Hindi grammar; editor: speaker lines are inconsistent with characters; editor: dialogue does 
-- 2026-12-29T14:50:50+00:00 warn script: draft 'कल की चाय' dropped: editor: garbled Hindi word "दूना" in line 6; editor: Ramu's line calls brother a child, unrealistic; editor: nonsensical dialogue in 
-- 2026-12-29T14:50:45+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T13:34:56+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T13:34:56+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
-- 2026-12-29T13:34:56+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (2597780817370279)
 
