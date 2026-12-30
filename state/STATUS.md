@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-30T05:15:57+00:00 UTC
+Updated 2026-12-30T06:33:44+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-30T13:00+05:30
 - **Published:** 79  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 10 stories written so far; today 9 requests and 18148 tokens, 4 drafts held back; next plot 38; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 10 stories written so far; today 12 requests and 23614 tokens, 5 drafts held back; next plot 38; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 77 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,10 @@ Updated 2026-12-30T05:15:57+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-30T06:33:43+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-30T06:33:43+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
+- 2026-12-30T06:32:08+00:00 warn script: draft 'तौल का नक़्शा' dropped: editor: Man takes the fake coin, contradicting plot; editor: Ending does not clearly expose the deceit
+- 2026-12-30T06:32:03+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T05:15:57+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T05:15:57+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-30T05:15:56+00:00 info instagram: verified @ahana_vey
@@ -54,8 +58,4 @@ Updated 2026-12-30T05:15:57+00:00 UTC
 - 2026-12-30T00:57:52+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T00:57:51+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-30T00:57:51+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T20:49:07+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T20:49:07+00:00 warn script: draft 'चाय और साँप' dropped: editor: misspelled Hindi word; editor: inappropriate address to female
-- 2026-12-29T20:47:29+00:00 info script: new story written: 'बस की ठंड' (qwen/qwen3.8-27b (Groq))
-- 2026-12-29T20:47:24+00:00 info instagram: verified @ahana_vey
 
