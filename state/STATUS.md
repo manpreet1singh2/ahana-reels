@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-30T15:30:29+00:00 UTC
+Updated 2026-12-30T16:38:28+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-30T21:00+05:30
+- **Next slot:** 2026-12-30T22:08+05:30
 - **Published:** 79  |  **Queued:** 1  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 5 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 12 stories written so far; today 47 requests and 99734 tokens, 19 drafts held back; next plot 44; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 12 stories written so far; today 51 requests and 110543 tokens, 21 drafts held back; next plot 45; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 77 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,17 @@ Updated 2026-12-30T15:30:29+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-30T16:38:28+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-30T16:38:28+00:00 warn script: draft 'हिमकण का संदेश' dropped: editor: missing bus conductor character; editor: ending not fully explained; editor: grammar errors; editor: gender mismatch in 
+- 2026-12-30T16:36:48+00:00 warn script: draft 'सिल्वर चेन' dropped: editor: missing "at nine" in warning; editor: farmer's coded alert not explained; editor: bell rings after plug pulled; editor: farm
+- 2026-12-30T16:36:44+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-30T16:29:00+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-30T16:23:23+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-30T16:22:50+00:00 info instagram: 2 of 100 API posts used in the last 24 hours
+- 2026-12-30T16:22:49+00:00 info qa: passed
+- 2026-12-30T16:19:34+00:00 info render: started 'शून्य बैलेंस'
+- 2026-12-30T16:19:34+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
+- 2026-12-30T16:16:52+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T15:30:28+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T15:30:28+00:00 warn script: draft 'रेडियो की घंटी' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key
 - 2026-12-30T15:28:50+00:00 warn script: draft 'सिल्वर की घंटी' dropped: the first and the last scene each need their short on-screen words
@@ -47,15 +58,4 @@ Updated 2026-12-30T15:30:29+00:00 UTC
 - 2026-12-30T15:06:47+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T15:01:01+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T15:01:01+00:00 warn script: draft 'कुएँ की दिशा' dropped: 88 spoken words; a story needs 90 to 330
-- 2026-12-30T14:59:23+00:00 warn script: draft 'बर्फीली राह' dropped: editor: broken Hindi line; editor: unnatural driver dialogue
-- 2026-12-30T14:59:19+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
-- 2026-12-30T14:51:31+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-30T14:45:45+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-30T14:45:11+00:00 info instagram: 2 of 100 API posts used in the last 24 hours
-- 2026-12-30T14:45:10+00:00 info qa: passed
-- 2026-12-30T14:39:08+00:00 info render: started 'कुएँ की घंटी'
-- 2026-12-30T14:39:08+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
-- 2026-12-30T14:36:25+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T13:50:25+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-30T13:50:25+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 
