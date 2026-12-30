@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-30T07:55:42+00:00 UTC
+Updated 2026-12-30T08:06:59+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-30T13:25+05:30
+- **Next slot:** 2026-12-30T13:36+05:30
 - **Published:** 79  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 10 stories written so far; today 20 requests and 41112 tokens, 9 drafts held back; next plot 39; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 10 stories written so far; today 22 requests and 44732 tokens, 10 drafts held back; next plot 40; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 77 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,13 @@ Updated 2026-12-30T07:55:42+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-30T08:06:58+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-30T08:06:58+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
+- 2026-12-30T08:05:23+00:00 warn script: draft 'उधार की बत्ती' dropped: 8 scenes; needs 10 or 11
+- 2026-12-30T08:05:20+00:00 warn publish: slot 2026-12-30T13:00+05:30 is due but no finished Reel is waiting
+- 2026-12-30T08:05:20+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
+- 2026-12-30T08:05:20+00:00 info research: 0 new topics
+- 2026-12-30T08:04:33+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T07:55:42+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T07:55:41+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-30T07:54:06+00:00 warn script: draft 'बत्ती का सिग्नल' dropped: a spoken line is not in Devanagari
@@ -51,11 +58,4 @@ Updated 2026-12-30T07:55:42+00:00 UTC
 - 2026-12-30T07:30:42+00:00 warn script: draft 'तौल का निशान' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key i
 - 2026-12-30T07:30:38+00:00 warn publish: slot 2026-12-30T13:00+05:30 is due but no finished Reel is waiting
 - 2026-12-30T07:30:38+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
-- 2026-12-30T07:30:38+00:00 info research: 1 new topics
-- 2026-12-30T07:30:21+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T06:33:43+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-30T06:33:43+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
-- 2026-12-30T06:32:08+00:00 warn script: draft 'तौल का नक़्शा' dropped: editor: Man takes the fake coin, contradicting plot; editor: Ending does not clearly expose the deceit
-- 2026-12-30T06:32:03+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T05:15:57+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 
