@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-30T08:55:02+00:00 UTC
+Updated 2026-12-30T10:12:33+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-30T14:25+05:30
+- **Next slot:** 2026-12-30T15:42+05:30
 - **Published:** 79  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 10 stories written so far; today 25 requests and 49714 tokens, 11 drafts held back; next plot 40; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 10 stories written so far; today 29 requests and 60476 tokens, 13 drafts held back; next plot 41; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 77 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,13 @@ Updated 2026-12-30T08:55:02+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-30T10:12:32+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-30T10:12:32+00:00 warn script: draft 'कुएँ की घंटी' dropped: editor: non-Hindi word used; editor: grammar error in line 7; editor: unclear/misleading line 10; editor: misspelled word "दबोचा"
+- 2026-12-30T10:10:53+00:00 warn script: draft 'चाय और क्रेन' dropped: editor: non-Hindi words; editor: garbled phrase; editor: English terms; editor: unclear wording
+- 2026-12-30T10:10:49+00:00 warn publish: slot 2026-12-30T13:00+05:30 is due but no finished Reel is waiting
+- 2026-12-30T10:10:49+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
+- 2026-12-30T10:10:49+00:00 info research: 0 new topics
+- 2026-12-30T10:10:45+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T08:55:02+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T08:55:02+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-30T08:53:27+00:00 warn script: draft 'चाय का निशान' dropped: editor: non-Hindi/misspelled word 'क्रैन'; editor: misspelled 'एंगेजमेंग'; editor: grammar error in line 7; editor: mixed English 
@@ -51,11 +58,4 @@ Updated 2026-12-30T08:55:02+00:00 UTC
 - 2026-12-30T07:55:41+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-30T07:54:06+00:00 warn script: draft 'बत्ती का सिग्नल' dropped: a spoken line is not in Devanagari
 - 2026-12-30T07:54:04+00:00 warn publish: slot 2026-12-30T13:00+05:30 is due but no finished Reel is waiting
-- 2026-12-30T07:54:04+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
-- 2026-12-30T07:54:04+00:00 info research: 0 new topics
-- 2026-12-30T07:54:02+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T07:48:37+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-30T07:48:37+00:00 warn script: draft 'फिरती बत्ती' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key is
-- 2026-12-30T07:46:56+00:00 warn script: draft 'तौल का निशान' dropped: 88 spoken words; a story needs 90 to 330
-- 2026-12-30T07:46:54+00:00 warn publish: slot 2026-12-30T13:00+05:30 is due but no finished Reel is waiting
 
