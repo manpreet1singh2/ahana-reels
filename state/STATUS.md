@@ -1,6 +1,6 @@
 # Reels Factory status
 
-Updated 2026-12-30T20:15:19+00:00 UTC
+Updated 2026-12-30T23:13:09+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-31T08:00+05:30
@@ -33,6 +33,7 @@ Updated 2026-12-30T20:15:19+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-30T23:13:08+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T20:15:18+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T19:25:04+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T17:41:56+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
@@ -57,5 +58,4 @@ Updated 2026-12-30T20:15:19+00:00 UTC
 - 2026-12-30T16:22:50+00:00 info instagram: 2 of 100 API posts used in the last 24 hours
 - 2026-12-30T16:22:49+00:00 info qa: passed
 - 2026-12-30T16:19:34+00:00 info render: started 'शून्य बैलेंस'
-- 2026-12-30T16:19:34+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
 
