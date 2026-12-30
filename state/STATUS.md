@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-30T07:30:42+00:00 UTC
+Updated 2026-12-30T07:48:38+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-30T13:00+05:30
+- **Next slot:** 2026-12-30T13:18+05:30
 - **Published:** 79  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 10 stories written so far; today 14 requests and 27287 tokens, 6 drafts held back; next plot 38; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 10 stories written so far; today 18 requests and 37337 tokens, 8 drafts held back; next plot 39; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 77 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,13 @@ Updated 2026-12-30T07:30:42+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-30T07:48:37+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-30T07:48:37+00:00 warn script: draft 'फिरती बत्ती' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key is
+- 2026-12-30T07:46:56+00:00 warn script: draft 'तौल का निशान' dropped: 88 spoken words; a story needs 90 to 330
+- 2026-12-30T07:46:54+00:00 warn publish: slot 2026-12-30T13:00+05:30 is due but no finished Reel is waiting
+- 2026-12-30T07:46:54+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
+- 2026-12-30T07:46:54+00:00 info research: 0 new topics
+- 2026-12-30T07:46:53+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T07:30:42+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T07:30:42+00:00 warn script: draft 'तौल का निशान' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key i
 - 2026-12-30T07:30:38+00:00 warn publish: slot 2026-12-30T13:00+05:30 is due but no finished Reel is waiting
@@ -51,11 +58,4 @@ Updated 2026-12-30T07:30:42+00:00 UTC
 - 2026-12-30T03:58:07+00:00 warn script: draft 'टूटा माइक' dropped: 79 spoken words; a story needs 90 to 330
 - 2026-12-30T03:58:04+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T02:42:12+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-30T02:42:12+00:00 warn script: draft 'टूटी आवाज़' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key is 
-- 2026-12-30T02:40:34+00:00 warn script: draft 'चाय और साँप' dropped: editor: owner never serves tea; editor: rāmū calls woman "बेटा"; editor: unexplained golden glow; editor: tingling sensation not sh
-- 2026-12-30T02:40:30+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (4463485563785024)
-- 2026-12-30T02:40:21+00:00 info story: teaser posted to Stories (18134455027861729)
-- 2026-12-30T02:39:50+00:00 info publish: published https://www.instagram.com/reel/DhjlwMEh04L/
-- 2026-12-30T02:34:31+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-30T02:33:57+00:00 info instagram: 6 of 100 API posts used in the last 24 hours
 
