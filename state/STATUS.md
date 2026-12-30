@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-30T15:01:02+00:00 UTC
+Updated 2026-12-30T15:30:29+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-30T20:31+05:30
+- **Next slot:** 2026-12-30T21:00+05:30
 - **Published:** 79  |  **Queued:** 1  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 5 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 12 stories written so far; today 44 requests and 92165 tokens, 17 drafts held back; next plot 44; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 12 stories written so far; today 47 requests and 99734 tokens, 19 drafts held back; next plot 44; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 77 posted
 - **Paid expenditure:** Rs 0
@@ -15,8 +15,8 @@ Updated 2026-12-30T15:01:02+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
-| कुएँ की घंटी | publishing |  |  |
-| शून्य बैलेंस | scripted |  |  |
+| शून्य बैलेंस | publishing |  |  |
+| कुएँ की घंटी | scripted |  | Instagram did not finish processing this video twice; it waits at the back of th |
 | बस की ठंड | published | 2026-12-30T02:39:50+00:00 | https://www.instagram.com/reel/DhjlwMEh04L/ |
 | दादा की डायरी | published | 2026-12-29T13:34:08+00:00 | https://www.instagram.com/reel/DhiMaWeBRxu/ |
 | आख़िरी कॉल | published | 2026-12-29T07:36:20+00:00 | https://www.instagram.com/reel/Dhhje9wO2af/ |
@@ -33,6 +33,18 @@ Updated 2026-12-30T15:01:02+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-30T15:30:28+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-30T15:30:28+00:00 warn script: draft 'रेडियो की घंटी' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key
+- 2026-12-30T15:28:50+00:00 warn script: draft 'सिल्वर की घंटी' dropped: the first and the last scene each need their short on-screen words
+- 2026-12-30T15:28:47+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-30T15:21:01+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-30T15:15:24+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-30T15:14:50+00:00 info instagram: 2 of 100 API posts used in the last 24 hours
+- 2026-12-30T15:14:50+00:00 info qa: passed
+- 2026-12-30T15:09:29+00:00 info render: started 'शून्य बैलेंस'
+- 2026-12-30T15:09:29+00:00 warn publish: Instagram did not finish processing this video twice: it goes to the back of the queue and the next story is posted
+- 2026-12-30T15:09:29+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
+- 2026-12-30T15:06:47+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T15:01:01+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T15:01:01+00:00 warn script: draft 'कुएँ की दिशा' dropped: 88 spoken words; a story needs 90 to 330
 - 2026-12-30T14:59:23+00:00 warn script: draft 'बर्फीली राह' dropped: editor: broken Hindi line; editor: unnatural driver dialogue
@@ -46,16 +58,4 @@ Updated 2026-12-30T15:01:02+00:00 UTC
 - 2026-12-30T14:36:25+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T13:50:25+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T13:50:25+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
-- 2026-12-30T13:50:25+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
-- 2026-12-30T13:42:37+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-30T13:36:57+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
-- 2026-12-30T13:36:24+00:00 info instagram: 2 of 100 API posts used in the last 24 hours
-- 2026-12-30T13:36:23+00:00 info qa: passed
-- 2026-12-30T13:30:21+00:00 info render: started 'कुएँ की घंटी'
-- 2026-12-30T13:30:21+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T13:05:17+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-30T13:05:17+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
-- 2026-12-30T13:03:38+00:00 info script: new story written: 'शून्य बैलेंस' (qwen/qwen3.8-27b (Groq))
-- 2026-12-30T13:03:34+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T12:47:29+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 
