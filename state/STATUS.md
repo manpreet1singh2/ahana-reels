@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-30T02:42:12+00:00 UTC
+Updated 2026-12-30T03:59:46+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-30T13:00+05:30
 - **Published:** 79  |  **Queued:** 0  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 4 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 10 stories written so far; today 5 requests and 9234 tokens, 2 drafts held back; next plot 37; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 10 stories written so far; today 8 requests and 18148 tokens, 4 drafts held back; next plot 38; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 77 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,10 @@ Updated 2026-12-30T02:42:12+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-30T03:59:46+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-30T03:59:46+00:00 warn script: draft 'टूटी हुई आवाज़' dropped: editor: Line 8 unclear; editor: Line 8 grammar broken
+- 2026-12-30T03:58:07+00:00 warn script: draft 'टूटा माइक' dropped: 79 spoken words; a story needs 90 to 330
+- 2026-12-30T03:58:04+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T02:42:12+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T02:42:12+00:00 warn script: draft 'टूटी आवाज़' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key is 
 - 2026-12-30T02:40:34+00:00 warn script: draft 'चाय और साँप' dropped: editor: owner never serves tea; editor: rāmū calls woman "बेटा"; editor: unexplained golden glow; editor: tingling sensation not sh
@@ -54,8 +58,4 @@ Updated 2026-12-30T02:42:12+00:00 UTC
 - 2026-12-29T19:26:58+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T19:26:58+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
 - 2026-12-29T19:25:23+00:00 warn script: draft 'बस की ठंड' dropped: editor: garbled Hindi words; editor: missing steaming cup clue; editor: plot inconsistency
-- 2026-12-29T19:25:18+00:00 info instagram: verified @ahana_vey
-- 2026-12-29T18:09:24+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-29T18:09:24+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
-- 2026-12-29T18:09:23+00:00 warn publish: slot 2026-12-29T21:00+05:30 is due but no finished Reel is waiting
 
