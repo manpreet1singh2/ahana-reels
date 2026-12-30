@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-29T20:49:08+00:00 UTC
+Updated 2026-12-30T00:57:52+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-30T08:00+05:30
 - **Published:** 78  |  **Queued:** 1  |  **Failed:** 6  |  **Checking with Instagram:** 0
 - **Stories left to post:** 5 (about 0 days at 20 a day)
-- **Story writer (Groq, Free plan):** 10 stories written so far; today 49 requests and 109110 tokens, 20 drafts held back; next plot 36; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 10 stories written so far; today 1 requests and 0 tokens, 0 drafts held back; next plot 36; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** on for posts; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 76 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,9 @@ Updated 2026-12-29T20:49:08+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-30T00:57:52+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
+- 2026-12-30T00:57:51+00:00 warn script: cloud writer: qwen/qwen3.8-27b on the main Groq key reached a rate limit, free again in 90 s; the spare key is not used to get around a limit
+- 2026-12-30T00:57:51+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T20:49:07+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T20:49:07+00:00 warn script: draft 'चाय और साँप' dropped: editor: misspelled Hindi word; editor: inappropriate address to female
 - 2026-12-29T20:47:29+00:00 info script: new story written: 'बस की ठंड' (qwen/qwen3.8-27b (Groq))
@@ -55,7 +58,4 @@ Updated 2026-12-29T20:49:08+00:00 UTC
 - 2026-12-29T16:53:08+00:00 info instagram: verified @ahana_vey
 - 2026-12-29T16:07:09+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-29T16:07:09+00:00 warn script: draft 'बस की ठंड' dropped: the editor could not be asked (openai/gpt-oss-120b on the main Groq key reached a rate limit, free again in 864 s; the spare key is n
-- 2026-12-29T16:05:28+00:00 warn script: draft 'लुलाबी की आवाज़' dropped: 79 spoken words; a story needs 90 to 330
-- 2026-12-29T16:05:26+00:00 warn publish: slot 2026-12-29T21:00+05:30 is due but no finished Reel is waiting
-- 2026-12-29T16:05:26+00:00 error script: No story for the queue: the bundled ones are used up and the cloud writer is not available (no story-writing service is switched on)
 
