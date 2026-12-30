@@ -1,10 +1,10 @@
 # Reels Factory status
 
-Updated 2026-12-30T19:25:04+00:00 UTC
+Updated 2026-12-30T20:15:19+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-31T08:00+05:30
-- **Published:** 80  |  **Queued:** 2  |  **Failed:** 8  |  **Checking with Instagram:** 0
+- **Published:** 80  |  **Queued:** 4  |  **Failed:** 8  |  **Checking with Instagram:** 0
 - **Stories left to post:** 34 (about 17.0 days at 2 a day)
 - **Story writer (Groq, Free plan):** 13 stories written so far; today 55 requests and 121386 tokens, 22 drafts held back; next plot 46; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
@@ -15,6 +15,8 @@ Updated 2026-12-30T19:25:04+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| दादी का आख़िरी फ़ोन | scripted |  |  |
+| सीसीटीवी का तीसरा आदमी | scripted |  |  |
 | लिफ़्ट की आवाज़ | scripted |  |  |
 | तीन बजे का अलार्म | scripted |  |  |
 | शून्य बैलेंस | rejected |  | muddled story from the old writer, retired |
@@ -28,11 +30,10 @@ Updated 2026-12-30T19:25:04+00:00 UTC
 | बारहवाँ बस्ता | published | 2026-12-28T13:39:41+00:00 | https://www.instagram.com/reel/Dhfnqd5KwNS/ |
 | ग्यारह नंबर की सीट | published | 2026-12-28T07:34:46+00:00 | https://www.instagram.com/reel/Dhe-fdDhPdk/ |
 | बेजवाब चिट्ठियाँ | published | 2026-12-28T02:39:43+00:00 | https://www.instagram.com/reel/DhecI5UhTwR/ |
-| पहली मंज़िल का किराएदार | published | 2026-12-27T16:31:02+00:00 | https://www.instagram.com/reel/DhdXE0YNXV0/ |
-| कुक्कुर की चाल | published | 2026-12-27T15:07:24+00:00 | https://www.instagram.com/reel/DhdM61ghKp-/ |
 
 ## Recent activity
 
+- 2026-12-30T20:15:18+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T19:25:04+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T17:41:56+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
 - 2026-12-30T17:41:56+00:00 warn script: draft 'सोने की रस्सी' dropped: editor: missing rhythm clue; editor: ending unclear or contradictory; editor: leak status inconsistent; editor: dialogue unnatura
@@ -57,5 +58,4 @@ Updated 2026-12-30T19:25:04+00:00 UTC
 - 2026-12-30T16:22:49+00:00 info qa: passed
 - 2026-12-30T16:19:34+00:00 info render: started 'शून्य बैलेंस'
 - 2026-12-30T16:19:34+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
-- 2026-12-30T16:16:52+00:00 info instagram: verified @ahana_vey
 
