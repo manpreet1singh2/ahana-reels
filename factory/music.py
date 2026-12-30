@@ -16,6 +16,14 @@ def _hz(n: float) -> float:
     return 440 * 2 ** ((n - 69) / 12)
 
 
+def _tidy(out: np.ndarray, rms: float = .22) -> np.ndarray:
+    """Level the music by how loud it is, not by its single highest peak: with a boom in it, peak normalising left the
+    drone 20 dB too quiet to hear. The booms are rounded off (soft clip) instead of setting the level."""
+    out = out - float(out.mean())
+    out = out * (rms / max(float(np.sqrt(np.mean(out ** 2))), 1e-6))
+    return (np.tanh(out / .8) * .8).astype(np.float32)
+
+
 def dark(seconds: float, seed: str, hits: tuple = ()) -> np.ndarray:
     """Low drone, slow minor notes and wind. For suspense stories.
     hits: moments that get a low boom; every hit after the first is led in by a rising hiss."""
@@ -45,7 +53,7 @@ def dark(seconds: float, seed: str, hits: tuple = ()) -> np.ndarray:
         if j and i > int(1.3 * SR):
             m = int(1.3 * SR); h = g.normal(0, 1, m).astype(np.float32); h = np.diff(h, prepend=0)
             out[i - m:i] += .16 * h / (np.abs(h).max() + 1e-6) * np.linspace(0, 1, m) ** 2.6
-    return out / (np.abs(out).max() + 1e-6) * .8
+    return _tidy(out)
 
 
 def make(seconds: float, seed: str) -> np.ndarray:
@@ -79,4 +87,4 @@ def make(seconds: float, seed: str) -> np.ndarray:
             put(t0 + (i + .5) * beat, (.012 * h).astype(np.float32))
     out = out[:n]
     f = min(n // 2, int(.8 * SR)); out[:f] *= np.linspace(0, 1, f); out[-f:] *= np.linspace(1, 0, f)
-    return out / (np.abs(out).max() + 1e-6) * .8
+    return _tidy(out)

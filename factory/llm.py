@@ -542,7 +542,7 @@ def groq_call(cfg: dict, key: str, model: str, system: str, user: str, shape: st
     return out
 
 
-def groq(cfg: dict, system: str, user: str, temperature: float = .95, models: list[str] | None = None) -> tuple[dict, str]:
+def groq(cfg: dict, system: str, user: str, temperature: float = .95, models: list[str] | None = None, max_tokens: int | None = None, effort: str | None = None) -> tuple[dict, str]:
     """The writer used by ask_cloud() for Groq: one answer in JSON from the first key and model
     that give one. `models`: ask these instead of the writer's (the editor's model, see ask_judge).
 
@@ -593,7 +593,7 @@ def groq(cfg: dict, system: str, user: str, temperature: float = .95, models: li
             for shape in GROQ_SHAPES[GROQ_SHAPES.index(start) if start in GROQ_SHAPES else 0:]:
                 if t_end - time.time() < 20:
                     break
-                r = groq_call(cfg, key, model, system, user, shape, temperature, timeout=int(min(120, t_end - time.time())))
+                r = groq_call(cfg, key, model, system, user, shape, temperature, timeout=int(min(120, t_end - time.time())), max_tokens=max_tokens, effort=effort)
                 if r["status"] != 400 or "json_validate_failed" in r["error"]:
                     break                           # an answer that was not JSON (or ran out of room) is the model's failure, not the request's shape
                 db.log("script", f"{model} did not accept the '{shape}' request: {r['error'][:200]}", "warn")
@@ -644,7 +644,7 @@ def groq(cfg: dict, system: str, user: str, temperature: float = .95, models: li
 PROVIDERS: dict = {"gemini": gemini, "groq": groq}      # name -> function(cfg, system, user, temperature) returning (dict, model name)
 
 
-def ask_judge(cfg: dict, system: str, user: str) -> tuple[dict, str]:
+def ask_judge(cfg: dict, system: str, user: str, max_tokens: int | None = None, effort: str | None = None) -> tuple[dict, str]:
     """A second model's verdict, in JSON, on a story the writer wrote. Only Groq has an editor
     set up (groq.judge); it answers with little freedom (a low temperature) and its own model."""
     ok, why = cloud_ready(cfg)
@@ -653,7 +653,7 @@ def ask_judge(cfg: dict, system: str, user: str) -> tuple[dict, str]:
     j = groq_judge(cfg) if why == "groq" else None
     if not j:
         raise LLMUnavailable("no editor is set up for this writer")
-    return groq(cfg, system, user, temperature=float(j.get("temperature", .1)), models=[j["id"]])
+    return groq(cfg, system, user, temperature=float(j.get("temperature", .1)), models=[j["id"]], max_tokens=max_tokens, effort=effort)
 
 
 def ask_plots(cfg: dict, system: str, user: str) -> tuple[dict, str]:

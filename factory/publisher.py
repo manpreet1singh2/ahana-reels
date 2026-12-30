@@ -190,7 +190,8 @@ def next_wait(cfg: dict, at: datetime | None = None) -> str:
     if mins <= 0:
         late = -mins
         return "wait-15" if late < 20 else "wait-45" if late < 70 else "wait-75"
-    return f"wait-{next((t for t in TIMERS if t <= mins - 2), TIMERS[-1])}"
+    timers = tuple(sorted({int(t) for t in cfg["schedule"].get("timers") or TIMERS}, reverse=True))   # the owner's extra environments, e.g. 660
+    return f"wait-{next((t for t in timers if t <= mins - 2), timers[-1])}"
 
 
 def wait_for_slot(cfg: dict, most: int = 16) -> float:

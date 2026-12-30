@@ -33,6 +33,16 @@ def fit_still(im: Image.Image) -> np.ndarray:
     return cv2.merge([cv2.LUT(a[:, :, 0], lut(-.012, .03)), cv2.LUT(a[:, :, 1], lut(.0, .008)), cv2.LUT(a[:, :, 2], lut(.03, -.03))])
 
 
+def night_grade() -> np.ndarray:
+    """A 256x1x3 look-up table (BGR-agnostic: pass RGB frames) for the drawn scenes: darker mids,
+    blacks pulled down and tinted cold, highlights kept warm. Cheap: one LUT pass per frame."""
+    v = np.arange(256, dtype=np.float32) / 255
+    c = np.clip((v - .03) / .97, 0, 1) ** 1.18                     # darker overall, deeper shadows
+    c = c * c * (3 - 2 * c) * .4 + c * .6                          # a gentle S for contrast
+    lut = lambda lo, hi: np.clip((c + lo * (1 - c) ** 3 + hi * c ** 3) * 255, 0, 255).astype(np.uint8)
+    return np.dstack([lut(-.015, .025), lut(.004, .005), lut(.035, -.03)]).reshape(256, 1, 3)
+
+
 def _cloud(h: int, w: int, beta: float, rng, stretch: float = 5.0) -> np.ndarray:
     """Soft noise that tiles in both directions (it is built in the frequency domain).
     `stretch` makes the shapes wider than tall, as fog banks are."""
@@ -117,7 +127,7 @@ class Air:
         else:
             gain *= 1 + .022 * self.noise(t, 2.2, 2)
         if "flash" in fx and since < .7:                       # lightning: two quick strikes
-            gain *= 1 + 1.25 * max(0, 1 - since / .16) + .8 * max(0, 1 - abs(since - .34) / .12)
+            gain *= 1 + .95 * max(0, 1 - since / .2) + .3 * max(0, 1 - abs(since - .42) / .2)   # one strike and a weak echo, never a strobe
         if abs(gain - 1) > .004:
             cv2.convertScaleAbs(f, dst=f, alpha=gain, beta=0)
         return f

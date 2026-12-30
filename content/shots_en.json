@@ -1058,10 +1058,8 @@
    "b": "close-up of a small round speaker grille on the steel button panel of an old lift, a dim emergency light, shallow depth of field, no people",
    "c": "medium close-up of {meenal} standing in a dim stopped lift, anxious but smiling a little, dim emergency light on her face",
    "d": "the ground floor lobby of an old Indian apartment building at night, a security desk with a register and a torch on it, the lift door half open, tube light, no people",
-   "e": "close-up portrait of {meenal}, stunned frightened look, ground floor lobby of an apartment building at night, tube light, shallow depth of field",
    "f": "close-up portrait of {dada}, warm teasing smile, staircase of an old apartment building behind him, tube light, shallow depth of field",
    "g": "close-up portrait of {meenal}, astonished relieved smile, ground floor lobby of an apartment building at night, tube light, shallow depth of field",
-   "h": "an old iron lift shaft grille on the landing of an apartment building staircase, a small wooden stool beside it, a single bulb, no people",
    "i": "medium shot of {dada} sitting on a small wooden stool beside an iron lift grille on a staircase landing, a single bulb above him",
    "j": "medium close-up of {meenal} on the staircase of an old apartment building, carrying a steel tiffin box, smiling, a single bulb on the landing"
   },
@@ -1070,10 +1068,8 @@
    "b",
    "c",
    "d",
-   "e",
    "f",
    "g",
-   "h",
    "i",
    "j"
   ]
@@ -1206,7 +1202,6 @@
    "d": "{rohit} seen from high above, standing alone in an empty lane at night under a street lamp, looking straight up, mist",
    "e": "close-up portrait of {rohit}, urgent look, shouting, street lamp light on his face, a dark lane behind him",
    "f": "close-up portrait of {rohit}, frightened look, standing at a window at night, a dim room behind him, street lamp light on his face",
-   "g": "a dim concrete stairwell of an old apartment building at night, a single bulb, stairs going down, no people",
    "h": "a bedroom in ruins at night, a collapsed ceiling lying across a broken bed, dust in the air, plaster and bricks, moonlight through a hole in the roof, no people",
    "i": "close-up of a smartphone glowing in the dark, lying on the ground in a lane at night, street lamp reflections, shallow depth of field, no people"
   },
@@ -1218,7 +1213,6 @@
    "e",
    "f",
    "e",
-   "g",
    "h",
    "i"
   ]
@@ -1235,18 +1229,15 @@
    "d": "the locked wooden front door of an old Indian house in the morning, dry leaves on the steps, a cut telephone wire hanging loose from the wall, no people",
    "e": "an old steel flour tin on a shelf in a dusty abandoned Indian kitchen, an old iron key with a red thread lying beside it, a shaft of sunlight, shallow depth of field, no people",
    "f": "an old heavy iron safe standing open in a dim room of an old house, a single envelope lying inside, a shaft of sunlight, dust, no people",
-   "g": "medium close-up of {aman} looking down, stunned, in a dim room of an old house, sunlight from a window",
    "h": "close-up portrait of {chacha}, false friendly smile, standing in the doorway of an old house, daylight behind him",
    "i": "close-up portrait of {aman}, calm firm look, dim room of an old house behind him, soft window light, shallow depth of field"
   },
   "scenes": [
    "a",
    "b",
-   "c",
    "d",
    "e",
    "f",
-   "g",
    "h",
    "i",
    "c"
@@ -1259,26 +1250,22 @@
   },
   "shots": {
    "a": "a bank of CCTV monitors in a small dark security room at night, one screen showing a grainy black and white view of a long empty office corridor, glow of the screens, no people",
-   "b": "a long empty office corridor at night, closed glass cabin doors, a single tube light at the far end, polished floor, no people, eerie",
    "c": "a grainy black and white CCTV view of an office corridor at night, {munim} standing in front of a cabin door, pale and blurred, eerie",
    "d": "medium close-up of {ramesh} sitting at a desk at night with an old dusty file open in front of him, shocked look, a desk lamp, steel cupboards behind him",
    "e": "an old ceiling fan with a round metal grille in the ceiling of a dark office cabin at night, lit by the beam of a torch, dust, no people",
-   "f": "a thick old ledger wrapped in clear plastic lying on an office desk at night in the beam of a torch, dust on it, shallow depth of field, no people",
    "g": "close-up of an open old account ledger under a desk lamp, columns of handwritten figures in ink, shallow depth of field, no people",
    "h": "close-up portrait of {munim}, gentle tired smile, pale face, standing in a dark office corridor at night, soft cold light on him",
    "i": "the glass front doors of an office building in the morning, a police jeep parked outside, soft daylight, no people"
   },
   "scenes": [
    "a",
-   "b",
    "c",
    "d",
    "e",
-   "f",
    "g",
    "h",
-   "i",
-   "b"
+   "d",
+   "i"
   ]
  },
  "बारिश वाला मेहमान": {

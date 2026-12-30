@@ -157,14 +157,19 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
     sample = {"title": ex["title"], "hook_text": ex["caption"].split("।")[0], "cast": {k: {"look": c["look"], "name": c.get("name", k)} for k, c in ex["cast"].items()},
               "scenes": [{k: s.get(k, "") for k in ("who", "say", "show", "setting", "mood", "shot")} for s in ex["scenes"]],
               "caption": ex["caption"], "caption_roman": ex.get("caption_roman", ""),
-              "twist": "One or two English sentences: what the last scene reveals, and which earlier line it gives a new meaning."}
+              "twist": "One or two English sentences: what the last scene reveals, and which earlier line it gives a new meaning.",
+              "question": "optional: one natural question for viewers, Devanagari", "question_roman": "the same in Latin letters"}
     many = n > 1
     system = (
         "You write short, original Hindi suspense and horror micro-stories for a 60-second vertical video. "
         + (f"Reply with ONE JSON object {{\"stories\": [ ... ]}} holding exactly {n} stories and nothing else.\n" if many else "Reply with ONE JSON object and nothing else.\n") +
-        "STORY: everyday Indian setting with invented names; eerie and atmospheric, never graphic. A real twist in the last scene that changes the meaning of what came before; "
-        "plan the twist first, then write towards it, and plant one small clue early. The very first sentence must state the strange thing at once, so a scrolling viewer stays. "
-        "Every line must move the story; never repeat a line or an idea. Warm or bittersweet endings are as welcome as frightening ones.\n"
+        "STORY: everyday Indian setting with invented names; eerie, tense and atmospheric, never graphic. Plan the twist first, then write towards it. "
+        "HOOK: the very first line (at most 12 words, spoken in the first two seconds) states one concrete, impossible or threatening detail, with a time, a number or an object "
+        "(\"Har raat theek do baje, band kamre ka phone bajta tha\" in spirit), never a greeting, never scene-setting. "
+        "CLUE: plant exactly one small odd detail in the first half, said plainly but in passing; the last scene must be fully explained by it, so a listener who hears the story again sees it was fair. "
+        "DREAD: each scene is more tense than the one before (a smaller space, a nearer sound, less time); every line moves the story, never repeat a line or an idea. "
+        "TWIST: logical, not a dream, not 'it was all a trick', no new character or fact in the last scene; it re-reads the clue. A chilling or a bittersweet ending are both fine. "
+        "It must be clearly fiction and safe for Instagram: nothing graphic.\n"
         "A character's line holds only the words that character says aloud, never a description of them; the narrator tells the rest and uses the names given in \"cast\".\n"
         "LANGUAGE: think in Hindi, do not translate from English. Everyday spoken Hindi, the way a friend tells a story aloud: short plain sentences and common words "
         "(कमरा, दरवाज़ा, फ़ोन, चाबी, होटल, ड्यूटी). No bookish or Sanskritised words (स्थित, उद्धृत, अज्ञात, उजागर, प्रतीत, व्यक्ति). "
@@ -181,16 +186,19 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
         "\"title\": Devanagari, 2-4 words. \"hook_text\": Devanagari, at most 12 words, the single most intriguing fact, no spoiler. "
         "\"caption\": Devanagari, 2 sentences that tease without giving the twist away. "
         "\"caption_roman\": the same caption in Hindi typed in Latin letters the way people write on WhatsApp, e.g. \"Har raat 2:10 par ek band kamre se phone aata tha.\" "
-        "\"twist\": English, one or two sentences: what the last scene reveals and which earlier line it gives a new meaning.")
+        "\"twist\": English, one or two sentences: what the last scene reveals and which earlier line it gives a new meaning. "
+        "\"question\" (optional): Devanagari, at most 14 words, one natural question that a viewer wants to answer in a comment, about the story itself "
+        "(for example what they would have done, or which line they noticed first). \"question_roman\": the same in Latin letters. "
+        "Never ask for likes, tags, shares or follows, never bait (no 'like if', 'tag three friends', 'comment yes').")
     fix = f"\nYour last draft was rejected for: {'; '.join(problems)}. Fix every point." if problems else ""
     start = [seed] if seed else seeds(n)
     premise = (f"Premise to build on (change it freely): {start[0]}" if not many else
                "Premises to build on, one per story (change them freely): " + json.dumps(start, ensure_ascii=False))
     if plot and not many:
         premise = ("PLOT to tell. Keep its facts, its clue and its ending exactly as given, and add no other twist. The first sentence states the HOOK. "
-                   "Give the two characters ordinary Indian names. Tell it so that somebody who hears it once understands the ending. "
+                   "Give the two characters ordinary Indian names; if the plot names more people, merge them so that exactly two speak. Make each scene tenser than the one before, and plant the CLUE in passing in the first half. Tell it so that somebody who hears it once understands the ending. "
                    "Keep it short; these numbers replace the ones above: 9 or 10 scenes, 105 to 125 spoken words in all, no line longer than 15 words, "
-                   "\"hook_text\" at most 9 words, \"caption\" two short sentences, \"twist\" one short sentence. "
+                   "\"hook_text\" at most 9 words, \"caption\" two short sentences, \"twist\" one short sentence, \"question\" and \"question_roman\" short. "
                    "To save space leave \"show\" out of every scene but the first and the last, and \"shot\" out unless it is \"close\".\n" + plot)
     if short:
         return system, f"{premise}\nDo not reuse these titles: {json.dumps([t.split(' - ')[0] for t in taken], ensure_ascii=False)}{fix}"
@@ -204,17 +212,19 @@ def story_prompt(cfg: dict, problems: list[str] | None = None, seed: str | None 
 
 
 JUDGE_SYSTEM = (
-    "You are a strict editor of very short Hindi audio stories. You are given the PLOT a story had to tell (when there is one) and the STORY as numbered lines, "
+    "You are an editor of very short Hindi audio stories. You are given the PLOT a story had to tell (when there is one) and the STORY as numbered lines, "
     "each with its speaker. A listener hears the story once and never sees the text. Reply with ONE JSON object and nothing else: "
-    "{\"ok\": true or false, \"problems\": [short English strings, at most four]}.\n"
-    "ok is false if ANY of these is true:\n"
-    "1. A line has a garbled, misspelled, made-up or non-Hindi word, letters of another script, or grammar so broken that a listener would stumble.\n"
-    "2. A line makes no sense, or it is not clear who did what.\n"
-    "3. A character's line is not something that character would say aloud at that moment (narration put in a character's mouth, or the wrong speaker).\n"
-    "4. A character's name changes during the story.\n"
-    "5. The story contradicts the plot, leaves out its ending, or a listener would not understand the ending.\n"
-    "Be strict: a story that goes out with a mistake does harm, one that is held back does none. When in doubt, ok is false. "
-    "ok is true only for a story you would let a narrator record exactly as it is.")
+    "{\"ok\": true or false, \"problems\": [short English strings, at most three, only the blocking ones], \"notes\": [minor remarks, ignored]}.\n"
+    "ok is false ONLY if one of these BLOCKING faults is clearly present:\n"
+    "1. A line has a garbled, made-up or non-Hindi word that a listener would not understand, letters of another script, or grammar so broken that the meaning is lost. "
+    "Spelling variants (chandrabindu/nukta, spelling of English loan words in Devanagari) and colloquial grammar are NOT faults.\n"
+    "2. A line makes no sense, or it is impossible to tell who did what.\n"
+    "3. A character's line is plainly narration, or spoken by the wrong person.\n"
+    "4. A character's name or sex changes during the story.\n"
+    "5. The ending contradicts the story or the plot, or a listener could not understand it or see why it follows from the clue.\n"
+    "6. Gore, graphic harm, self-harm, sexual content, a claim that the story is true, or a request for likes, tags or shares.\n"
+    "Do not fail a story for style, taste, a mild twist, or a small slip you could fix by ear. If a narrator could record it as it is and a listener would "
+    "understand it, ok is true. Put every minor remark in notes only.")
 
 
 def judge_story(cfg: dict, story: dict, plot: str | None = None) -> list[str]:
@@ -233,60 +243,97 @@ def judge_story(cfg: dict, story: dict, plot: str | None = None) -> list[str]:
 
 
 PLOT_MAKER = (
-    "You invent plots for very short Hindi suspense audio stories (one minute, 2-3 speakers). The plots are in English and every one has exactly these parts, "
-    "in one string: 'HOOK: ... CHARACTERS: ... CLUE: ... ENDING: ...'. HOOK = a strange, specific, everyday-real situation that makes a listener stop scrolling. "
-    "CHARACTERS = who (say man, woman, old man or old woman) and what they do. CLUE = one small detail that looks odd and that the ending explains. "
-    "ENDING = a twist that follows from the clue and that a listener understands at once; it may be chilling or moving, never a cheap dream or 'it was all a trick'. "
-    "Indian everyday settings (a flat, a bus, a village, a shop, a hostel, a station). Adults only. No gore, no real people, places, brands or events. "
+    "You invent plots for very short Hindi suspense and horror audio stories (one minute, EXACTLY TWO speaking characters, plus the narrator). The plots are in English and every one has exactly these parts, "
+    "in one string: 'HOOK: ... CHARACTERS: ... CLUE: ... ENDING: ...'. HOOK = one concrete, impossible or threatening detail with a time, number or object, that makes a listener stop scrolling "
+    "(for example: a phone that rings every night at ten past two from a number that was disconnected years ago). "
+    "CHARACTERS = exactly two people, each as (man), (woman), (old man) or (old woman), and what each does; nobody else speaks. "
+    "CLUE = one small odd detail, shown early, that the ending fully explains. "
+    "ENDING = a logical twist that follows only from the clue, that a listener understands at once and could have guessed; chilling or moving, never a dream, never 'it was all a trick', "
+    "no new person or fact in the ending. Two sentences at most for each part. "
+    "Indian everyday settings (a flat, a bus, a village, a shop, a hostel, a station). Adults only. No gore, no children in danger, no real people, places, brands or events, no religion. "
     "You may be inspired by the THEMES of the headlines you are given (a sound, a loss, a rumour, a technology), never by their facts. "
     "Reply with ONE JSON object: {\"plots\": [string, ...]}.")
+
+
+def plot_ok(p: str) -> bool:
+    """A made plot is used only when it has all four parts and names exactly two speakers."""
+    if not isinstance(p, str) or not all(k in p for k in ("HOOK:", "CHARACTERS:", "CLUE:", "ENDING:")) or len(p) > 900:
+        return False
+    chars = p.split("CHARACTERS:")[1].split("CLUE:")[0]
+    return len(re.findall(r"\((?:man|woman|old man|old woman)\)", chars)) == 2
 
 
 def make_plots(cfg: dict, n: int = 4) -> list[str]:
     """New plots from the editor-grade Groq model, seeded by today's headlines. [] when it cannot be asked."""
     from . import trends
     seen = [t[:60] for t in (db.get("plot_titles") or [])][-30:]
+    example = json.loads((config.CODE / "content" / "plots_en.json").read_text())[0]
     heads = trends.headlines(cfg)
-    user = (f"Write {n} new plots.\nHeadlines today (themes only): {json.dumps(heads, ensure_ascii=False)}\n"
+    user = (f"Write {n} new plots. One finished plot, for the shape only: {json.dumps(example, ensure_ascii=False)}\nHeadlines today (themes only): {json.dumps(heads, ensure_ascii=False)}\n"
             f"Do not repeat these earlier plot openings: {json.dumps(seen, ensure_ascii=False)}")
     try:
         raw, _ = llm.ask_plots(cfg, PLOT_MAKER, user)
     except llm.LLMUnavailable as e:
         db.log("script", f"plot maker: {e}", "warn")
         return []
-    out = [p.strip() for p in (raw.get("plots") or []) if isinstance(p, str) and all(k in p for k in ("HOOK:", "CHARACTERS:", "CLUE:", "ENDING:"))]
+    out = [p.strip() for p in (raw.get("plots") or []) if plot_ok(p.strip() if isinstance(p, str) else p)]
     db.put("plot_titles", (db.get("plot_titles") or []) + [p[:60] for p in out])
     return out[:n]
+
+
+def _plot_state() -> dict:
+    """The plot pointer: i counts the ready-made plots in the file (so that plots can be appended to it),
+    m (only once the made plots are reached) counts the plots the model made itself. The first version kept one number that
+    ran on into the made plots (the file had 34 plots then); a number above 34 without an m is converted once, so that the
+    file plots not yet told are told first."""
+    st = dict(db.get("plots") or {})
+    if "m" not in st and int(st.get("i", 0)) > 34:
+        st["m"], st["i"] = int(st["i"]) - 34, 34
+    return st
 
 
 def next_plot(cfg: dict) -> tuple[int, str] | None:
     """The next ready-made plot (writer.plots names the file in content/), then plots the model
     made itself from the day's headlines (writer.make_plots), or None when there is none.
-    A plot is used for one story; one that twice gives no usable story is passed over."""
+    A plot is used for one story; one that twice gives no usable story is passed over.
+    The returned number is 0..len(file)-1 for the file and len(file)+m for a made plot."""
     w = cfg.get("writer") or {}
     name = w.get("plots")
     if not name:
         return None
     plots = json.loads((config.CODE / "content" / name).read_text())
-    i = int((db.get("plots") or {}).get("i", 0))
-    if i < len(plots):
-        return i, plots[i]
+    st = _plot_state()
+    st["i"], st["m"] = int(st.get("i", 0)), int(st.get("m", 0))
+    if st["i"] < len(plots):
+        return st["i"], plots[st["i"]]
     if not w.get("make_plots"):
         return None
     made = db.get("plots_made") or []
-    j = i - len(plots)
-    if j >= len(made):
+    while st["m"] < len(made) and not plot_ok(made[st["m"]]):      # an old made plot with three speakers or a missing part is passed over
+        st["m"] += 1
+        db.put("plots", st)
+    if st["m"] >= len(made):
         made += make_plots(cfg)
         db.put("plots_made", made)
-    return (i, made[j]) if j < len(made) else None
+    return (len(plots) + st["m"], made[st["m"]]) if st["m"] < len(made) else None
 
 
 def plot_done(i: int, ok: bool) -> None:
-    st = db.get("plots") or {}
-    if int(st.get("i", 0)) != i:
+    try:
+        n_file = len(json.loads((config.CODE / "content" / "plots_en.json").read_text()))
+    except (OSError, ValueError):
+        n_file = 34
+    st = _plot_state()
+    st["i"], st["m"] = int(st.get("i", 0)), int(st.get("m", 0))
+    if (st["i"] if st["i"] < n_file else n_file + st["m"]) != i:
         return
     tries = int(st.get("tries", 0)) + 1
-    db.put("plots", {"i": i + 1, "tries": 0} if ok or tries >= 2 else {"i": i, "tries": tries})
+    st["tries"] = 0 if ok or tries >= 2 else tries
+    if ok or tries >= 2:
+        st["i" if i < n_file else "m"] += 1
+    if not st["m"]:
+        st.pop("m")
+    db.put("plots", st)
 
 
 def write_stories(cfg: dict, n: int = 1, problems: list[str] | None = None, seed: str | None = None, plot: str | None = None) -> tuple[list[dict], str]:
@@ -310,6 +357,8 @@ def tidy_story(raw: dict) -> dict:
         key = re.sub(r"[^a-z]", "", str(k).lower())[:14] or f"p{len(cast)}"
         look = c.get("look") if c.get("look") in VOICE_FOR else "man"
         cast[key] = {"look": look, **VOICE_FOR[look], "name": str(c.get("name") or "")[:18], "art": str(c.get("art") or "")[:170]}
+        if c.get("name_en"):
+            cast[key]["name_en"] = str(c["name_en"]).strip()[:24]
         keys[k] = key
     scenes = []
     for s in raw.get("scenes") or []:
@@ -317,13 +366,112 @@ def tidy_story(raw: dict) -> dict:
             continue
         scenes.append({"who": keys.get(s.get("who"), "narrator"), "say": str(s.get("say") or "").strip(), "show": str(s.get("show") or "").strip()[:40],
                        "setting": s.get("setting") if s.get("setting") in STORY_SETTINGS else "oldroom", "mood": s.get("mood") if s.get("mood") in MOODS else "serious",
-                       "shot": s.get("shot") if s.get("shot") in ("medium", "close") else "medium", "art": str(s.get("art") or "")[:330]})
+                       "shot": s.get("shot") if s.get("shot") in ("medium", "close") else "medium", "art": str(s.get("art") or "")[:330],
+                       **{k: str(s[k]).strip()[:200] for k in ("say_en", "show_en") if s.get(k)}})
     if scenes:
         scenes[0]["host"] = True
     return {"kind": "story", "lang": "hi", "title": str(raw.get("title") or "").strip()[:40], "hook": scenes[0]["say"] if scenes else "",
             "hook_text": str(raw.get("hook_text") or "").strip()[:90], "cast": cast, "scenes": scenes, "cta": "अगली कहानी के लिए फ़ॉलो करें।",
             "cta_roman": "Agli kahani ke liye follow karein.", "caption": str(raw.get("caption") or "").strip(), "caption_roman": str(raw.get("caption_roman") or "").strip(), "hashtags": list(TAGS),
-            "twist": str(raw.get("twist") or "").strip()[:400]}
+            "twist": str(raw.get("twist") or "").strip()[:400],
+            **question_fields(raw), **english_fields(raw)}
+
+
+EN_TAGS = ["hindihorror", "horrorstory", "suspense", "scarystories", "mystery", "reels"]
+SHARE_EN = "Know someone who loves a chilling tale? Send it their way."
+FOLLOW_EN = "Follow for the next story."
+EN_KEYS = ("title_en", "hook_en", "hook_text_en", "cta_en", "question_en", "caption_en")
+
+
+def english_fields(raw: dict) -> dict:
+    """The English texts of a story (on-screen text and the Instagram post), when the writer or the translator gave them."""
+    out = {k: str(raw[k]).strip()[:320] for k in EN_KEYS if raw.get(k)}
+    if out.get("question_en") and (re.search(BAIT, out["question_en"].lower()) or "?" not in out["question_en"] or len(out["question_en"]) > 150):
+        out.pop("question_en")
+    if out.get("caption_en"):
+        out["hashtags_en"] = list(EN_TAGS)
+    return out
+
+
+BAIT = (r"like (if|karo|kar)|tag (karo|kar|your|three|3|a friend)|share (karo )?(if|to win)|comment (yes|1|karo to)|follow (if|and (like|share|comment))|"
+        r"लाइक (करो|करें) (अगर|तो)|टैग (करो|करें)|कमेंट में (हाँ|हां|1) (लिखो|लिखें)|शेयर करो अगर|तीन दोस्तों")
+
+
+def question_fields(raw: dict) -> dict:
+    """The optional question for viewers: kept only when it is short, really a question and not engagement bait."""
+    q, qr = str(raw.get("question") or "").strip(), str(raw.get("question_roman") or "").strip()
+    if not q or not qr or len(q) > 130 or len(qr) > 150 or re.search(BAIT, (q + " " + qr).lower()):
+        return {}
+    if not re.search(r"[\u0900-\u097F]", q) or re.search(r"[\u0900-\u097F]", qr) or ("?" not in q and "?" not in qr):
+        return {}
+    return {"question": q, "question_roman": qr}
+
+
+def english_problems(script: dict) -> list[str]:
+    """What is missing or wrong in the English texts of a written story (audio is Hindi; screen and post are English)."""
+    bad = []
+    latin = lambda t: bool(t) and not re.search(r"[\u0900-\u097F]", t) and len(re.findall(r"[A-Za-z]", t)) >= 3
+    if not all(latin(s.get("say_en", "")) for s in script["scenes"]):
+        bad.append("every scene needs an English line (say_en) in Latin letters")
+    if not all(latin(s["show_en"]) for s in script["scenes"] if s.get("show") and s.get("show_en")) or any(s.get("show") and not s.get("show_en") for s in script["scenes"]):
+        bad.append("every on-screen label needs an English version (show_en)")
+    for k in ("title_en", "hook_en", "cta_en", "caption_en"):
+        if not latin(script.get(k, "")):
+            bad.append(f"{k} is missing or not English")
+    if len(script.get("caption_en", "")) > 400:
+        bad.append("caption_en too long")
+    if re.search(BAIT, " ".join(str(script.get(k, "")) for k in EN_KEYS).lower()):
+        bad.append("engagement bait in the English texts")
+    if any(c.get("name") and not c.get("name_en") for c in script["cast"].values()):
+        bad.append("a cast name has no English spelling (name_en)")
+    return bad
+
+
+TRANSLATOR = (
+    "You translate a short Hindi suspense audio story into natural, clear English for on-screen captions and an Instagram post. "
+    "Keep the meaning, the names and the tension; one English line per Hindi line, short and easy to read at once; do not add or remove facts, do not reveal the twist in the caption. "
+    "The caption is two short sentences that tease. The question is one natural question for viewers about the story, ending with '?', never a request for likes, tags, shares or follows. "
+    "Names are spelled in Latin letters. Reply with ONE JSON object and nothing else: "
+    "{\"title_en\": str, \"hook_en\": str (the first line, translated), \"hook_text_en\": str (at most 9 words), \"cta_en\": str (a short follow line), "
+    "\"caption_en\": str, \"question_en\": str or \"\" when there is no question, \"names_en\": {cast key: English name}, "
+    "\"scenes\": [{\"say_en\": str, \"show_en\": str or \"\"} one per numbered line, in order]}.")
+
+
+def translate_story(cfg: dict, story: dict) -> dict:
+    """The English texts for a Hindi story, from the editor's model in a follow-up request (a short answer, little thinking:
+    the Free plan counts tokens by the minute). Raises llm.LLMUnavailable. Returns {} when the answer is unusable."""
+    lines = [{"n": i, "who": s["who"], "say": s["say"], "show": s.get("show", "")} for i, s in enumerate(story["scenes"], 1)]
+    user = json.dumps({"title": story["title"], "cta": story["cta"], "caption": story.get("caption", ""), "question": story.get("question", ""),
+                       "cast": {k: c.get("name", k) for k, c in story["cast"].items()}, "lines": lines}, ensure_ascii=False)
+    raw, _ = llm.ask_judge(cfg, TRANSLATOR, user, max_tokens=int((cfg.get("writer") or {}).get("translate_max_tokens", 3000)), effort="low")
+    sc = raw.get("scenes")
+    if not isinstance(sc, list) or len(sc) != len(story["scenes"]) or not all(isinstance(x, dict) for x in sc):
+        return {}
+    out = {k: raw.get(k) for k in EN_KEYS}
+    out["scenes"] = sc
+    out["names_en"] = raw.get("names_en") if isinstance(raw.get("names_en"), dict) else {}
+    if not story.get("question"):
+        out["question_en"] = ""
+    return out
+
+
+def apply_english(story: dict, tr: dict) -> None:
+    """Puts a translation into the story (in place)."""
+    for s, x in zip(story["scenes"], tr.get("scenes") or []):
+        s["say_en"] = str(x.get("say_en") or "").strip()[:200]
+        if s.get("show"):
+            s["show_en"] = str(x.get("show_en") or "").strip()[:60]
+    for k, c in story["cast"].items():
+        n = (tr.get("names_en") or {}).get(k)
+        if n:
+            c["name_en"] = str(n).strip()[:24]
+    story.update(english_fields({k: tr.get(k) for k in EN_KEYS}))
+    if story.get("hook_en") is None and story["scenes"]:
+        story["hook_en"] = story["scenes"][0].get("say_en", "")
+
+
+def lines_all(script: dict) -> list[str]:
+    return [s["say"] for s in script["scenes"]]
 
 
 def auto_problems(script: dict, others: list[dict]) -> list[str]:
@@ -342,7 +490,7 @@ def auto_problems(script: dict, others: list[dict]) -> list[str]:
     if len({s["who"] for s in scenes} - {"narrator"}) < 2:
         bad.append("needs two characters who both speak")
     if not 9 <= len(scenes) <= 12:
-        bad.append(f"{len(scenes)} scenes; needs 10 or 11")
+        bad.append(f"{len(scenes)} scenes; needs 9 to 12")
     n, chars = sum(len(s["say"].split()) for s in scenes), sum(len(s["say"]) for s in scenes)
     if not 85 <= n <= 160 or chars > 730:
         bad.append(f"{n} spoken words ({chars} letters); needs 85 to 160 words (about 125 to 145 is best) to fit sixty seconds")
@@ -356,6 +504,10 @@ def auto_problems(script: dict, others: list[dict]) -> list[str]:
         bad.append("caption missing or too long")
     if not scenes[0].get("show") or not scenes[-1].get("show"):
         bad.append("the first and the last scene each need their short on-screen words")
+    if len(re.split(r"[।.?!]", scenes[0]["say"].strip())[0].split()) > 18:
+        bad.append("the first line is too long to be a hook; it must state the strange thing in a few words")
+    if re.search(BAIT, " ".join(lines_all(script)).lower() + " " + script.get("caption", "").lower() + " " + script.get("caption_roman", "").lower() + " " + script.get("caption_en", "").lower()):
+        bad.append("engagement bait (asks for likes, tags or shares)")
     if len(scenes[-1]["say"].split()) > 18:
         bad.append("the last line is too long to land as a twist")
     if len(script.get("twist", "")) < 30:
@@ -382,15 +534,69 @@ def _from_bank(cfg: dict, n: int, is_test: bool) -> list[str]:
     return made
 
 
+def _vet(cfg: dict, s: dict, others: list[dict], plot: str | None, judge: bool = True) -> tuple[list[str], bool]:
+    """(problems, editor_was_reached) for one draft: the automatic checks, the editor, then the English texts
+    (writer.translate: a follow-up request to the editor's model). A draft the editor already passed is marked
+    "_judged" so that a retry after a translation failure does not ask the editor again."""
+    w = cfg.get("writer") or {}
+    try:
+        problems = quality(s) or auto_problems(s, others)
+    except (KeyError, TypeError, IndexError) as e:
+        return [f"draft was missing {e}"], True
+    if problems:
+        return problems, True
+    try:
+        if judge and w.get("judge") and not s.get("_judged"):
+            time.sleep(float(w.get("judge_pause_s", 0) or 0))      # a fresh minute, when the editor is the same model as the writer
+            problems = [f"editor: {p}" for p in judge_story(cfg, s, plot)]
+            if problems:
+                return problems, True
+            s["_judged"] = True
+        if w.get("translate") and not s.get("caption_en"):
+            time.sleep(float(w.get("translate_pause_s", 0) or 0))
+            tr = translate_story(cfg, s)
+            if not tr:
+                return ["the English translation was unusable"], True
+            apply_english(s, tr)
+        if w.get("translate"):
+            problems = english_problems(s)
+    except llm.LLMUnavailable as e:
+        return [f"the editor could not be asked ({str(e)[:120]})"], False
+    s.pop("_judged", None)
+    return problems, True
+
+
 def _from_writer(cfg: dict, n: int) -> list[str]:
     """Stories from the cloud writer; every one that passes the checks is queued. One request a
     run by default (writer.requests_per_run), `batch` stories in it. A service that counts tokens
-    by the minute gets one story a request and a pause before the next request."""
+    by the minute gets one story a request and a pause before the next request.
+    A draft that passed the automatic checks but could not be read by the editor (rate limit) is
+    kept in the database and read first in the next run, so the writer's tokens are not wasted.
+    A draft the editor held back is rewritten once from the same plot with the editor's points."""
     w = cfg.get("writer") or {}
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
     others = bank + [json.loads(r["script"]) for r in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
     batch = int(w.get("batch", 3))
     made: list[str] = []
+    waiting = [x for x in (db.get("pending_drafts") or []) if isinstance(x, dict) and isinstance(x.get("story"), dict)]
+    db.put("pending_drafts", [])
+    for k, x in enumerate(waiting):                 # drafts the editor could not read last time
+        if len(made) >= n:
+            db.put("pending_drafts", waiting[k:])
+            break
+        problems, reached = _vet(cfg, x["story"], others, x.get("plot"))
+        if not reached:
+            db.put("pending_drafts", waiting[k:][:4])
+            break
+        if problems:
+            db.log("script", f"kept draft '{str(x['story'].get('title'))[:30]}' dropped: {'; '.join(problems)[:300]}", "warn")
+            continue
+        rid = save(x["story"], f"written by {x.get('model', 'the writer')}, read later")
+        if rid:
+            made.append(rid); others.append(x["story"])
+            db.log("script", f"new story written: '{x['story']['title']}' ({x.get('model', '')}, read by the editor later)")
+    fix: list[str] | None = None
+    fix_plot = None
     for i in range(int(w.get("requests_per_run", 1))):
         if len(made) >= n:
             break
@@ -398,42 +604,51 @@ def _from_writer(cfg: dict, n: int) -> list[str]:
             time.sleep(float(w.get("pause_s", 61)))
         want = batch if w.get("batch_fixed") else max(n - len(made), batch)
         plot = next_plot(cfg) if want == 1 else None
+        if not plot or plot[0] != fix_plot:
+            fix = None                              # the editor's points belong to the plot they were written for
         try:
-            stories, model = write_stories(cfg, want, plot=plot[1] if plot else None)
+            stories, model = write_stories(cfg, want, fix, plot=plot[1] if plot else None)
         except llm.LLMUnavailable as e:
             db.log("script", f"cloud writer: {e}", "warn")
             break
-        before, judged = len(made), True
+        before, judged, fix = len(made), True, None
         for s in stories:
-            try:
-                problems = quality(s) or auto_problems(s, others)
-            except (KeyError, TypeError, IndexError) as e:
-                problems = [f"draft was missing {e}"]
-            if not problems and w.get("judge"):     # a second model reads it as an editor before it may go out
-                time.sleep(float(w.get("judge_pause_s", 0) or 0))      # a fresh minute, when the editor is the same model as the writer
-                try:
-                    problems = [f"editor: {p}" for p in judge_story(cfg, s, plot[1] if plot else None)]
-                except llm.LLMUnavailable as e:
-                    problems, judged = [f"the editor could not be asked ({str(e)[:120]})"], False
+            problems, reached = _vet(cfg, s, others, plot[1] if plot else None)
+            if not reached:
+                judged = False
+                if not [p for p in problems if not p.startswith("the editor could not")]:
+                    pend = (db.get("pending_drafts") or []) + [{"story": s, "model": model, "plot": plot[1] if plot else None}]
+                    db.put("pending_drafts", pend[-4:])
+                    db.log("script", f"draft '{str(s.get('title'))[:30]}' kept for the editor's next free minute")
+                    continue
             if problems:
                 db.log("script", f"draft '{str(s.get('title'))[:30]}' dropped: {'; '.join(problems)[:300]}", "warn")
+                fix, fix_plot = [p.replace("editor: ", "") for p in problems][:4], (plot[0] if plot else None)
                 continue
             rid = save(s, f"written by {model}" + (f", plot {plot[0] + 1}" if plot else ""))
             if rid:
                 made.append(rid); others.append(s)
                 db.log("script", f"new story written: '{s['title']}' ({model})")
-        if not judged:                              # no editor this hour: nothing unread goes out, and the plot is kept for later
+        if not judged:                              # no editor this hour: the draft waits; its plot is used up only if a draft is kept
+            if plot and db.get("pending_drafts"):
+                plot_done(plot[0], True)
             break
         if plot:
             plot_done(plot[0], len(made) > before)
+        if len(made) > before:
+            fix = None
     return made
 
 
 def bank_left(cfg: dict) -> int:
-    """Bundled stories that have not been queued or posted yet."""
+    """Bundled stories that can still be queued: not queued or posted before (a story whose Reel was
+    rejected keeps its id and can never be saved again, so it must not count) and passing the checks.
+    Counting the others made the run believe a bundled story was at hand, switch the cloud writer off
+    for the due slot, and then find nothing ("No story for the queue")."""
     seen = {r["title"] for r in db.q("SELECT title FROM reels WHERE is_test=0 AND state!='rejected'")}
+    ids = {r["id"] for r in db.q("SELECT id FROM reels WHERE is_test=0")}
     bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
-    return sum(1 for b in bank if b["title"] not in seen)
+    return sum(1 for b in bank if b["title"] not in seen and script_id(b) not in ids and not quality(b))
 
 
 def make_stories(cfg: dict, n: int, is_test: bool = False) -> list[str]:
@@ -472,7 +687,7 @@ def story_problems(script: dict) -> list[str]:
         bad.append("a story needs 6 to 30 scenes")
     if not 90 <= words(script) <= 330:
         bad.append(f"{words(script)} spoken words; a story needs 90 to 330")
-    if "काल्पनिक" not in caption(script) and "kaalpanik" not in caption(script):
+    if "काल्पनिक" not in caption(script) and "kaalpanik" not in caption(script) and "fiction" not in caption(script):
         bad.append("caption must say the story is fiction")
     return bad
 
@@ -535,15 +750,26 @@ def similarity(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, a.split(), b.split(), autojunk=False).ratio()
 
 
+DISCLOSURE_EN_STORY = "This is a work of fiction, told in Hindi with English text. Ahana is an AI character; the story, voice and visuals are AI-generated."
 DISCLOSURE_ROMAN = "Yeh ek kaalpanik kahani hai. Kirdaar, aawazein aur drishya AI se banaye gaye hain."
 
 
 def caption(script: dict) -> str:
+    if script.get("caption_en"):   # the post is in English; the audio is Hindi
+        tags = " ".join("#" + re.sub(r"\s", "", t) for t in script.get("hashtags_en") or EN_TAGS)
+        ask = script.get("question_en", "").strip()
+        follow = script.get("cta_en", "").strip() or FOLLOW_EN
+        mid = (f"{ask}\n" if ask else "") + (follow if re.search(r"(?i)\b(send|share)\b", follow) else f"{SHARE_EN} {follow}")
+        return f"{script['caption_en'].strip()}\n\n{mid}\n\n{DISCLOSURE_EN_STORY}\n\n{tags}"
     tags = " ".join("#" + re.sub(r"\s", "", t) for t in script["hashtags"])
     if script.get("caption_roman"):   # Hindi in the Latin alphabet, the way most people type it
-        return f"{script['caption_roman'].strip()}\n\n{script.get('cta_roman', 'Agli kahani ke liye follow karein.').strip()}\n\n{DISCLOSURE_ROMAN}\n\n{tags}"
+        ask = script.get("question_roman", "").strip()
+        mid = (f"{ask}\nKahani kisi apne ko dikhani ho to share kar dein. " if ask else "") + script.get("cta_roman", "Agli kahani ke liye follow karein.").strip()
+        return f"{script['caption_roman'].strip()}\n\n{mid}\n\n{DISCLOSURE_ROMAN}\n\n{tags}"
     note = DISCLOSURE_HI if script.get("lang") == "hi" else DISCLOSURE
-    return f"{script['caption'].strip()}\n\n{script['cta'].strip()}\n\n{note}\n\n{tags}"
+    ask = script.get("question", "").strip()
+    mid = (f"{ask}\nकिसी अपने को दिखानी हो तो शेयर करें। " if ask else "") + script["cta"].strip()
+    return f"{script['caption'].strip()}\n\n{mid}\n\n{note}\n\n{tags}"
 
 
 # -------------------------------------------------------------------- storing

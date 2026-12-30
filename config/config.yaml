@@ -6,16 +6,18 @@ brand:
     - "b341a98ecd65f8b8506c01ff1381eb5b89ac869cf4ba6f038ea201e38bf6cedf"   # sha256 of the lower-case username
     - "0d45973e083f99c8d27cd43d4d8128ec85308cbf2a00a34a8115a9e42603d334"
 
+story_look: toon               # how stories look: toon = animated cartoon scenes drawn in code that show the story (factory/toon)
+                               # | drawn = the older single-character drawing. Only stories use it; cfg renderer below is separate.
 renderer: illustrated          # illustrated = instant, no AI model | comfyui = photoreal local AI
                                # Never switches by itself. Change it only after `./factoryctl doctor` is clean.
 content:
   kind: story                  # story = Hindi suspense stories with several characters | reel = short tips from the host
   bank: stories_hi.json        # where finished scripts come from when no local AI model writes them
-  stories_ahead: 3             # keep this many stories written and waiting, so a writer outage never empties a slot
+  stories_ahead: 4             # keep this many stories written and waiting, so a writer outage never empties a slot
   screen_label: false          # the small line on the picture ("AI कहानी · काल्पनिक"). Off at the owner's request;
                                # Instagram's AI label and the caption's fiction sentence stay.
   reels_per_day: 2             # how many to produce per day
-  buffer_target: 6             # stop producing while this many finished Reels are waiting
+  buffer_target: 4             # stop producing while this many finished Reels are waiting
   research: true               # read public Hacker News headlines for topic ideas
   pillars:                     # what the influencer talks about
     - small digital habits
@@ -45,6 +47,10 @@ writer:
                                # When the plots are used up the writer goes back to inventing from a premise.
   lean_prompt: true            # shorter instructions: only the titles already used, not their premises
   judge: true                  # a story goes out only after the editor (groq.judge) has let it through; without the editor, none does
+  translate: true              # audio stays Hindi; the on-screen text and the Instagram post are English: after the editor passes a story the
+                               # editor's model translates it in a follow-up request (title, hook, lines, labels, names, caption, question)
+  translate_max_tokens: 3000   # room for that answer (the Free plan counts tokens a minute)
+  translate_pause_s: 61        # a fresh minute between the editor's reading and the translation
   max_seconds: 360             # the most time one request spends on the writer; after that the bundled stories are used
   groq:
     # The writer's models, asked in this order with each key; the next one when the one before fails or is resting.
@@ -122,7 +128,7 @@ comfyui:
 photo:                         # the photo look: photoreal stills made by ComfyUI, one per shot of a story.
                                # See docs/CLOUD_DEPLOY.md, "The photo look". Costs nothing: open models on GitHub's free machine.
   enabled: true                # the "Photos" workflow makes sets for the coming stories (only stories of men and of things, see `women`)
-  live: true                  # posts use them. false = sets are made and stored, posts keep the drawn look
+  live: false                  # posts use them. false = sets are made and stored, posts use the toon look (story_look)
   review: true                 # a set is used only after it was looked at and passed ("ok" in its entry of the shots file)
   shots: shots_en.json         # what each scene shows, written per story; a story without an entry keeps the drawn look
   checkpoint: realistic-vision-v6.safetensors   # Realistic Vision 6.0 B1 (Stable Diffusion 1.5, CreativeML OpenRAIL-M licence)
@@ -152,16 +158,20 @@ photo:                         # the photo look: photoreal stills made by ComfyU
 
 schedule:
   timezone: Asia/Kolkata
-  # Four Reels a day, at the hours when most people in India are on Instagram (the owner's choice, 26 December 2026,
-  # after one an hour gave no reach). Instagram shows each new Reel to a small group first and goes on only if they
-  # watch it to the end and send it to friends, so fewer and better Reels, at busy hours, give each its best chance.
-  # Hourly again: put the 24 hour slots back (see git history) and max_per_day 24.
-  slots: ["08:00", "13:00", "19:00", "21:00"]
-  starts: "2026-12-26T18:30+05:30"   # when this schedule came into use: earlier slots are not treated as missed.
+  # Two Reels a day: one in the morning and one in the evening (the owner's choice, 30 December 2026). 08:00 catches the
+  # commute and breakfast scroll, 19:00 the evening peak. Instagram shows each new Reel to a small group first and goes on
+  # only if they watch it to the end and send it to friends, so two good Reels at busy hours give each its best chance.
+  # More Reels: add slots, raise max_per_day, and check docs/CLOUD_DEPLOY.md (the wait-<minutes> timers) first.
+  slots: ["08:00", "19:00"]
+  starts: "2026-12-30T23:30+05:30"   # when this schedule came into use: earlier slots are not treated as missed.
                                # Set it to the time of the change whenever the slots are changed.
-  max_per_day: 20
-  min_gap_minutes: 40          # less than the hour between slots, so a post a few minutes late does not push the next one
-  slot_grace_minutes: 180      # a slot missed by up to this long is still posted
+  max_per_day: 2               # never more than the number of slots, so a late or manual post cannot eat the next slot
+  min_gap_minutes: 120         # a post a few minutes late never pushes the next slot (they are 11 and 13 hours apart)
+  slot_grace_minutes: 240      # a slot missed by up to this long is still posted. Must stay far below the gap between two slots
+                               # (11 h): a missed 08:00 Reel is caught up by 12:00 at the latest, never on top of the 19:00 one
+  timers: [330, 75, 45, 15]    # the wait-<minutes> environments that exist in the GitHub repository (Settings > Environments).
+                               # With two slots the gaps are 11-13 h, so a chain needs about four runs per gap with these.
+                               # After creating wait-660 add it here (and only then): the chain then needs one run per gap.
   night_cutoff: "01:00"        # a slot missed the day before is not caught up after this time of night
   flexible_hours: ["05:30", "23:59"]   # GitHub Actions only: a run GitHub starts by itself may post at any time inside these hours
   engine: n8n                  # n8n | builtin (builtin needs no n8n; do not run both)

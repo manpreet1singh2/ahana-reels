@@ -35,7 +35,7 @@ The run commits `state/factory.db` after every cycle. That file is what prevents
 
 ## What a run does now (Hindi stories)
 
-- **A Reel every hour** (see "The public copy and its own clock" below for the schedule and how it keeps time).
+- **Two Reels a day, morning and evening** (see "The public copy and its own clock" below for the schedule and how it keeps time).
 - **Stories**: the bundled ones in `content/stories_hi.json` (68 on 26 Dec 2026), posted in order, three always kept ready
   ahead of their slot; `state/STATUS.md` shows how many are left. A cloud writer adds new ones: see "The story writer" at
   the end. Two other free services were tried on 23 Dec 2026 and dropped: GitHub Models answered every request with a
@@ -70,10 +70,12 @@ solves both inside GitHub:
 - **Catching up**: a slot stays open for five hours. If the clock stood still for a while, the missed slots are posted
   one hour apart until the day is back on time, so the day still ends with thirteen. Slots of the day before are not
   caught up after 01:00 at night (`schedule.night_cutoff`).
-- **Schedule**: four Reels a day (`schedule.slots`: 08:00, 13:00, 19:00, 21:00 IST; `max_per_day: 4`, `min_gap_minutes: 40`) since
-  26 December 2026; fewer, better-spaced posts keep the story supply lasting. For one an hour, put 24 hourly slots back and
-  raise `max_per_day`. A run wakes a few minutes before the slot. When the slots are changed, set `schedule.starts` to the
-  time of the change, or the slots before it are caught up as if they had been missed.
+- **Schedule**: two Reels a day since 30 December 2026 (`schedule.slots`: 08:00 and 19:00 IST; `max_per_day: 2`,
+  `min_gap_minutes: 120`, `slot_grace_minutes: 240`). A missed morning slot is still posted until 12:00 and never on top of the
+  evening one. The gaps are 11 and 13 hours, so a chain needs about four short runs per gap with the timers `wait-330/75/45/15`
+  (`schedule.timers`). Optional: create a `wait-600` environment (wait timer 600 minutes) and add 600 to `schedule.timers`; the
+  chain then needs about two runs per gap. When the slots are changed, set `schedule.starts` to the time of the change, or the
+  slots before it are caught up as if they had been missed.
 - **Instagram's daily allowance**: the account's own figure is read before every post (Meta's pages give both 50 and 100
   in 24 hours). Reels come first; a Story teaser is skipped when fewer than six posts of the allowance are left.
 - **No line on the picture**: `content.screen_label: false` leaves the small "AI story, fiction" line off the video. The

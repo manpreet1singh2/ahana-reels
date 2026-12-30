@@ -718,9 +718,7 @@ def status_markdown(cfg: dict) -> str:
                   f"next plot {plots + 1}; takes over when {w.get('bank_reserve', 0)} bundled stories are left"
                   + (f"; **set aside: {', '.join(aside)}**" if aside else ""))
     if cfg["content"].get("kind") == "story":
-        seen = {r["title"] for r in db.q("SELECT title FROM reels WHERE is_test=0 AND state!='rejected'")}
-        bank = json.loads((config.CODE / "content" / cfg["content"].get("bank", "stories_hi.json")).read_text())
-        left = sum(1 for b in bank if b["title"] not in seen) + n.get("scripted", 0) + n.get("ready", 0)
+        left = content.bank_left(cfg) + n.get("scripted", 0) + n.get("ready", 0)
     st: dict = {}
     for r in db.q("SELECT v FROM kv WHERE k LIKE 'story:%'"):
         k = json.loads(r["v"]).get("state", "?"); st[k] = st.get(k, 0) + 1
@@ -743,7 +741,7 @@ def status_markdown(cfg: dict) -> str:
         f"- **Posting:** {'LIVE' if not g else 'not posting: ' + '; '.join(g)}",
         f"- **Next slot:** {publisher.next_slot(cfg)}",
         f"- **Published:** {n.get('published', 0)}  |  **Queued:** {n.get('scripted', 0) + n.get('ready', 0)}  |  **Failed:** {n.get('failed', 0) + n.get('rejected', 0)}  |  **Checking with Instagram:** {n.get('uncertain', 0)}",
-        *([f"- **Stories left to post:** {left} (about {left / max(1, cfg['schedule']['max_per_day']):.0f} days at {cfg['schedule']['max_per_day']} a day)"] if left is not None else []),
+        *([f"- **Stories left to post:** {left} (about {left / max(1, cfg['schedule']['max_per_day']):.1f} days at {cfg['schedule']['max_per_day']} a day)"] if left is not None else []),
         *([writer] if writer else []),
         *([look] if look else []),
         f"- **Story teasers:** {st.get('published', 0)} posted" + (f", {st.get('failed', 0) + st.get('unknown', 0)} not posted" if st.get('failed') or st.get('unknown') else ""),

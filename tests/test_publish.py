@@ -673,3 +673,75 @@ def test_older_reels_are_copied_to_the_page_a_few_at_a_time_and_only_once(rig, m
     assert out["n"] == 2 and sent == ["https://cdn.example/m0.mp4", "https://cdn.example/m1.mp4"] or sorted(sent) == ["https://cdn.example/m0.mp4", "https://cdn.example/m1.mp4"]
     assert db.get("facebook:o0")["state"] == "published" and db.get("facebook:o1")["state"] == "published"
     assert facebook.backfill(cfg, Meta(), limit=5)["n"] == 0                  # nothing is copied twice
+
+
+# ---------------------------------------------------------------- two Reels a day (30 Dec 2026)
+def _two(cfg):
+    """The schedule and content settings of the real config/config.yaml (the fixture's local.yaml overrides them for the other tests)."""
+    import yaml
+    real = yaml.safe_load((config.CODE / "config" / "config.yaml").read_text())
+    cfg["schedule"] = {**real["schedule"], "starts": None}; cfg["content"] = real["content"]
+    return cfg["schedule"]
+
+
+def test_configured_schedule_is_two_reels_a_day(rig):
+    from zoneinfo import ZoneInfo
+    m, cfg = rig; s = _two(cfg)
+    assert s["slots"] == ["08:00", "19:00"] and s["max_per_day"] == 2
+    s["starts"] = json.loads(json.dumps(__import__("yaml").safe_load((config.CODE / "config" / "config.yaml").read_text())["schedule"], default=str))["starts"]
+    tz = ZoneInfo(s["timezone"]); xs = publisher.slots(cfg, datetime(2026, 12, 31))
+    gap = (xs[1] - xs[0]).total_seconds() / 60
+    assert s["slot_grace_minutes"] < gap and s["min_gap_minutes"] < gap          # a late morning post can never swallow the evening slot
+    assert s["slot_grace_minutes"] + s["min_gap_minutes"] < gap
+    assert publisher._dt(s["starts"]).astimezone(tz) < xs[0]
+    assert cfg["content"]["reels_per_day"] == 2 and cfg["content"]["stories_ahead"] >= 2 and cfg["content"]["buffer_target"] >= cfg["content"]["reels_per_day"]
+
+
+def test_two_slots_never_post_a_third_or_double_the_evening(rig, monkeypatch):
+    from zoneinfo import ZoneInfo
+    m, cfg = rig; _two(cfg)
+    for v in ("FACTORY_FLEXIBLE", "FACTORY_POST_NOW"): monkeypatch.delenv(v, raising=False)
+    ist = lambda h, mi, d=31: datetime(2026, 12, d, h, mi, tzinfo=ZoneInfo("Asia/Kolkata")).astimezone(timezone.utc)
+    db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
+    assert publisher.due_slot(cfg, ist(7, 59)) is None
+    assert publisher.due_slot(cfg, ist(8, 0)).startswith("2026-12-31T08:00")
+    assert publisher.due_slot(cfg, ist(11, 59)).startswith("2026-12-31T08:00")     # a morning run that woke late still posts
+    assert publisher.due_slot(cfg, ist(12, 1)) is None                             # ...but never in the afternoon, on top of the evening
+    assert publisher.due_slot(cfg, ist(19, 0)).startswith("2026-12-31T19:00")
+    rid = db.one("SELECT id FROM reels WHERE is_test=0 LIMIT 1")["id"]
+    for slot, at in (("08:00", ist(8, 3)), ("19:00", ist(19, 3))):
+        db.run("INSERT INTO reels (id,title,script,source,state,slot,published_at,created_at,updated_at) SELECT ?,title,script,source,'published',?,?,created_at,updated_at FROM reels WHERE id=?",
+               f"p{slot}", f"2026-12-31T{slot}+05:30", at.isoformat(timespec="seconds"), rid)
+    assert publisher.due_slot(cfg, ist(19, 30)) is None and publisher.due_slot(cfg, ist(22, 0)) is None     # the day is full
+    assert publisher.next_post_time(cfg, ist(19, 30)) == datetime(2027, 1, 1, 8, 0, tzinfo=ZoneInfo("Asia/Kolkata"))                                         # next: tomorrow's morning
+
+
+def test_next_wait_with_long_gaps_and_owner_timers(rig):
+    from zoneinfo import ZoneInfo
+    m, cfg = rig; _two(cfg)
+    ist = lambda h, mi, d=31: datetime(2026, 12, d, h, mi, tzinfo=ZoneInfo("Asia/Kolkata")).astimezone(timezone.utc)
+    db.run("UPDATE reels SET published_at=NULL, publish_sent_at=NULL, slot=NULL")
+    rid = db.one("SELECT id FROM reels WHERE is_test=0 LIMIT 1")["id"]
+    db.run("INSERT INTO reels (id,title,script,source,state,slot,published_at,created_at,updated_at) SELECT ?,title,script,source,'published',?,?,created_at,updated_at FROM reels WHERE id=?",
+           "pm", "2026-12-31T08:00+05:30", ist(8, 2).isoformat(timespec="seconds"), rid)
+    # 11 hours to the evening slot: only the existing environments are used, longest first, and the last hop lands before the slot
+    assert publisher.next_wait(cfg, ist(8, 10)) == "wait-330"
+    assert publisher.next_wait(cfg, ist(13, 45)) == "wait-75"                      # 5 h 15 min left: 330 would overshoot
+    assert publisher.next_wait(cfg, ist(18, 30)) == "wait-15"
+    cfg["schedule"]["timers"] = [600, 330, 75, 45, 15]                    # after the owner creates wait-600
+    assert publisher.next_wait(cfg, ist(8, 10)) == "wait-600"
+    assert publisher.next_wait(cfg, ist(18, 10)) == "wait-45"
+
+
+def test_a_rejected_bundled_story_is_not_counted_as_left(rig, monkeypatch):
+    """bank_left decides whether the cloud writer is switched off for the due slot: a story that can never be queued again must not count."""
+    m, cfg = rig
+    bank = [s for s in json.loads((config.CODE / "content" / cfg["content"]["bank"]).read_text()) if not content.quality(s)]
+    before = content.bank_left(cfg)
+    rid = content.save(bank[0], "bundled script")
+    if rid:
+        db.update_reel(rid, state="rejected")
+    after = content.bank_left(cfg)
+    assert after == before - 1 if rid else after == before
+    assert content.bank_left(cfg) == len([b for b in bank if content.script_id(b) not in {r["id"] for r in db.q("SELECT id FROM reels WHERE is_test=0")}
+                                          and b["title"] not in {r["title"] for r in db.q("SELECT title FROM reels WHERE is_test=0 AND state!='rejected'")}])

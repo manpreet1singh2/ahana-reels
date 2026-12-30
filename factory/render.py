@@ -12,20 +12,73 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from . import avatar, cinema, config, content, db, identity, music, qa, voice
+from . import avatar, cinema, config, content, db, identity, mix, music, qa, voice
 
 FPS, W, H = 30, avatar.W, avatar.H
-CAP_Y, SHOW_Y = 1470, 262     # clear of Instagram's own buttons and caption
+CAP_Y, SHOW_Y = 1420, 262     # clear of Instagram's own buttons and caption
 
 
 LANG = "en"   # set per render; Hindi needs a Devanagari font and complex text layout
 
 
+class SkFont:
+    """Devanagari text shaped by Skia's HarfBuzz. Pillow's own Hindi shaping needs libraqm and
+    libfribidi on the machine; without them every vowel sign (the i-matra in "रवि", "टिकट") lands
+    on the wrong letter, so Hindi is always shaped here, the same on a Mac and on the runner."""
+
+    _fc = None
+
+    def __init__(self, size: int, weight: int):
+        import skia
+        from skia import textlayout as tl
+        self.size, self.sk, self.tl = size, skia, tl
+        self.family = "PopB" if weight >= 700 else "PopM"
+        if SkFont._fc is None:
+            prov = tl.TypefaceFontProvider()
+            for fam, name in (("PopB", "Poppins-Bold.ttf"), ("PopM", "Poppins-Medium.ttf")):
+                prov.registerTypeface(skia.Typeface.MakeFromFile(str(config.CODE / "assets/fonts" / name)), fam)
+            fc = tl.FontCollection(); fc.setDefaultFontManager(prov, "PopB")
+            SkFont._fc, SkFont._prov, SkFont._uni = fc, prov, skia.Unicode()
+
+    def _para(self, text: str, paint):
+        b = self.tl.ParagraphBuilder.make(self.tl.ParagraphStyle(), SkFont._fc, SkFont._uni)
+        st = self.tl.TextStyle(); st.setFontFamilies([self.family]); st.setFontSize(self.size); st.setForegroundPaint(paint)
+        b.pushStyle(st); b.addText(text)
+        p = b.Build(); p.layout(10000)
+        return p
+
+    def getlength(self, text: str) -> float:
+        return float(self._para(text, self.sk.Paint(Color=self.sk.ColorWHITE)).LongestLine)
+
+    def draw(self, im: Image.Image, xy, text: str, fill: str, stroke_width: int = 0, stroke_fill: str = "#000000") -> None:
+        """Draws `text` centred on xy (anchor "mm") into an RGBA image."""
+        sk = self.sk
+        col = lambda h: sk.ColorSetRGB(int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16))
+        p = self._para(text, sk.Paint(AntiAlias=True, Color=col(fill)))
+        pad = stroke_width + 4; w, h = int(p.LongestLine) + 2 * pad, int(p.Height) + 2 * pad
+        surf = sk.Surface(w, h); cv = surf.getCanvas(); cv.clear(sk.ColorTRANSPARENT)
+        if stroke_width:
+            sp = sk.Paint(AntiAlias=True, Color=col(stroke_fill), Style=sk.Paint.kStroke_Style, StrokeWidth=2 * stroke_width, StrokeJoin=sk.Paint.kRound_Join)
+            self._para(text, sp).paint(cv, pad, pad)
+        p.paint(cv, pad, pad)
+        a = surf.makeImageSnapshot().toarray(colorType=sk.kRGBA_8888_ColorType, alphaType=sk.kUnpremul_AlphaType)
+        x, y = int(round(xy[0] - w / 2)), int(round(xy[1] - h / 2))
+        layer = Image.new("RGBA", im.size); layer.paste(Image.fromarray(a), (x, y))
+        im.alpha_composite(layer)
+
+
+def put(im: Image.Image, xy, text: str, f, fill: str, stroke_width: int = 0, stroke_fill: str | None = None) -> None:
+    """Centred text (anchor "mm") in either kind of font."""
+    if isinstance(f, SkFont):
+        f.draw(im, xy, text, fill, stroke_width, stroke_fill or "#000000")
+    else:
+        ImageDraw.Draw(im).text(xy, text, font=f, fill=fill, anchor="mm", stroke_width=stroke_width, stroke_fill=stroke_fill)
+
+
 @lru_cache(maxsize=32)
 def _font(size: int, weight: int, lang: str):
     if lang == "hi":
-        name = "Poppins-Bold.ttf" if weight >= 700 else "Poppins-Medium.ttf"
-        return ImageFont.truetype(str(config.CODE / "assets/fonts" / name), size, layout_engine=ImageFont.Layout.RAQM)
+        return SkFont(size, weight)
     f = ImageFont.truetype(str(config.CODE / "assets/fonts/Montserrat.ttf"), size)
     f.set_variation_by_axes([weight])
     return f
@@ -57,12 +110,12 @@ VOICES = ("#FFFFFF", "#FFD76A", "#8FE3FF", "#FFB3C7")   # narrator, then each ch
 @lru_cache(maxsize=256)
 def caption_img(text: str, color: str = "#FFFFFF") -> np.ndarray:
     size = 78
-    while len(_wrap(text, font(size, 800), 860)) > 2:
+    while len(_wrap(text, font(size, 800), 820)) > 2 and size > 48:
         size -= 6
-    f = font(size, 800); ls = _wrap(text, f, 860); lh = int(size * 1.18)
+    f = font(size, 800); ls = _wrap(text, f, 820); lh = int(size * 1.18)
     im = Image.new("RGBA", (W, lh * len(ls) + 40)); d = ImageDraw.Draw(im)
     for i, l in enumerate(ls):
-        d.text((W / 2, 20 + lh * (i + .5)), l, font=f, fill=color, anchor="mm", stroke_width=9, stroke_fill="#120D16")
+        put(im, (W / 2, 20 + lh * (i + .5)), l, f, color, 9, "#120D16")
     return np.asarray(im)
 
 
@@ -71,7 +124,7 @@ def name_img(text: str, color: str) -> np.ndarray:
     """Who is speaking, above the subtitle."""
     f = font(40, 700); w = int(f.getlength(text)) + 56; im = Image.new("RGBA", (w, 66)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, 65), 33, fill=(12, 9, 16, 205), outline=color, width=3)
-    d.text((w / 2, 33), text, font=f, fill=color, anchor="mm")
+    put(im, (w / 2, 33), text, f, color)
     return np.asarray(im)
 
 
@@ -84,19 +137,47 @@ def hook_img(text: str) -> np.ndarray:
     f = font(size, 800); ls = _wrap(text, f, 940); lh = int(size * 1.22); pad = 34
     im = Image.new("RGBA", (W, lh * len(ls) + pad * 2 + 16)); d = ImageDraw.Draw(im)
     for i, l in enumerate(ls):
-        d.text((W / 2, pad + lh * (i + .5)), l, font=f, fill="#FFC83D", anchor="mm", stroke_width=12, stroke_fill="#0B0810")
+        put(im, (W / 2, pad + lh * (i + .5)), l, f, "#FFC83D", 12, "#0B0810")
     bw = min(520, int(max(f.getlength(l) for l in ls) * .5))
     d.rounded_rectangle(((W - bw) / 2, im.height - 14, (W + bw) / 2, im.height - 4), 5, fill="#E5383B")
     return np.asarray(im)
 
 
 @lru_cache(maxsize=4)
-def end_img(text: str) -> np.ndarray:
-    f = font(64, 800); ls = _wrap(text, f, 900); lh = 80
-    im = Image.new("RGBA", (W, lh * len(ls) + 40)); d = ImageDraw.Draw(im)
-    for i, l in enumerate(ls):
-        d.text((W / 2, 20 + lh * (i + .5)), l, font=f, fill="#FFC83D", anchor="mm", stroke_width=10, stroke_fill="#0B0810")
+def end_img(cta: str, question: str = "", share: str = "") -> np.ndarray:
+    """The closing card: the question to answer in the comments (when the script has one), then
+    the call to follow in a plate, then a line that says who to send it to. Kept inside
+    x 120..960 and y above ~1450, clear of Instagram's side buttons and caption strip."""
+    parts, y = [], 0
+    if question:
+        size = 70
+        while len(_wrap(question, font(size, 800), 840)) > 3 and size > 50:
+            size -= 4
+        f = font(size, 800); lh = int(size * 1.3)
+        parts.append(("q", _wrap(question, f, 840), f, lh)); y += lh * len(parts[-1][1]) + 50
+    f = font(52, 800); cl = _wrap(cta, f, 780); parts.append(("c", cl, f, 72)); y += 72 * len(cl) + 70
+    if share:
+        f = font(38, 700); parts.append(("s", _wrap(share, f, 840), f, 56)); y += 56 * len(parts[-1][1])
+    im = Image.new("RGBA", (W, y + 40)); d = ImageDraw.Draw(im); y = 20
+    for kind, ls, f, lh in parts:
+        if kind == "q":
+            for i, l in enumerate(ls):
+                put(im, (W / 2, y + lh * (i + .5)), l, f, "#FFF3DC", 10, "#0B0810")
+            y += lh * len(ls) + 50
+        elif kind == "c":
+            w = int(max(f.getlength(l) for l in ls)) + 90; h = 72 * len(ls) + 36
+            d.rounded_rectangle(((W - w) / 2, y, (W + w) / 2, y + h), 36, fill="#E5383B")
+            for i, l in enumerate(ls):
+                put(im, (W / 2, y + 18 + 72 * (i + .5)), l, f, "#FFFFFF")
+            y += h + 34
+        else:
+            for i, l in enumerate(ls):
+                put(im, (W / 2, y + lh * (i + .5)), l, f, "#FFC83D", 7, "#0B0810")
     return np.asarray(im)
+
+
+SHARE_EN, CTA_EN = "Send this to the friend who walks home alone at night", "Follow for the next story"
+SHARE_HI ="इसे उस दोस्त को भेजिए जो रात में अकेला चलता है"
 
 
 @lru_cache(maxsize=64)
@@ -112,7 +193,7 @@ def show_img(text: str, dark: bool = False) -> np.ndarray:
     else:
         d.rounded_rectangle(((W - w) / 2, 0, (W + w) / 2, im.height - 1), 26, fill="#FFF7E8")
     for i, l in enumerate(ls):
-        d.text((W / 2, 28 + lh * (i + .5)), l, font=f, fill="#FFF3DC" if dark else "#241A22", anchor="mm")
+        put(im, (W / 2, 28 + lh * (i + .5)), l, f, "#FFF3DC" if dark else "#241A22")
     return np.asarray(im)
 
 
@@ -120,7 +201,7 @@ def show_img(text: str, dark: bool = False) -> np.ndarray:
 def badge_img(text: str = "AI character") -> np.ndarray:
     f = font(27, 600); w = int(f.getlength(text)) + 60; im = Image.new("RGBA", (w, 52)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, 51), 26, fill=(27, 20, 32, 170))
-    d.text((w / 2, 26), text, font=f, fill="#FFF7E8", anchor="mm")
+    put(im, (w / 2, 26), text, f, "#FFF7E8")
     return np.asarray(im)
 
 
@@ -138,6 +219,9 @@ class Illustrated:
         self.story = content.is_story(script)
         self.cast = {n: avatar.character(c["look"], **c.get("style", {})) for n, c in script.get("cast", {}).items()}
         self.air = cinema.Air(seed) if self.story else None
+        if self.air:
+            self.air.vig = (self.air.vig * .8).astype(np.uint8)   # the drawn scenes are dark already: a softer vignette
+            self.grade = cinema.night_grade()
 
     def frame(self, i: int, k: int) -> np.ndarray:
         s, t = self.sc[k], i / FPS
@@ -150,7 +234,11 @@ class Illustrated:
             fx, since = set(s.get("fx") or ()), t - self.spans[k]["t0"]
             if "shake" in fx and since < 1.4:
                 f = self.air.jolt(f, t, since)
-            f = self.air.apply(f, t, i, s.get("fog", .5 if s["setting"] in cinema.OUTDOOR else .2), fx, since, vignette=False)
+            f = cv2.LUT(f, self.grade)                          # cold shadows, crushed blacks, warm highlights
+            if t < .7:                                          # the opening settles in from a slight push, which catches the eye
+                z = 1 + .07 * (1 - t / .7) ** 2
+                f = cv2.warpAffine(f, np.float32([[z, 0, W * (1 - z) / 2], [0, z, H * (1 - z) / 2]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            f = self.air.apply(f, t, i, s.get("fog", .5 if s["setting"] in cinema.OUTDOOR else .2), fx, since, vignette=True)
         return f
 
 
@@ -217,7 +305,20 @@ SOURCES = {"illustrated": Illustrated, "comfyui": Photoreal}
 
 # ---------------------------------------------------------------------- render
 STORY_MAX_S, MAX_TEMPO = 60.0, 1.25
-HOOK_S, END_S = 2.8, 2.0      # the opening line on screen, and the closing call to follow
+HOOK_S, END_S, END_Q_S = 2.8, 2.6, 4.2     # the opening line on screen, and the closing call to follow
+HOOK_Y = 300                  # inside the 4:5 grid crop of the cover and below Instagram's top bar
+
+
+@lru_cache(maxsize=8)
+def _hook_wash_base(rows: int) -> np.ndarray:
+    y = np.arange(rows, dtype=np.float32)
+    return np.clip((rows - y) / 260, 0, 1) ** 1.2 * .62 + 0     # darkness 0..0.62, fading out at the bottom of the band
+
+
+def _hook_wash(rows: int, amount: float) -> np.ndarray:
+    return (1 - _hook_wash_base(rows) * amount)[:, None, None]
+
+
 TEASER_AT, TEASER_TAIL = 13.0, 2.8   # the Story teaser: cut near this second, then a card that sends people to the Reel
 RAIN, LAMP = "बारिश", ("बत्ती", "बल्ब", "लालटेन", "मोमबत्ती", "टॉर्च")
 
@@ -246,8 +347,66 @@ def staged(script: dict) -> list[dict]:
     return sc
 
 
+def english(script: dict) -> bool:
+    """On-screen text in English over Hindi speech: when every scene carries its `say_en`.
+    Stories without the English fields keep their Hindi text."""
+    sc = script.get("scenes") or []
+    return bool(sc) and all(str(s.get("say_en") or "").strip() for s in sc)
+
+
+def chunk_en(text: str, max_words: int = 6, max_chars: int = 34) -> list[str]:
+    """Readable subtitle pieces: break after commas and dashes first, then balance the rest."""
+    out = []
+    for seg in re.findall(r"[^,;:\u2014]+[,;:\u2014]?", text.strip()):
+        w = seg.split()
+        if not w:
+            continue
+        n = max(1, -(-len(w) // max_words))
+        while n < len(w) and max(len(" ".join(w[i * len(w) // n:(i + 1) * len(w) // n])) for i in range(n)) > max_chars:
+            n += 1
+        out += [" ".join(w[i * len(w) // n:(i + 1) * len(w) // n]) for i in range(n)]
+    return out
+
+
+def english_caps(scenes: list[dict], caps: list[dict], spans: list[dict]) -> list[dict]:
+    """English subtitles timed to the Hindi speech. Each English sentence takes the time the
+    matching Hindi sentence is spoken (found by walking the Hindi subtitle pieces); when the
+    sentence counts differ, the whole scene's speech is shared out instead. Inside a sentence
+    the time goes to the pieces in proportion to their length."""
+    sent = lambda t: [x for x in re.findall(r"[^.!?।]+[.!?।]*", t) if re.search(r"\w", x)]
+    squash = lambda t: len(re.sub(r"\s", "", t))
+    out = []
+    for k, (s, sp) in enumerate(zip(scenes, spans)):
+        mine = [c for c in caps if sp["t0"] - 1e-6 <= c["t0"] < sp["t1"]]
+        if not mine:
+            continue
+        en, hi = sent(s["say_en"]), sent(s["say"])
+        if len(en) == len(hi) and len(en) > 1:
+            wins, j = [], 0
+            for h in hi:
+                need, first = squash(h), j
+                while j < len(mine) and need > 0:
+                    need -= squash(mine[j]["text"]); j += 1
+                wins.append((mine[first]["t0"], mine[max(first, j - 1)]["t1"]) if j > first else None)
+            if j != len(mine) or any(w is None for w in wins):
+                wins = None
+        else:
+            wins = None
+        if wins is None:
+            en, wins = [s["say_en"]], [(mine[0]["t0"], mine[-1]["t1"])]
+        for e, (t0, t1) in zip(en, wins):
+            parts = chunk_en(e); tot = sum(len(p) + 4 for p in parts); cur = t0
+            for p in parts:
+                end = cur + (t1 - t0) * (len(p) + 4) / tot
+                out.append({"t0": cur, "t1": end, "text": p}); cur = end
+    return out
+
+
 def hook_text(script: dict) -> str:
     """One line that says why to stay: the script's own hook, else the first sentence of its caption."""
+    if english(script):
+        t = script.get("hook_en") or script.get("title_en") or re.split(r"(?<=[.!?])\s", str(script["scenes"][0]["say_en"]).strip())[0]
+        return str(t).strip().rstrip(".")
     t = script.get("hook_text") or re.split(r"(?<=[।.!?])\s", script["caption"].strip())[0]
     return t.strip().rstrip("।.")
 
@@ -260,9 +419,9 @@ def teaser(out: Path, spans: list[dict], work: Path) -> Path | None:
         return None
     t = min(ends, key=lambda x: abs(x - TEASER_AT))
     card = Image.new("RGBA", (W, H), (6, 4, 10, 170)); d = ImageDraw.Draw(card)
-    for y, size, weight, color, text in ((760, 60, 700, "#FFF3DC", "आगे क्या हुआ?"), (900, 104, 800, "#FFC83D", "पूरी कहानी"), (1036, 104, 800, "#FFC83D", "Reel में देखें"),
-                                         (1190, 50, 600, "#FFF3DC", "प्रोफ़ाइल पर सबसे नई Reel")):
-        d.text((W / 2, y), text, font=_font(size, weight, "hi"), fill=color, anchor="mm", stroke_width=8, stroke_fill="#0B0810")
+    t4 = ("आगे क्या हुआ?", "पूरी कहानी", "Reel में देखें", "प्रोफ़ाइल पर सबसे नई Reel") if LANG == "hi" else ("What happened next?", "THE FULL STORY", "Watch the Reel", "Newest Reel on the profile")
+    for (y, size, weight, color), text in zip(((760, 60, 700, "#FFF3DC"), (900, 104, 800, "#FFC83D"), (1036, 104, 800, "#FFC83D"), (1190, 50, 600, "#FFF3DC")), t4):
+        put(card, (W / 2, y), text, _font(size if LANG == "hi" or len(text) < 14 else 84 if y < 1100 else size, weight, LANG), color, 8, "#0B0810")
     card.save(work / "teaser_card.png")
     dst = out.with_name(out.stem + "_story.mp4")
     fl = (f"[0:v]trim=0:{t:.3f},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={TEASER_TAIL}[v];"
@@ -270,7 +429,7 @@ def teaser(out: Path, spans: list[dict], work: Path) -> Path | None:
           f"[0:a]atrim=0:{t:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={t - .4:.3f}:d=0.4,apad=pad_dur={TEASER_TAIL}[a]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out), "-loop", "1", "-framerate", str(FPS), "-i", str(work / "teaser_card.png"),
                     "-filter_complex", fl, "-map", "[o]", "-map", "[a]", "-t", f"{t + TEASER_TAIL:.3f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast",
-                    "-crf", "20", "-pix_fmt", "yuv420p", "-bf", "0", "-g", "60", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+                    "-crf", "20", "-pix_fmt", "yuv420p", "-bf", "0", "-g", "60", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
                     "-use_editlist", "0", "-movflags", "+faststart", str(dst)], check=True)
     return dst
 
@@ -300,17 +459,22 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
     work = config.WORK / rid; work.mkdir(parents=True, exist_ok=True)
     global LANG
     story = content.is_story(script)
-    LANG = script.get("lang", "en")
+    eng = story and english(script)                     # English text on the picture, Hindi voice
+    LANG = "en" if eng else script.get("lang", "en")
     for f in (caption_img, show_img, badge_img, name_img, hook_img, end_img):
         f.cache_clear()
     script = {**script, "scenes": staged(script)}
+    question = str(script.get("question_en" if eng else "question") or "").strip() if story else ""
     # A story ends on its last line; the call to action stays in the caption.
     scenes = script["scenes"] if story else script["scenes"][:-1] + [{**script["scenes"][-1], "say": script["scenes"][-1]["say"] + " " + script["cta"]}]
-    a, caps, spans = voice.speak(cfg, scenes, cast=script.get("cast"), gap=.26 if story else .22, tail=END_S if story else .7, natural=bool(story))
+    a, caps, spans = voice.speak(cfg, scenes, cast=script.get("cast"), gap=.26 if story else .22, tail=(END_Q_S if question else END_S) if story else .7, natural=bool(story))
     if len(a) / voice.SR > STORY_MAX_S:
         # About a minute is the length that holds attention, and Instagram's upload step is
         # quicker on shorter files, so a long story is played slightly faster, pitch unchanged.
         a, caps, spans = fit(a, caps, spans, work)
+    said = caps[-1]["t1"]            # the story's last word; the closing card follows it
+    if eng:
+        caps = english_caps(scenes, caps, spans)
     speakers = [None] + list(script.get("cast", {}))
     # The small line on the picture that says this is an AI story. When it is off, the post still
     # says so twice: Instagram's own AI label, and the caption's sentence that the story is fiction.
@@ -331,8 +495,18 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
         except Exception as e:
             src = None; db.log("render", f"the photos could not be used ({type(e).__name__}: {e}); drawn look instead", "warn", rid)
     look = "photo" if src else cfg["renderer"]
+    env = voice.envelope(a, FPS, n)
+    toon = False
+    if story and src is None and str(cfg.get("story_look", "toon")).lower() == "toon":
+        # The toon look: animated cartoon scenes, drawn in code, that show what the narration says.
+        # It never costs a post: any problem, now or in the middle of the render, goes back to the drawn look.
+        try:
+            from .toon import direct as toon_direct, engine as toon_engine
+            src = toon_engine.Toon(cfg, script, spans, env, seed, toon_direct.board(script)); toon = True
+        except Exception as e:
+            src = None; db.log("render", f"the toon look could not start ({type(e).__name__}: {e}); drawn look instead", "warn", rid)
     if src is None:
-        src = SOURCES[cfg["renderer"]](cfg, script, spans, voice.envelope(a, FPS, n), seed)
+        src = SOURCES[cfg["renderer"]](cfg, script, spans, env, seed)
     _wav(work / "voice.wav", a)
     if cfg["music"]["enabled"]:
         _wav(work / "music.wav", music.dark(len(a) / voice.SR, rid, hits=(0.0, spans[-1]["t0"])) if story else music.make(len(a) / voice.SR, rid))
@@ -350,7 +524,14 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
             t = i / FPS
             while k < len(spans) - 1 and t >= spans[k]["t1"]:
                 k += 1
-            f = src.frame(i, k)
+            try:
+                f = src.frame(i, k)
+            except Exception as e:
+                if not toon:
+                    raise
+                toon = False; db.log("render", f"the toon look failed at frame {i} ({type(e).__name__}: {e}); drawn look for the rest", "warn", rid)
+                src = SOURCES[cfg["renderer"]](cfg, script, spans, env, seed)
+                f = src.frame(i, k)
             since = i - int(np.ceil(spans[k]["t0"] * FPS))
             if k and since < FADE and prev is not None:
                 f = cv2.addWeighted(prev, 1 - (since + 1) / (FADE + 1), f, (since + 1) / (FADE + 1), 0)
@@ -361,57 +542,57 @@ def build(cfg: dict, rid: str, script: dict) -> tuple[Path, Path, dict]:
             a_in = min(1.0, (t - spans[k]["t0"] + .04) / .18)
             if story and t < HOOK_S:                      # the hook: large, first frame onwards
                 hk = hook_img(hook_text(script)); pop = min(1.0, t / .2); out_a = min(1.0, (HOOK_S - t) / .25)
+                n_w = HOOK_Y + 620                            # a dark wash behind the words, so they read on any picture
+                f[:n_w] = (f[:n_w] * _hook_wash(n_w, out_a)).astype(np.uint8)
                 if pop < 1:
                     z = 1.12 - .12 * pop
                     big = cv2.resize(hk, None, fx=z, fy=z, interpolation=cv2.INTER_LINEAR)
                     x0, y0 = (big.shape[1] - W) // 2, (big.shape[0] - hk.shape[0]) // 2
                     hk = np.ascontiguousarray(big[y0:y0 + hk.shape[0], x0:x0 + W])
-                paste(f, hk, 0, SHOW_Y + 6, min(pop * 1.4, 1.0) * out_a)
-            elif script["scenes"][k].get("show"):
-                sh = show_img(script["scenes"][k]["show"], story)
+                paste(f, hk, 0, HOOK_Y, min(.7 + pop, 1.0) * out_a)   # already legible on the very first frame
+            elif (script["scenes"][k].get("show_en" if eng else "show")) and not (story and t > said + .3):
+                sh = show_img(script["scenes"][k]["show_en" if eng else "show"], story)
                 a_sh = a_in if not (story and k == 0) else min(1.0, (t - HOOK_S) / .3)
                 paste(f, sh, 0, SHOW_Y + int(26 * (1 - a_sh) ** 2), a_sh)
+            if i == cover_i:                                   # the cover is the hook frame, without subtitles
+                cv2.imwrite(str(cover), f[:, :, ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90])
             if screen_label:
-                bd = badge_img("AI कहानी · काल्पनिक" if story else "AI character")
+                bd = badge_img(("AI story · fiction" if eng else "AI कहानी · काल्पनिक") if story else "AI character")
                 paste(f, bd, (W - bd.shape[1]) // 2, 188)
             for c in caps:
                 if c["t0"] - .03 <= t < c["t1"] + .06 and not any(c is not o and o["t0"] - .03 <= t and o["t0"] > c["t0"] for o in caps):
                     w = who_at(c["t0"]) if story else None
                     col = VOICES[min(speakers.index(w), len(VOICES) - 1)] if w in speakers else VOICES[0]
                     ci = caption_img(c["text"], col); top = CAP_Y - ci.shape[0] // 2; paste(f, ci, 0, top)
-                    nm = script.get("cast", {}).get(w, {}).get("name") if w else None
+                    nm = script.get("cast", {}).get(w, {}).get("name_en" if eng else "name") if w else None
                     if nm:
                         ni = name_img(nm, col); paste(f, ni, (W - ni.shape[1]) // 2, top - ni.shape[0] - 2)
                     break
             if story and t > said + .3:                    # after the last word: where the next story is
-                ei = end_img(script["cta"].rstrip("।. ")); paste(f, ei, 0, CAP_Y - ei.shape[0] // 2, min(1.0, (t - said - .3) / .3))
-            if i == cover_i:
-                cv2.imwrite(str(cover), f[:, :, ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90])
+                share = script.get("share_en" if eng else "share") or (SHARE_EN if eng else SHARE_HI if LANG == "hi" else "")
+                cta = (script.get("cta_en") or CTA_EN) if eng else script["cta"]
+                if re.search(r"(?i)\b(send|share)\b|भेज|शेयर", cta):    # the story's own line already asks: never ask twice
+                    share = ""
+                ei = end_img(cta.rstrip("।. "), question, share); u = min(1.0, (t - said - .3) / .35)
+                cv2.convertScaleAbs(f, dst=f, alpha=1 - .62 * u, beta=0)    # the picture dims: the card is the only thing to read
+                paste(f, ei, 0, 1000 - ei.shape[0] // 2, u)
             p.stdin.write(f.tobytes())
         p.stdin.close()
         if p.wait():
             raise RuntimeError("FFmpeg failed while encoding video")
     except BaseException:
         p.kill(); raise
-    inputs, fl = ["-i", str(tmp), "-i", str(work / "voice.wav")], "[1:a]apad=pad_dur=0.1,aresample=48000[v];"
-    if cfg["music"]["enabled"]:
-        inputs += ["-i", str(work / "music.wav")]
-        fl += (f"[v]asplit[v1][v2];[2:a]aresample=48000,volume={cfg['music']['level_db']}dB[m];"
-               "[m][v2]sidechaincompress=threshold=0.05:ratio=4:attack=30:release=350[d];[v1][d]amix=inputs=2:normalize=0[x];")
-    else:
-        fl += "[v]anull[x];"
-    fl += "[x]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", fl, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
-                    "-b:a", "128k", "-ac", "2", "-shortest", "-use_editlist", "0", "-movflags", "+faststart", str(out)], check=True)
+    # Voice chain, music ducked under the speech, two-pass loudness to -14 LUFS / -1.5 dB true peak, AAC 192k at 48 kHz (see factory/mix.py).
+    mix.master(work / "voice.wav", work / "music.wav" if cfg["music"]["enabled"] else None, cfg["music"].get("level_db"), out, cfg, video=tmp)
     (work / "captions.json").write_text(json.dumps(caps, indent=1))
-    report = qa.check(out, script, caps, a, content.caption(script), spoken="".join(s["say"] for s in scenes), max_s=75 if story else 90)
+    report = qa.check(out, script, caps, a, content.caption(script), spoken="".join(s["say_en" if eng else "say"] for s in scenes), max_s=75 if story else 90)
     if story:
         try:
             ts = teaser(out, spans, work)
         except subprocess.CalledProcessError as e:
             ts = None; db.log("render", f"the Story teaser could not be cut: {e}", "warn", rid)
         report["teaser"] = str(ts) if ts else None
-    report["identity"] = {"renderer": look, "face_scores": getattr(src, "scores", "same drawing, exact"), "pitch_hz": round(voice.pitch(a), 1)}
+    report["identity"] = {"renderer": look, "look": "toon" if toon else look, "face_scores": getattr(src, "scores", "same drawing, exact"), "pitch_hz": round(voice.pitch(a), 1)}
     ref = identity.locked()["voice"]["pitch_hz"]
     if not story and abs(report["identity"]["pitch_hz"] / ref - 1) > .15:   # a story has several voices by design
         report["problems"].append(f"voice pitch {report['identity']['pitch_hz']} Hz is far from the locked {ref} Hz")

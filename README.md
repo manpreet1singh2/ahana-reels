@@ -57,7 +57,7 @@ n8n starts every stage; the Python service does the work.
 | Daily maintenance | 01:41 | Checks the connection, removes old published videos |
 | Record workflow errors | On failure | Shows n8n errors on the dashboard |
 
-Your Mac must be on and awake. If it was asleep at a slot, the Reel still goes out within 3 hours; after that the slot is skipped. Slots, daily limit and time zone are in `config/config.yaml`. Changes to slots apply at once; if you change the port, also change it in the four n8n workflows.
+Your Mac must be on and awake. If it was asleep at a slot, the Reel still goes out within 4 hours; after that the slot is skipped. Slots, daily limit and time zone are in `config/config.yaml`. Changes to slots apply at once; if you change the port, also change it in the four n8n workflows.
 
 ## Why it cannot post twice
 

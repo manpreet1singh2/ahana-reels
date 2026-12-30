@@ -227,8 +227,12 @@ def test_stories_pass_and_are_fiction_labelled(home):
     for s in STORIES:
         assert content.quality(s, against=[]) == [], s["title"]
         cap = content.caption(s)
-        assert "kaalpanik" in cap and "AI" in cap and not re.search("[\u0900-\u097F]", cap)      # fiction label, Hindi in Latin letters
-        assert "काल्पनिक" in content.caption({k: v for k, v in s.items() if k != "caption_roman"})   # and the Devanagari form when no Latin caption exists
+        assert "AI" in cap and not re.search("[\u0900-\u097F]", cap), s["title"]           # no Devanagari in the post text
+        old = {k: v for k, v in s.items() if k != "caption_en"}                            # the fallback for stories without English
+        assert "kaalpanik" in content.caption(old)
+        assert "काल्पनिक" in content.caption({k: v for k, v in old.items() if k != "caption_roman"})
+        if s.get("caption_en"):
+            assert "work of fiction" in cap, s["title"]
 
 
 def test_story_with_unknown_speaker_or_place_is_rejected(home):
@@ -804,9 +808,9 @@ def test_groq_tells_ready_made_plots_and_leaves_a_model_alone_after_its_answer(h
         db.put("groq_state", {})
         content.make_scripts(cfg, 5)
         assert db.get("plots") == {"i": 4, "tries": 0} and plots[3] in g.sent[-1]["messages"][1]["content"]
-        db.put("plots", {"i": len(plots)}); db.put("groq_state", {}); g.plan = [story(9)]
+        db.put("plots", {"i": len(plots), "m": 0}); db.put("groq_state", {}); g.plan = [story(9)]
         content.make_scripts(cfg, 6)
-        assert "Premise to build on" in g.sent[-1]["messages"][1]["content"] and db.get("plots") == {"i": len(plots)}
+        assert "Premise to build on" in g.sent[-1]["messages"][1]["content"] and db.get("plots") == {"i": len(plots), "m": 0}
         # Bundled stories first, the writer once only the reserve is left; the reserve fills in when the writer cannot be reached.
         (config.CODE / "content/two.json").write_text(json.dumps(STORIES[20:24], ensure_ascii=False))
         cfg["writer"].update(when="after_bank", bank_reserve=2, plots=None); db.put("groq_state", {}); n = len(g.sent)
@@ -839,8 +843,8 @@ def test_a_written_story_goes_out_only_after_the_editor_lets_it_through(home, mo
         w1, j1 = g.sent[0], g.sent[1]
         assert w1["temperature"] == .6 and (j1["temperature"], j1["reasoning_effort"], j1["include_reasoning"], j1["max_completion_tokens"]) == (.1, "medium", False, 4000)
         assert j1["messages"][0]["content"] == content.JUDGE_SYSTEM and "PLOT: HOOK:" in j1["messages"][1]["content"] and f"3. pooja: {STORIES[5]['scenes'][2]['say']}" in j1["messages"][1]["content"]
-        assert g.sent[-1]["key"] == "groq_key_2" and db.get("plots") == {"i": 1, "tries": 1}                # plot 2 was held back once; its second telling got no verdict, so it does not count
-        assert db.one("SELECT 1 x FROM events WHERE message LIKE '%dropped: editor: line 3 has a garbled word%'") and db.one("SELECT 1 x FROM events WHERE message LIKE '%the editor could not be asked%'")
+        assert g.sent[-1]["key"] == "groq_key_2" and db.get("plots") == {"i": 2, "tries": 0} and len(db.get("pending_drafts")) == 1                # plot 2 was held back once; its second telling got no verdict, so the draft waits for the editor and the plot is used
+        assert db.one("SELECT 1 x FROM events WHERE message LIKE '%dropped: editor: line 3 has a garbled word%'") and db.one("SELECT 1 x FROM events WHERE message LIKE '%kept for the editor%'")
         assert content.judge_story(cfg, content.tidy_story(_raw(STORIES[8])), None) == ["the editor did not let it through"]     # an answer without a clear yes is a no
     finally:
         (config.CODE / "content/two.json").unlink()
@@ -1257,9 +1261,9 @@ def test_plot_maker_continues_after_the_ready_made_plots(home, monkeypatch):
     from factory import content, llm, trends
     cfg = config.load(); cfg["writer"].update(make_plots=True, plots="plots_en.json")
     n = len(json.loads((config.CODE / "content/plots_en.json").read_text()))
-    db.put("plots", {"i": n, "tries": 0})
+    db.put("plots", {"i": n, "m": 0, "tries": 0})
     monkeypatch.setattr(trends, "headlines", lambda c, limit=12: ["बिजली गुल रही"])
-    good = "HOOK: a bell. CHARACTERS: a man. CLUE: a key. ENDING: it was his."
+    good = "HOOK: a bell. CHARACTERS: a clerk (man) and a peon (old man). CLUE: a key. ENDING: it was his."
     monkeypatch.setattr(llm, "ask_plots", lambda c, s, u: ({"plots": [good, "no parts", good + " 2"]}, "m"))
     i, text = content.next_plot(cfg)
     assert i == n and text == good

@@ -51,14 +51,63 @@ def _speech_span(a: np.ndarray) -> tuple[int, int]:
 
 
 def _room(x: np.ndarray) -> np.ndarray:
-    """A little warmth and a small room around a synthetic voice, so it sounds less like it was made inside a computer."""
+    """A very small, short room around a synthetic voice, so it sounds less like it was made inside a computer.
+    Kept light and the top end untouched: an earlier version also low-passed the voice (a 3-tap average), which
+    dulled the consonants and made Hindi harder to follow."""
     rng = np.random.default_rng(7)
-    n = int(.18 * SR)
-    ir = rng.standard_normal(n).astype(np.float32) * np.exp(-np.arange(n) / (.045 * SR)).astype(np.float32)
+    n = int(.12 * SR)
+    ir = rng.standard_normal(n).astype(np.float32) * np.exp(-np.arange(n) / (.03 * SR)).astype(np.float32)
     ir[0] = 0
     wet = np.convolve(x, ir / max(float(np.abs(ir).sum()), 1e-6) * 3.0)[: len(x)]
-    warm = np.convolve(x, np.ones(3, np.float32) / 3, mode="same")          # takes the edge off the top
-    return (.72 * x + .28 * warm + .12 * wet).astype(np.float32)
+    return (x + .07 * wet).astype(np.float32)
+
+
+SPEECH_RMS = .1          # -20 dBFS: every line is brought to this level while it is speaking (loudness, not peak)
+
+
+def prep_text(s: str) -> str:
+    """What the voice is given: the same words as the caption, with the things the speech engine stumbles on removed.
+    Digits are left alone (the engine reads them as Hindi words); dashes and ellipses become the pauses they mean;
+    quotes, markdown and emoji are dropped; every line ends in a full stop so that it falls and does not hang."""
+    import unicodedata
+    s = unicodedata.normalize("NFC", s).replace("\u200b", "").replace("\u200d", "")
+    s = re.sub(r"\s*[\u2014\u2013]+\s*|\s+-\s+", ", ", s)                 # dashes: a short pause
+    s = re.sub(r"\.{3,}|\u2026", "\u2026", s)
+    s = re.sub(r"[\"\u201c\u201d\u2018\u2019*_#@~`<>\[\]{}|\\/^=+]", "", s)
+    s = re.sub(r"[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F]", "", s)
+    s = re.sub(r"\s+", " ", s).strip(" ,")
+    if s and not re.search(r"[.!?\u0964\u2026]$", s):
+        s += "\u0964" if re.search(r"[\u0900-\u097F]", s) else "."
+    return s
+
+
+def _level(a: np.ndarray, s0: int, s1: int) -> np.ndarray:
+    """Even out the voices by how loud they are while speaking, with a peak ceiling; fade the clip's two edges
+    (a few milliseconds) so that a join can never click."""
+    seg = a[s0:max(s1, s0 + 1)]
+    rms = float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0.0
+    g = min(SPEECH_RMS / max(rms, 1e-4), .9 / max(float(np.abs(a).max()), 1e-6), 6.0)
+    a = (a * g).astype(np.float32)
+    fi, fo = min(len(a), int(.006 * SR)), min(len(a), int(.02 * SR))
+    if fi:
+        a[:fi] *= np.linspace(0, 1, fi, dtype=np.float32)
+    if fo:
+        a[-fo:] *= np.linspace(1, 0, fo, dtype=np.float32)
+    return a
+
+
+def _pause(sent: str, gap: float) -> int:
+    """Samples of silence after a sentence: longer after a question or a trailing-off line, so that a suspense line lands."""
+    e = sent.rstrip()
+    extra = .14 if e.endswith(("?", "\u2026", "...")) else .06 if e.endswith(("!", "\u0964", ".")) else 0
+    return int((gap + extra) * SR)
+
+
+def _write_wav(path: str, a: np.ndarray, sr: int) -> None:
+    import wave
+    with wave.open(path, "wb") as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(int(sr))
+        f.writeframes((np.clip(a, -1, 1) * 32767).astype("<i2").tobytes())
 
 
 def _speak_kokoro(cfg: dict, scenes: list[dict], gap: float = .22, tail: float = .7, cast: dict | None = None) -> tuple[np.ndarray, list[dict], list[dict]]:
@@ -75,7 +124,7 @@ def _speak_kokoro(cfg: dict, scenes: list[dict], gap: float = .22, tail: float =
         for sent in re.findall(r"[^.!?।]+[.!?।]*", sc["say"]):
             if not re.search(r"\w", sent):
                 continue
-            a, sr = k.create(sent.strip(), voice=who.get("voice", v["voice"]), speed=who.get("speed", v["speed"]), lang=v["lang"])
+            a, sr = k.create(prep_text(sent), voice=who.get("voice", v["voice"]), speed=who.get("speed", v["speed"]), lang=v["lang"])
             a = np.asarray(a, np.float32).reshape(-1)
             assert sr == SR
             s0, s1 = _speech_span(a)
@@ -84,10 +133,11 @@ def _speak_kokoro(cfg: dict, scenes: list[dict], gap: float = .22, tail: float =
             for p in parts:
                 end = cur + (s1 - s0) * _weight(p) / tot
                 caps.append({"t0": cur / SR, "t1": end / SR, "text": p}); cur = end
-            a = a / max(float(np.abs(a).max()), 1e-6) * .85          # voices differ in level; even them out
-            # A longer pause after a question or an unfinished line lets a suspense line land (a person breathes there).
-            g = np.zeros(int((gap + (.12 if sent.rstrip().endswith(("?", "…", "...")) else .04 if sent.rstrip().endswith(("!", "।", ".")) else 0)) * SR), np.float32)
+            a = _level(a, s0, s1)                                     # voices differ in level; even them out by loudness
+            g = np.zeros(_pause(sent, gap), np.float32)               # a breath; longer after a question or a trailing-off line
             audio += [a, g]; pos += len(a) + len(g)
+        if i < len(scenes) - 1:                                       # a beat between scenes
+            audio.append(np.zeros(int(.1 * SR), np.float32)); pos += int(.1 * SR)
         spans.append({"t0": t0 / SR, "t1": pos / SR})
     audio.append(np.zeros(int(tail * SR), np.float32)); pos += int(tail * SR)
     spans[-1]["t1"] = pos / SR
@@ -141,11 +191,11 @@ def vox_engine():
 
 def _to_sr(a: np.ndarray, sr: int) -> np.ndarray:
     a = np.asarray(a, np.float32).reshape(-1)
-    if sr != SR:
-        from math import gcd
-        from scipy.signal import resample_poly
-        g = gcd(SR, sr)
-        a = resample_poly(a, SR // g, sr // g).astype(np.float32)
+    if sr != SR:                       # numpy only (no scipy needed): windowed-sinc low-pass below the new Nyquist, then interpolate
+        fc = min(.45 * SR, .45 * sr) / sr
+        k = np.arange(-64, 65); h = np.sinc(2 * fc * k) * np.hanning(129); h = (h / h.sum()).astype(np.float32)
+        a = np.convolve(a, h, mode="same") if sr > SR else a
+        a = np.interp(np.arange(int(len(a) * SR / sr)) * sr / SR, np.arange(len(a)), a).astype(np.float32)
     return a
 
 
@@ -154,7 +204,6 @@ def _speak_vox(cfg: dict, scenes: list[dict], gap: float, tail: float, cast: dic
     is kept and every later line of that speaker is made from it, so one person keeps one voice through the story."""
     import tempfile
     import time
-    import soundfile as sf
     m = model or vox_engine()
     vx, t_end = cfg["voice"].get("voxcpm") or {}, time.time() + budget_s
     sr_m = int(getattr(getattr(m, "tts_model", None), "sample_rate", SR))
@@ -174,13 +223,13 @@ def _speak_vox(cfg: dict, scenes: list[dict], gap: float, tail: float, cast: dic
             kw = dict(cfg_value=float(vx.get("cfg", 2.0)), inference_timesteps=int(vx.get("steps", 8)))
             if key in refs:
                 kw["reference_wav_path"] = refs[key]
-                text = sent.strip()
+                text = prep_text(sent)
             else:
-                text = f"({LOOKS.get(who.get('look', ''), NARRATOR) if key else NARRATOR}){sent.strip()}"
+                text = f"({LOOKS.get(who.get('look', ''), NARRATOR) if key else NARRATOR}){prep_text(sent)}"
             w = np.asarray(m.generate(text=text, **kw), np.float32).reshape(-1)
             if key not in refs:
                 refs[key] = f"{tmp}/{key or 'narrator'}.wav"
-                sf.write(refs[key], w, sr_m)
+                _write_wav(refs[key], w, sr_m)
             a = _to_sr(w, sr_m)
             # Not worth waiting for when it is plainly too slow: after a few lines, work out how long the whole story would take.
             said += len(sent)
@@ -192,9 +241,11 @@ def _speak_vox(cfg: dict, scenes: list[dict], gap: float, tail: float, cast: dic
             for p in parts:
                 end = cur + (s1 - s0) * _weight(p) / tot
                 caps.append({"t0": cur / SR, "t1": end / SR, "text": p}); cur = end
-            a = a / max(float(np.abs(a).max()), 1e-6) * .85
-            g = np.zeros(int((gap + (.12 if sent.rstrip().endswith(("?", "…", "...")) else .04 if sent.rstrip().endswith(("!", "।", ".")) else 0)) * SR), np.float32)
+            a = _level(a, s0, s1)                                     # voices differ in level; even them out by loudness
+            g = np.zeros(_pause(sent, gap), np.float32)               # a breath; longer after a question or a trailing-off line
             audio += [a, g]; pos += len(a) + len(g)
+        if i < len(scenes) - 1:                                       # a beat between scenes
+            audio.append(np.zeros(int(.1 * SR), np.float32)); pos += int(.1 * SR)
         spans.append({"t0": t0 / SR, "t1": pos / SR})
     audio.append(np.zeros(int(tail * SR), np.float32)); pos += int(tail * SR)
     spans[-1]["t1"] = pos / SR

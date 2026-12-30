@@ -6609,100 +6609,96 @@
   "kind": "story",
   "lang": "hi",
   "title": "लिफ़्ट की आवाज़",
-  "hook": "बिजली गई, और मीनल की लिफ़्ट दो मंज़िलों के बीच अटक गई। तभी इंटरकॉम से आवाज़ आई। घबराओ मत, बेटा।",
+  "hook": "बिजली गई, और मीनल की लिफ़्ट दो मंज़िलों के बीच अटक गई। तभी इंटरकॉम से आवाज़ आई, घबराओ मत, बेटा।",
   "cast": {
    "meenal": {
     "look": "woman",
     "voice": "hf_beta",
-    "name": "मीनल"
+    "name": "मीनल",
+    "name_en": "Meenal"
    },
    "dada": {
     "look": "man_old",
     "voice": "hm_psi",
     "speed": 0.9,
-    "name": "चार-बी वाले दादा"
+    "name": "चार-बी वाले दादा",
+    "name_en": "The Grandfather from 4B"
    }
   },
   "scenes": [
    {
     "who": "narrator",
-    "say": "बिजली गई, और मीनल की लिफ़्ट दो मंज़िलों के बीच अटक गई। तभी इंटरकॉम से आवाज़ आई। घबराओ मत, बेटा।",
+    "say": "बिजली गई, और मीनल की लिफ़्ट दो मंज़िलों के बीच अटक गई। तभी इंटरकॉम से आवाज़ आई, घबराओ मत, बेटा।",
+    "say_en": "The power failed, and Meenal's lift stuck between two floors. Then a voice came on the intercom. Do not panic, child.",
     "show": "अटकी हुई लिफ़्ट",
+    "show_en": "Stuck lift",
     "setting": "corridor",
     "mood": "serious",
-    "shot": "medium",
+    "shot": "close",
     "host": true
    },
    {
     "who": "narrator",
-    "say": "आवाज़ बूढ़ी थी, और शांत। बोली, जनरेटर चलने में चार मिनट लगते हैं। तब तक मुझसे बातें करो।",
+    "say": "बूढ़ी, शांत आवाज़ ने कहा, जनरेटर चलने में चार मिनट लगेंगे। तब तक मुझसे बातें करो।",
+    "say_en": "The old, calm voice said, the generator takes four minutes. Talk to me until then.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "वो उसका नाम, उसका दफ़्तर, उसकी माँ के हाथ की कढ़ी पूछती रही। फिर लिफ़्ट चल पड़ी।",
+    "say_en": "It asked her name, her office, her mother's kadhi. Then the lift moved.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "नीचे गार्ड हँसा। मैडम, इंटरकॉम तो बरसों से बंद है। तार तक कटे हैं।",
+    "say_en": "Downstairs the guard laughed. Madam, the intercom has been dead for years. Even the wires are cut.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "तभी एक बुज़ुर्ग उतरे और बोले, ठीक हो, बेटा? कढ़ी वाली बात अधूरी रह गई।",
+    "say_en": "Then an old man came down the stairs. He said, are you all right, child? We never finished the kadhi talk.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "meenal",
+    "say": "वो आप थे? पर इंटरकॉम तो बंद है!",
+    "say_en": "That was you? But the intercom is dead!",
     "show": "",
     "setting": "corridor",
     "mood": "curious",
     "shot": "close"
    },
    {
-    "who": "narrator",
-    "say": "वो उससे उसका नाम पूछती रही। उसका दफ़्तर। उसकी माँ के हाथ की कढ़ी। फिर लिफ़्ट चल पड़ी।",
-    "show": "",
-    "setting": "corridor",
-    "mood": "happy",
-    "shot": "medium"
-   },
-   {
-    "who": "narrator",
-    "say": "नीचे गार्ड हँसा। मैडम, इंटरकॉम तो बरसों से बंद है। तार तक कटे पड़े हैं।",
-    "show": "",
-    "setting": "corridor",
-    "mood": "surprised",
-    "shot": "close"
-   },
-   {
-    "who": "narrator",
-    "say": "मीनल के हाथ ठंडे पड़ गए। तभी सीढ़ियों से एक बुज़ुर्ग उतरते दिखे।",
-    "show": "",
-    "setting": "corridor",
-    "mood": "surprised",
-    "shot": "medium"
-   },
-   {
     "who": "dada",
-    "say": "ठीक हो, बेटा? कढ़ी वाली बात तो अधूरी ही रह गई।",
+    "say": "तीस साल मैंने ये लिफ़्ट चलाई है। चौथी मंज़िल की जाली से बोलो, तो आवाज़ सीधे नीचे जाती है।",
+    "say_en": "I ran this lift for thirty years. Speak through the fourth floor grille and the voice goes straight down.",
     "show": "",
     "setting": "corridor",
-    "mood": "happy",
+    "mood": "serious",
     "shot": "close"
-   },
-   {
-    "who": "meenal",
-    "say": "वो आप थे? पर इंटरकॉम तो बंद है!",
-    "show": "",
-    "setting": "corridor",
-    "mood": "surprised",
-    "shot": "close"
-   },
-   {
-    "who": "dada",
-    "say": "तीस साल मैंने यही लिफ़्ट चलाई है। चौथी मंज़िल की जाली से बोलो, तो आवाज़ सीधी नीचे जाती है।",
-    "show": "",
-    "setting": "corridor",
-    "mood": "wry",
-    "shot": "close"
-   },
-   {
-    "who": "dada",
-    "say": "लिफ़्ट रुकने की आवाज़ सुनी, तो जाली के पास आकर बैठ गया।",
-    "show": "",
-    "setting": "corridor",
-    "mood": "happy",
-    "shot": "medium"
    },
    {
     "who": "narrator",
-    "say": "अब जब भी बिजली जाती है, मीनल सीढ़ियाँ चढ़कर चौथी मंज़िल जाती है। कढ़ी लेकर।",
+    "say": "अब जब भी बिजली जाती है, मीनल चौथी मंज़िल जाती है। कढ़ी लेकर।",
+    "say_en": "Now whenever the power fails, Meenal climbs to the fourth floor. With kadhi.",
     "show": "चार-बी",
+    "show_en": "4B",
     "setting": "corridor",
-    "mood": "happy",
+    "mood": "serious",
     "shot": "medium"
    }
   ],
@@ -6717,7 +6713,13 @@
    "mystery"
   ],
   "caption_roman": "Atki hui lift mein intercom se ek awaaz use chaar minute tak himmat deti rahi. Bahar aakar pata chala, intercom to barson se band hai.",
-  "cta_roman": "Agli kahani ke liye follow karein."
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "title_en": "The Voice in the Lift",
+  "hook_en": "The power failed, the lift stuck, and a kind voice began to talk.",
+  "caption_en": "A lift stuck in the dark, and an old voice that kept her calm.",
+  "cta_en": "Follow for the next story.",
+  "question": "आपके जीवन में कोई ऐसा अजनबी था जिसने मुश्किल में साथ दिया?",
+  "question_en": "Has a stranger ever helped you in a hard moment?"
  },
  {
   "kind": "story",
@@ -7179,56 +7181,65 @@
   "kind": "story",
   "lang": "hi",
   "title": "तीन बजे का अलार्म",
-  "hook": "रोहित के फ़ोन में हर रात ठीक तीन बजे एक अलार्म बजता, जो उसने कभी लगाया ही नहीं था। उस पर बस दो शब्द लिखे होते। अभी नहीं।",
+  "hook": "रोहित के फ़ोन में रोज़ तीन बजे एक अलार्म बजता, जो उसने लगाया ही नहीं था। उस पर लिखा था, अभी नहीं।",
   "cast": {
    "rohit": {
     "look": "man",
     "voice": "hm_omega",
-    "name": "रोहित"
+    "name": "रोहित",
+    "name_en": "Rohit"
    },
    "shakhs": {
     "look": "man",
     "voice": "hm_omega",
-    "name": "अजनबी"
+    "name": "अजनबी",
+    "name_en": "The Stranger"
    }
   },
   "scenes": [
    {
     "who": "narrator",
-    "say": "रोहित के फ़ोन में हर रात ठीक तीन बजे एक अलार्म बजता, जो उसने कभी लगाया ही नहीं था। उस पर बस दो शब्द लिखे होते। अभी नहीं।",
+    "say": "रोहित के फ़ोन में रोज़ तीन बजे एक अलार्म बजता, जो उसने लगाया ही नहीं था। उस पर लिखा था, अभी नहीं।",
+    "say_en": "An alarm he never set rang on Rohit's phone every night at three. It said, not yet.",
     "show": "अभी नहीं",
+    "show_en": "Not yet",
     "setting": "oldroom",
     "mood": "serious",
-    "shot": "medium",
+    "shot": "close",
     "host": true
    },
    {
     "who": "narrator",
-    "say": "वो उसे हर रात मिटा देता। और अगली रात, ठीक तीन बजे, वो फिर बज उठता।",
+    "say": "वो उसे मिटाता, और अगली रात वो फिर बजता।",
+    "say_en": "He deleted it, and the next night it rang again.",
     "show": "",
     "setting": "oldroom",
-    "mood": "curious",
-    "shot": "medium"
-   },
-   {
-    "who": "narrator",
-    "say": "चौथी रात अलार्म पर कुछ और लिखा था। आज। और तभी नीचे गली से किसी ने पुकारा। रोहित, नीचे आओ।",
-    "show": "आज",
-    "setting": "oldroom",
-    "mood": "surprised",
-    "shot": "close"
-   },
-   {
-    "who": "narrator",
-    "say": "वो खिड़की तक गया। नीचे सड़क पर हू-ब-हू उसी जैसा आदमी खड़ा था। वही कमीज़। वही चेहरा।",
-    "show": "हू-ब-हू वही",
-    "setting": "road",
     "mood": "serious",
     "shot": "medium"
    },
    {
+    "who": "narrator",
+    "say": "चौथी रात उस पर लिखा था, आज। तभी गली से किसी ने पुकारा, रोहित, नीचे आओ।",
+    "say_en": "On the fourth night it said, today. Then someone called from the street, Rohit, come down.",
+    "show": "आज",
+    "show_en": "Today",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "नीचे हू-ब-हू उसी जैसा आदमी खड़ा था। वही कमीज़, वही चेहरा।",
+    "say_en": "Below stood a man exactly like him. The same shirt, the same face.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
     "who": "shakhs",
-    "say": "जल्दी करो! सवाल बाद में पूछना। अभी, इसी वक़्त नीचे आओ!",
+    "say": "जल्दी करो! सवाल बाद में पूछना। अभी नीचे आओ!",
+    "say_en": "Hurry! Ask questions later. Come down now!",
     "show": "",
     "setting": "road",
     "mood": "surprised",
@@ -7236,41 +7247,39 @@
    },
    {
     "who": "rohit",
-    "say": "तुम कौन हो? और मैं तुम्हारी बात क्यों मानूँ?",
+    "say": "तुम कौन हो? मैं तुम्हारी बात क्यों मानूँ?",
+    "say_en": "Who are you? Why should I listen to you?",
     "show": "",
     "setting": "oldroom",
-    "mood": "surprised",
+    "mood": "curious",
     "shot": "close"
    },
    {
     "who": "shakhs",
     "say": "क्योंकि चार रातों से मैं यही कहने की कोशिश कर रहा हूँ। दौड़ो!",
+    "say_en": "Because for four nights I have been trying to say just this. Run!",
     "show": "",
     "setting": "road",
-    "mood": "serious",
+    "mood": "surprised",
     "shot": "close"
    },
    {
     "who": "narrator",
-    "say": "रोहित नंगे पाँव सीढ़ियाँ उतरता चला गया। वो इमारत से बाहर निकला ही था।",
-    "show": "",
+    "say": "रोहित बाहर भागा। पीछे ज़ोर की गड़गड़ाहट हुई। उसके कमरे की छत ठीक उसी बिस्तर पर गिरी थी।",
+    "say_en": "Rohit ran outside. A loud crash came behind him. The ceiling of his room had fallen on that very bed.",
+    "show": "छत गिर गई",
+    "show_en": "The ceiling fell",
     "setting": "corridor",
     "mood": "serious",
     "shot": "medium"
    },
    {
     "who": "narrator",
-    "say": "पीछे ज़ोर की गड़गड़ाहट हुई। ऊपर उसके कमरे की छत, ठीक उसी बिस्तर पर आ गिरी थी।",
-    "show": "छत गिर गई",
-    "setting": "oldroom",
-    "mood": "surprised",
-    "shot": "medium"
-   },
-   {
-    "who": "narrator",
-    "say": "सड़क पर अब कोई नहीं था। फ़ोन में अलार्म अब भी था। बस उसका नाम बदल गया था। अब आराम से सोना।",
+    "say": "सुबह अलार्म का नाम बदल गया था, अब आराम से सोना।",
+    "say_en": "By morning the alarm's name had changed, now sleep well.",
     "show": "अब आराम से सोना",
-    "setting": "road",
+    "show_en": "Now sleep well",
+    "setting": "oldroom",
     "mood": "serious",
     "shot": "medium"
    }
@@ -7286,95 +7295,97 @@
    "mystery"
   ],
   "caption_roman": "Rohit ke phone mein har raat teen baje ek alarm bajta tha, jo usne kabhi lagaya hi nahi tha. Us par likha hota, abhi nahi. Chauthi raat us par likha tha, aaj.",
-  "cta_roman": "Agli kahani ke liye follow karein."
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "title_en": "The Three O'Clock Alarm",
+  "hook_en": "An alarm he never set rings every night at three.",
+  "caption_en": "An alarm he never set, and a warning that came four nights in a row.",
+  "cta_en": "Follow for the next story.",
+  "question": "आपके हिसाब से अलार्म किसने लगाया था?",
+  "question_en": "Who do you think set the alarm?"
  },
  {
   "kind": "story",
   "lang": "hi",
   "title": "दादी का आख़िरी फ़ोन",
-  "hook": "दादी को गुज़रे एक महीना हो गया था। फिर भी अमन के फ़ोन पर रोज़ रात दो बजे उनके घर का लैंडलाइन नंबर चमकता।",
+  "hook": "दादी को गुज़रे एक महीना हुआ, फिर भी रोज़ रात दो बजे अमन के फ़ोन पर उनका लैंडलाइन नंबर चमकता।",
   "cast": {
    "aman": {
     "look": "man",
     "voice": "hm_omega",
-    "name": "अमन"
+    "name": "अमन",
+    "name_en": "Aman"
    },
    "chacha": {
     "look": "man_old",
     "voice": "hm_psi",
     "name": "चाचा",
-    "speed": 0.9
+    "speed": 0.9,
+    "name_en": "Uncle"
    }
   },
   "scenes": [
    {
     "who": "narrator",
-    "say": "दादी को गुज़रे एक महीना हो गया था। फिर भी अमन के फ़ोन पर रोज़ रात दो बजे उनके घर का लैंडलाइन नंबर चमकता।",
+    "say": "दादी को गुज़रे एक महीना हुआ, फिर भी रोज़ रात दो बजे अमन के फ़ोन पर उनका लैंडलाइन नंबर चमकता।",
+    "say_en": "Grandmother had died a month ago, yet every night at two her landline number flashed on Aman's phone.",
     "show": "दादी का नंबर",
+    "show_en": "Grandmother's number",
     "setting": "oldroom",
     "mood": "serious",
-    "shot": "medium",
+    "shot": "close",
     "host": true
    },
    {
     "who": "narrator",
-    "say": "वह फ़ोन उठाता नहीं था। पर कल उसने डरते-डरते हरा बटन दबा ही दिया।",
+    "say": "कल उसने फ़ोन उठाया। बस साँस की आवाज़ आई, फिर किसी ने कहा, रसोई। आटे का डिब्बा।",
+    "say_en": "Last night he picked up. There was only breathing, then someone said, kitchen. Flour tin.",
     "show": "",
     "setting": "oldroom",
-    "mood": "curious",
+    "mood": "serious",
     "shot": "medium"
    },
    {
     "who": "narrator",
-    "say": "उधर बस साँस की आवाज़ थी। फिर धीमे से किसी ने कहा, रसोई। आटे का डिब्बा।",
-    "show": "",
-    "setting": "oldroom",
-    "mood": "serious",
-    "shot": "close"
-   },
-   {
-    "who": "narrator",
-    "say": "अगली सुबह अमन दादी के बंद पड़े घर पहुँचा। वहाँ फ़ोन का तार साल भर से कटा पड़ा था।",
+    "say": "दादी के घर का फ़ोन तार साल भर से कटा पड़ा था।",
+    "say_en": "The phone wire at her house had been cut for a year.",
     "show": "कटा हुआ तार",
-    "setting": "haveli",
-    "mood": "surprised",
-    "shot": "medium"
-   },
-   {
-    "who": "narrator",
-    "say": "रसोई में आटे के डिब्बे के नीचे एक पुरानी चाबी मिली। उस पर लाल धागा बँधा था।",
-    "show": "",
-    "setting": "haveli",
-    "mood": "curious",
-    "shot": "close"
-   },
-   {
-    "who": "narrator",
-    "say": "चाबी दादी की लोहे की तिजोरी की निकली। उसमें बस एक लिफ़ाफ़ा था और उस पर अमन का नाम।",
-    "show": "",
-    "setting": "haveli",
+    "show_en": "The cut wire",
+    "setting": "oldroom",
     "mood": "serious",
     "shot": "medium"
    },
    {
     "who": "narrator",
-    "say": "लिफ़ाफ़े में घर की रजिस्ट्री थी, अमन के नाम। साथ में एक पर्ची, चाचा से सावधान रहना।",
-    "show": "घर तुम्हारा है",
+    "say": "आटे के डिब्बे के नीचे एक पुरानी चाबी थी, जो दादी की तिजोरी की निकली।",
+    "say_en": "Under the flour tin lay an old key that fit Grandmother's safe.",
+    "show": "",
     "setting": "haveli",
-    "mood": "surprised",
+    "mood": "serious",
     "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "तिजोरी में घर की रजिस्ट्री थी, अमन के नाम, और एक पर्ची, चाचा से सावधान रहना।",
+    "say_en": "The safe held the house papers in Aman's name, and a note, beware of Uncle.",
+    "show": "घर तुम्हारा है",
+    "show_en": "The house is yours",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
    },
    {
     "who": "chacha",
-    "say": "अरे अमन, तुम यहाँ? मैं तो कब से कुछ ढूँढ रहा था। काग़ज़ मुझे दे दो।",
+    "say": "अरे अमन, तुम यहाँ? वो काग़ज़ मुझे दे दो।",
+    "say_en": "Oh Aman, you are here? Give me that paper.",
     "show": "",
     "setting": "haveli",
-    "mood": "wry",
+    "mood": "curious",
     "shot": "close"
    },
    {
     "who": "aman",
-    "say": "दादी ने कहा था कि इसे किसी को मत देना। ख़ासकर आपको।",
+    "say": "दादी की पर्ची कहती है, आपसे सावधान रहूँ। मैं नहीं दूँगा।",
+    "say_en": "Grandmother's note says to beware of you. I will not give it.",
     "show": "",
     "setting": "haveli",
     "mood": "serious",
@@ -7383,7 +7394,9 @@
    {
     "who": "narrator",
     "say": "चाचा का चेहरा उतर गया। उस रात के बाद उस नंबर से कभी फ़ोन नहीं आया।",
+    "say_en": "Uncle's face fell. After that night, that number never called again.",
     "show": "आख़िरी कॉल",
+    "show_en": "The last call",
     "setting": "haveli",
     "mood": "serious",
     "shot": "medium"
@@ -7400,63 +7413,50 @@
    "mystery"
   ],
   "caption_roman": "Dadi ke guzarne ke baad unke kate hue landline se roz raat phone aata tha. Jis din pote ne uthaya, ghar ki sabse badi sachchai saamne aa gayi.",
-  "cta_roman": "Agli kahani ke liye follow karein."
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "title_en": "Grandmother's Last Call",
+  "hook_en": "A dead woman's landline calls her grandson every night at two.",
+  "caption_en": "Her landline had been cut for a year, yet it called him every night.",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "question": "आपके हिसाब से दादी ने चाबी वहीं क्यों छिपाई?",
+  "question_en": "Why do you think Grandmother hid the key there?"
  },
  {
   "kind": "story",
   "lang": "hi",
   "title": "सीसीटीवी का तीसरा आदमी",
-  "hook": "रमेश रात का गार्ड था। उसकी स्क्रीन पर हर रात दो बजकर दस मिनट पर गलियारे में एक तीसरा आदमी दिखता।",
+  "hook": "रमेश रात का गार्ड था। उसकी स्क्रीन पर रोज़ रात दो बजकर दस मिनट पर गलियारे में एक तीसरा आदमी दिखता।",
   "cast": {
    "ramesh": {
     "look": "man",
     "voice": "hm_omega",
-    "name": "रमेश"
+    "name": "रमेश",
+    "name_en": "Ramesh"
    },
    "munim": {
     "look": "man_old",
     "voice": "hm_psi",
     "name": "मुनीम",
-    "speed": 0.9
+    "speed": 0.9,
+    "name_en": "The Accountant"
    }
   },
   "scenes": [
    {
     "who": "narrator",
-    "say": "रमेश रात का गार्ड था। उसकी स्क्रीन पर हर रात दो बजकर दस मिनट पर गलियारे में एक तीसरा आदमी दिखता।",
+    "say": "रमेश रात का गार्ड था। उसकी स्क्रीन पर रोज़ रात दो बजकर दस मिनट पर गलियारे में एक तीसरा आदमी दिखता।",
+    "say_en": "Ramesh was the night guard. Every night at ten past two, a third man appeared in the corridor on his screen.",
     "show": "तीसरा आदमी",
+    "show_en": "The third man",
     "setting": "corridor",
     "mood": "serious",
-    "shot": "medium",
+    "shot": "close",
     "host": true
    },
    {
     "who": "narrator",
-    "say": "दफ़्तर में बस दो ही लोग रुकते थे, रमेश और सफ़ाईवाला। पर कैमरे में कोई और चलता दिखता।",
-    "show": "",
-    "setting": "corridor",
-    "mood": "curious",
-    "shot": "medium"
-   },
-   {
-    "who": "narrator",
-    "say": "वह आदमी रोज़ मैनेजर के केबिन के आगे रुकता और ऊपर छत की तरफ़ उँगली उठा देता।",
-    "show": "",
-    "setting": "corridor",
-    "mood": "serious",
-    "shot": "close"
-   },
-   {
-    "who": "narrator",
-    "say": "रमेश ने पुराने रिकॉर्ड खँगाले। वही चेहरा तीन साल पहले के मुनीम का निकला जो अचानक गायब हुआ था।",
-    "show": "",
-    "setting": "desk",
-    "mood": "surprised",
-    "shot": "medium"
-   },
-   {
-    "who": "narrator",
-    "say": "उस रात रमेश टॉर्च लेकर केबिन पहुँचा। छत में एक पुराना जालीदार पंखा लगा था।",
+    "say": "दफ़्तर में बस रमेश और सफ़ाईवाला रुकते थे। वो तीसरा आदमी मैनेजर के केबिन के आगे रुककर छत की ओर उँगली उठाता।",
+    "say_en": "Only Ramesh and the cleaner stayed at the office. The third man stopped at the manager's cabin and pointed at the ceiling.",
     "show": "",
     "setting": "corridor",
     "mood": "serious",
@@ -7464,40 +7464,56 @@
    },
    {
     "who": "narrator",
-    "say": "उसने कुर्सी पर चढ़कर जाली खोली। भीतर प्लास्टिक में लिपटी एक मोटी बही रखी थी।",
+    "say": "पुराने रिकॉर्ड में वही चेहरा तीन साल पहले गायब हुए मुनीम का निकला।",
+    "say_en": "In old records, the face matched the accountant who vanished three years ago.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात रमेश ने केबिन की छत की जाली खोली। भीतर प्लास्टिक में लिपटी एक मोटी बही रखी थी।",
+    "say_en": "That night Ramesh opened the grille in the cabin ceiling. Inside lay a thick ledger wrapped in plastic.",
     "show": "छिपी बही",
-    "setting": "corridor",
-    "mood": "curious",
+    "show_en": "The hidden ledger",
+    "setting": "desk",
+    "mood": "serious",
     "shot": "close"
    },
    {
     "who": "narrator",
-    "say": "बही में बरसों की हेराफेरी का हिसाब था। हर पन्ने पर मैनेजर के दस्तख़त। तभी पीछे से एक धीमी आवाज़ आई।",
+    "say": "उसमें मैनेजर की बरसों की हेराफेरी का हिसाब था।",
+    "say_en": "It recorded the manager's years of fraud.",
     "show": "",
-    "setting": "desk",
-    "mood": "surprised",
-    "shot": "close"
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
    },
    {
     "who": "munim",
     "say": "मैंने सब लिख दिया था बेटा। बस किसी के पढ़ने का इंतज़ार था।",
+    "say_en": "I wrote everything down, son. I was only waiting for someone to read it.",
     "show": "",
     "setting": "corridor",
     "mood": "serious",
     "shot": "close"
    },
    {
-    "who": "narrator",
-    "say": "रमेश ने बही पुलिस को सौंप दी। अगली सुबह मैनेजर हथकड़ी में दफ़्तर से बाहर गया।",
-    "show": "सच बाहर आया",
-    "setting": "corridor",
+    "who": "ramesh",
+    "say": "आप चिंता मत कीजिए। बही अब सही हाथों में जाएगी।",
+    "say_en": "Do not worry. The ledger will now reach the right hands.",
+    "show": "",
+    "setting": "desk",
     "mood": "serious",
-    "shot": "medium"
+    "shot": "close"
    },
    {
     "who": "narrator",
-    "say": "उस रात कैमरे में गलियारा ख़ाली रहा। बस दरवाज़े पर कोई हाथ जोड़कर खड़ा दिखा, फिर ओझल हो गया।",
-    "show": "",
+    "say": "अगली सुबह मैनेजर हथकड़ी में दफ़्तर से बाहर गया, और कैमरे में गलियारा ख़ाली रहा।",
+    "say_en": "Next morning the manager left the office in handcuffs, and the corridor stayed empty on camera.",
+    "show": "सच बाहर आया",
+    "show_en": "The truth came out",
     "setting": "corridor",
     "mood": "serious",
     "shot": "medium"
@@ -7514,7 +7530,13 @@
    "mystery"
   ],
   "caption_roman": "Raat ke guard ko har raat do bajkar das minute par camera mein ek teesra aadmi dikhta tha. Woh roz ek hi cabin ki chhat ki or ishaara karta tha.",
-  "cta_roman": "Agli kahani ke liye follow karein."
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "title_en": "The Third Man on CCTV",
+  "hook_en": "Every night at ten past two, a third man appears on the guard's screen.",
+  "caption_en": "A third man on the CCTV pointed at the ceiling every night.",
+  "cta_en": "Save it and listen again tonight.",
+  "question": "आपके हिसाब से मुनीम ने बही छत में ही क्यों छिपाई?",
+  "question_en": "Why do you think the accountant hid the ledger in the ceiling?"
  },
  {
   "kind": "story",
@@ -8267,5 +8289,3333 @@
   ],
   "caption_roman": "Raat ke do baje office ka kata hua phone baja aur awaaz ne ek file ka pata bataya. File par Neha ka naam tha, par aakhri panne ke dastkhat kisi aur ke the.",
   "cta_roman": "Agli kahani ke liye follow karein."
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "छत का तोता",
+  "title_en": "The Parrot on the Roof",
+  "hook": "तीन रात से छत से बुढ़िया की आवाज़ आ रही थी, कोई दरवाज़ा तोड़ो, मैं गिर गई हूँ।",
+  "hook_en": "For three nights, an old woman's voice has been crying from the roof.",
+  "cast": {
+   "rohan": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "रोहन",
+    "name_en": "Rohan"
+   },
+   "chaukidar": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "चौकीदार",
+    "name_en": "The Watchman"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "तीन रात से छत से बुढ़िया की आवाज़ आ रही थी, कोई दरवाज़ा तोड़ो, मैं गिर गई हूँ।",
+    "say_en": "For three nights an old woman's voice came from the roof. Somebody break the door, I have fallen.",
+    "show": "छत की आवाज़",
+    "show_en": "The voice on the roof",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "chaukidar",
+    "say": "साहब, चौथी मंज़िल की अम्माजी तीन दिन से दिखी नहीं। उनका तोता भी ग़ायब है।",
+    "say_en": "Sir, the old lady on the fourth floor has not been seen for three days. Her parrot is missing too.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "तभी टंकी की तरफ़ से फिर वही आवाज़ आई। हर बार वही सुर, वही ठहराव।",
+    "say_en": "Then the voice came again from the water tank. Every time, the same tone, the same pause.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "rohan",
+    "say": "ये इंसान नहीं, कोई रटा हुआ बोल रहा है।",
+    "say_en": "This is not a person. Something is repeating it.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "टंकी के ऊपर हरा तोता बैठा था, और वही वाक्य दोहरा रहा था।",
+    "say_en": "A green parrot sat on the tank, repeating that same sentence.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उन्होंने अम्माजी का दरवाज़ा तोड़ा। वो बेहोश पड़ी थीं, पर साँस चल रही थी।",
+    "say_en": "They broke her door. She lay unconscious, but she was breathing.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "chaukidar",
+    "say": "मैं तो भूत समझता रहा। मिट्ठू ने उनकी आख़िरी पुकार रट ली थी।",
+    "say_en": "I thought it was a ghost. Mitthu had learned her last cry.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "अम्माजी बच गईं। अस्पताल से लौटीं, तो मिट्ठू उनके कंधे पर बैठा था।",
+    "say_en": "She survived. When she came home from the hospital, Mitthu sat on her shoulder.",
+    "show": "आवाज़ किसकी थी?",
+    "show_en": "Whose voice was it?",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "तीन रात, छत से एक बुढ़िया की चीख़। पर छत पर कोई था ही नहीं।",
+  "caption_en": "Three nights of an old woman's cries from a roof where nobody lives.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Teen raat, chhat se ek budhiya ki cheekh. Par chhat par koi tha hi nahin. Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "आपको सबसे पहले कब लगा कि आवाज़ किसकी है?",
+  "question_en": "When did you first guess whose voice it was?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "चुप कुत्ते",
+  "title_en": "The Silent Dogs",
+  "hook": "गाँव के सारे कुत्ते एक साथ चुप हो गए। दादा ने कहा, आज खाट अंदर रख लो।",
+  "hook_en": "Every dog in the village went silent at once.",
+  "cast": {
+   "gopal": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "गोपाल",
+    "name_en": "Gopal"
+   },
+   "dada": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "दादा",
+    "name_en": "Grandfather"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "गाँव के सारे कुत्ते एक साथ चुप हो गए। दादा ने कहा, आज खाट अंदर रख लो।",
+    "say_en": "Every dog in the village went silent at once. Grandfather said, bring your cot inside tonight.",
+    "show": "चुप कुत्ते",
+    "show_en": "The silent dogs",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "gopal",
+    "say": "पर दादा, अंदर बहुत उमस है। कुत्ते चुप हैं, तो डर कैसा?",
+    "say_en": "But Grandfather, it is so stuffy inside. The dogs are quiet, so what is there to fear?",
+    "show": "",
+    "setting": "forest",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "dada",
+    "say": "इसी बात का डर है। कुत्ते तभी चुप होते हैं जब उनसे बड़ा शिकारी पास आए।",
+    "say_en": "That is exactly the fear. Dogs go quiet only when a bigger hunter is near.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "गोपाल ने बेमन से खाट अंदर कर ली। रात गहरी हुई।",
+    "say_en": "Gopal grudgingly took the cot inside. The night grew deep.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "आधी रात को आँगन में कुछ घसीटने की आवाज़ आई। दरवाज़े के नीचे भारी साँस सुनाई दी।",
+    "say_en": "At midnight something dragged across the yard. Heavy breathing came from under the door.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "गोपाल ने दरार से झाँका। चाँदनी में एक तेंदुआ बैठा था, ठीक उसी जगह, जहाँ उसकी खाट होती।",
+    "say_en": "Gopal peeked through the crack. In the moonlight a leopard sat exactly where his cot would have been.",
+    "show": "खाट की जगह पर",
+    "show_en": "Where the cot should be",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "dada",
+    "say": "कुत्ते चुप हों, तो नींद की नहीं, जान की फ़िक्र करो।",
+    "say_en": "When dogs go quiet, worry about your life, not your sleep.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "सुबह आँगन में गहरे पंजों के निशान थे।",
+    "say_en": "In the morning, deep paw marks covered the yard.",
+    "show": "पंजों के निशान",
+    "show_en": "Paw marks",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "कुत्ते अचानक चुप हो जाएँ, तो समझ लीजिए कोई बड़ा पास है।",
+  "caption_en": "When every dog goes silent, something bigger is close.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Kutte achanak chup ho jayein, to samajh lijiye koi bada paas hai. Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "अगर आप गोपाल की जगह होते, तो क्या दादा की बात मानते?",
+  "question_en": "If you were Gopal, would you have listened to Grandfather?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "कुएँ की ताली",
+  "title_en": "The Clap in the Well",
+  "hook": "विमल ने सूखे कुएँ में सिक्का फेंका, और नीचे से किसी ने ताली बजा दी।",
+  "hook_en": "He dropped a coin into a dry well, and someone clapped below.",
+  "cast": {
+   "vimal": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "विमल",
+    "name_en": "Vimal"
+   },
+   "kaka": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "रखवाला काका",
+    "name_en": "Caretaker Kaka"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "विमल ने सूखे कुएँ में सिक्का फेंका, और नीचे से किसी ने ताली बजा दी।",
+    "say_en": "Vimal dropped a coin into a dry well, and someone clapped below.",
+    "show": "कुएँ की ताली",
+    "show_en": "The clap in the well",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "kaka",
+    "say": "बेटा, यहाँ पचास साल से पानी नहीं है। ये गूँज होगी।",
+    "say_en": "Son, there has been no water here for fifty years. It must be an echo.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "विमल ने तीन ताली बजाईं। नीचे से भी तीन आईं, पर देर से, और कमज़ोर।",
+    "say_en": "Vimal clapped three times. Three claps came back, but late and weak.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "मुँडेर पर एक लाल टोपी अटकी थी। पोस्टर पर लिखा था, पिंटू, आठ साल, दो दिन से लापता।",
+    "say_en": "A red cap was caught on the rim. A poster said, Pintu, eight years old, missing for two days.",
+    "show": "लापता",
+    "show_en": "Missing",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "vimal",
+    "say": "काका, गूँज इतनी अलग नहीं होती! नीचे कोई ज़िंदा है!",
+    "say_en": "Kaka, an echo is never so different! Someone is alive down there!",
+    "show": "",
+    "setting": "haveli",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "kaka",
+    "say": "अरे! मैं रस्सी लाता हूँ।",
+    "say_en": "Oh! I will get a rope.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "गाँव वालों ने पिंटू को ऊपर खींचा। वो थका और भूखा था, पर ठीक था।",
+    "say_en": "The villagers pulled Pintu up. He was tired and hungry, but fine.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "दो दिन से वो एक उभरी चट्टान पर बैठा था। सिक्के की आवाज़ सुनकर उसने ताली बजाई थी।",
+    "say_en": "For two days he had sat on a ledge. When he heard the coin, he clapped.",
+    "show": "ताली किसने बजाई?",
+    "show_en": "Who clapped?",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "सूखे कुएँ में सिक्का गिरा, और नीचे से ताली आई।",
+  "caption_en": "A coin fell into a dry well, and something clapped back.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Sookhe kuen mein sikka gira, aur neeche se taali aayi. Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "आपके हिसाब से विमल ने सबसे सही बात कौन-सी पकड़ी?",
+  "question_en": "What was the smartest thing Vimal noticed?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "लोरी वाली आंटी",
+  "title_en": "The Lullaby Lady",
+  "hook": "पाँच साल की गुड़िया बोली, रात को लंबे बालों वाली आंटी मुझे लोरी सुनाती हैं।",
+  "hook_en": "A five-year-old says a long-haired lady sings her to sleep every night.",
+  "cast": {
+   "aman": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "अमन",
+    "name_en": "Aman"
+   },
+   "kavita": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "कविता",
+    "name_en": "Kavita"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "पाँच साल की गुड़िया बोली, रात को लंबे बालों वाली आंटी मुझे लोरी सुनाती हैं।",
+    "say_en": "Five-year-old Gudiya said, a long-haired lady sings me a lullaby every night.",
+    "show": "लोरी वाली आंटी",
+    "show_en": "The lullaby lady",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "अमन हँसा, पर गुड़िया की गुनगुनाई धुन बहुत पुरानी थी।",
+    "say_en": "Aman laughed, but the tune Gudiya hummed was very old.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "kavita",
+    "say": "मैं तो सुबह तक बेसुध सोती हूँ। बस पैर रोज़ दुखते हैं।",
+    "say_en": "I sleep deeply till morning. Only my feet hurt every day.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात अमन ने गुड़िया के कमरे में फ़ोन का कैमरा चलाकर छिपा दिया।",
+    "say_en": "That night Aman hid his phone in Gudiya's room with the camera running.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "रात दो बजे खुले बालों वाली एक औरत अंदर आई। आँखें खुली थीं, पर ख़ाली। वो गुड़िया के पास बैठी और वही धुन गुनगुनाने लगी।",
+    "say_en": "At two in the night a woman with loose hair walked in. Her eyes were open, but blank. She sat by Gudiya and hummed the same tune.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "सुबह अमन ने वीडियो देखा, और उसकी साँस रुक गई। वो औरत कविता थी।",
+    "say_en": "In the morning Aman watched the video, and his breath stopped. The woman was Kavita.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "kavita",
+    "say": "ये धुन तो मेरी माँ गाती थीं। मैंने कभी गुड़िया को सुनाई ही नहीं।",
+    "say_en": "My mother used to sing this tune. I have never sung it to Gudiya.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "कविता नींद में चलती है, और माँ की लोरी उसके भीतर ज़िंदा थी।",
+    "say_en": "Kavita sleepwalks, and her mother's lullaby still lived inside her.",
+    "show": "आंटी कौन थी?",
+    "show_en": "Who was the lady?",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "सेव कर लीजिए, रात को दोबारा सुनिए।",
+  "cta_en": "Save it and listen again tonight.",
+  "caption": "रात को एक आंटी आती हैं और गुड़िया को लोरी सुनाती हैं। पर घर में कोई आंटी नहीं है।",
+  "caption_en": "Every night a lady sings the little girl to sleep. But no lady lives in this house.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Raat ko ek aunty aati hain aur gudiya ko lori sunati hain. Par ghar mein koi aunty nahin hai. Ant tak dekhiye.",
+  "cta_roman": "Save kar lijiye, raat ko dobara suniye.",
+  "question": "क्या आपके घर में भी किसी को नींद में चलने की आदत है?",
+  "question_en": "Does anyone in your home walk in their sleep?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "पीले मफ़लर वाला",
+  "title_en": "The Man in the Yellow Scarf",
+  "hook": "काव्या की हर तस्वीर में पीछे वही पीले मफ़लर वाला आदमी खड़ा था।",
+  "hook_en": "In every photo of her, the same man in a yellow scarf stood behind her.",
+  "cast": {
+   "kavya": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "काव्या",
+    "name_en": "Kavya"
+   },
+   "uncle": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "स्टूडियो वाले अंकल",
+    "name_en": "Studio Uncle"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "काव्या की हर तस्वीर में पीछे वही पीले मफ़लर वाला आदमी खड़ा था।",
+    "say_en": "In every photo of Kavya, the same man in a yellow scarf stood behind her.",
+    "show": "पीछे कौन था?",
+    "show_en": "Who stood behind her?",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "सुबह बस स्टॉप पर उसे पीले मफ़लर वाला आदमी दिखा था। उसने ध्यान नहीं दिया।",
+    "say_en": "That morning at the bus stop she had seen a man in a yellow scarf. She had not noticed much.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "kavya",
+    "say": "अंकल, मेले की फ़ोटो में भी यही है। इत्तफ़ाक़ होगा, है न?",
+    "say_en": "Uncle, he is in the fair photo too. It must be a coincidence, right?",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "uncle",
+    "say": "बेटी, तुम्हारी कॉलेज वाली तीन साल पुरानी फ़ोटो भी देखो।",
+    "say_en": "Child, look at your college photo from three years ago too.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उसमें भी भीड़ के पीछे वही मफ़लर था।",
+    "say_en": "In it too, the same scarf stood behind the crowd.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "uncle",
+    "say": "मफ़लर नहीं बदला। आदमी तीन साल से तुम्हारे पीछे चल रहा है।",
+    "say_en": "The scarf has not changed. That man has been following you for three years.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "kavya",
+    "say": "अंकल, आज सुबह भी वही था। पुलिस को बुलाइए।",
+    "say_en": "Uncle, he was there this morning too. Please call the police.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "सड़क पार खंभे के नीचे पीला मफ़लर बाँधे कोई खड़ा था। तभी पुलिस की गाड़ी वहीं रुकी।",
+    "say_en": "Across the road, under a pole, someone in a yellow scarf stood watching. Just then the police van stopped there.",
+    "show": "तीन साल का पीछा",
+    "show_en": "Followed for three years",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "हर तस्वीर में पीछे वही आदमी। कॉलेज में भी, मेले में भी।",
+  "caption_en": "The same man stands behind her in every photo, even from years ago.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Har tasveer mein peeche wahi aadmi. College mein bhi, mele mein bhi. Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "क्या आपने कभी किसी को अपने पीछे आते महसूस किया है?",
+  "question_en": "Have you ever felt someone following you?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "ठक ठक ठक",
+  "title_en": "Knock Knock Knock",
+  "hook": "हवेली की ऊपर वाली मंज़िल से हर रात छड़ी की आवाज़ आती थी, ठक, ठक, ठक।",
+  "hook_en": "Every night, a walking stick taps upstairs in the old mansion.",
+  "cast": {
+   "meera": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "मीरा",
+    "name_en": "Meera"
+   },
+   "tauji": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "ताऊजी",
+    "name_en": "Uncle Tauji"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "हवेली की ऊपर वाली मंज़िल से हर रात छड़ी की आवाज़ आती थी, ठक, ठक, ठक।",
+    "say_en": "Every night a walking stick tapped on the top floor of the mansion. Tap, tap, tap.",
+    "show": "ठक ठक ठक",
+    "show_en": "Tap tap tap",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "मीरा को याद था, दादाजी कुछ छिपाने से पहले खंभे पर तीन बार छड़ी ठोकते थे।",
+    "say_en": "Meera remembered that Grandfather tapped a pillar three times before hiding anything.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "tauji",
+    "say": "वहम है। कल वकील आएगा, तू काग़ज़ पर दस्तख़त कर दे।",
+    "say_en": "It is your imagination. The lawyer comes tomorrow. Just sign the papers.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "meera",
+    "say": "दादाजी की वसीयत कहाँ है? आप तो कहते थे कि थी ही नहीं।",
+    "say_en": "Where is Grandfather's will? You said there never was one.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "आधी रात को फिर आवाज़ आई। वो एक पुराने खंभे पर रुकी। मीरा ने उस पर तीन बार ठक-ठक की।",
+    "say_en": "At midnight the sound came again. It stopped at an old pillar. Meera knocked on it three times.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "खंभे का हिस्सा खिसक गया। भीतर पीतल की डिब्बी में मुड़ा काग़ज़ रखा था।",
+    "say_en": "A part of the pillar slid open. Inside a brass box lay a folded paper.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "meera",
+    "say": "दादाजी की लिखावट! हवेली मेरे नाम, और कभी बेचना मत।",
+    "say_en": "Grandfather's handwriting! The mansion is in my name, never to be sold.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "ताऊजी ने वकील को लौटा दिया। छड़ी की आवाज़ फिर कभी नहीं आई।",
+    "say_en": "Uncle sent the lawyer away. The tapping never came again.",
+    "show": "वसीयत मिल गई",
+    "show_en": "The will was found",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "हर रात हवेली में ठक-ठक की आवाज़। और ताऊजी कहते हैं, वहम है।",
+  "caption_en": "A walking stick taps in the mansion every night. Her uncle says it is nothing.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Har raat haveli mein thak-thak ki awaaz. Aur tauji kehte hain, vehem hai. Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "आपके हिसाब से दादाजी ने वसीयत खंभे में ही क्यों छिपाई?",
+  "question_en": "Why do you think Grandfather hid the will in a pillar?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "पर्ची का संदेश",
+  "title_en": "The Message on the Receipt",
+  "hook": "एटीएम से पैसे निकले, तो पर्ची पर लिखा था, पीछे मत मुड़ना, चुपचाप बाहर निकलो।",
+  "hook_en": "The ATM receipt said, do not turn around.",
+  "cast": {
+   "ankit": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "अंकित",
+    "name_en": "Ankit"
+   },
+   "rekha": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "रेखा",
+    "name_en": "Rekha"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "एटीएम से पैसे निकले, तो पर्ची पर लिखा था, पीछे मत मुड़ना, चुपचाप बाहर निकलो।",
+    "say_en": "Cash came out of the ATM, and the receipt said, do not turn around, walk out quietly.",
+    "show": "पर्ची पर क्या लिखा था?",
+    "show_en": "What did the receipt say?",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "रात के बारह बजे थे, और बूथ का गार्ड अपनी कुर्सी पर नहीं था। तभी अंकित का फ़ोन बजा।",
+    "say_en": "It was midnight, and the booth guard was not in his chair. Then Ankit's phone rang.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "rekha",
+    "say": "मैं बैंक के कंट्रोल रूम से बोल रही हूँ। मुड़िए मत, धीरे से दरवाज़े की तरफ़ चलिए।",
+    "say_en": "I am calling from the bank's control room. Do not turn. Walk slowly toward the door.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "ankit",
+    "say": "पर आप जानती कैसे हैं कि मेरे पीछे कुछ है?",
+    "say_en": "But how do you know something is behind me?",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "rekha",
+    "say": "मेरी स्क्रीन पर आपके पीछे का खंभा दिख रहा है। उसके पीछे एक आदमी मुँह ढककर छिपा है।",
+    "say_en": "My screen shows the pillar behind you. A man with a covered face is hiding behind it.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "अंकित काँपते क़दमों से बाहर आ गया। पीछे से कोई तेज़ी से भागा, पर गश्ती गाड़ी ने उसे पकड़ लिया।",
+    "say_en": "Ankit walked out with shaking steps. Someone ran behind him, but a patrol car caught him.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "rekha",
+    "say": "गार्ड बँधा मिला। ख़ाली कुर्सी देखते ही मैं समझ गई थी। पर्ची मेरा चुप तरीक़ा थी।",
+    "say_en": "The guard was found tied up. The moment I saw the empty chair, I knew. The receipt was my silent way to warn you.",
+    "show": "ख़ाली कुर्सी",
+    "show_en": "The empty chair",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "एटीएम की पर्ची पर लिखा था, पीछे मत मुड़ना।",
+  "caption_en": "The ATM receipt had a message. It was not from the bank.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "ATM ki parchi par likha tha, peeche mat mudna. Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "आप ऐसे वक़्त में सबसे पहले क्या करते?",
+  "question_en": "What would you do first in a moment like this?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "दीवार में चाबी",
+  "title_en": "The Key in the Wall",
+  "hook": "नेहा को नए घर की खिड़की पर एक छोटी चाबी मिली, जिसका ताला कहीं नहीं था।",
+  "hook_en": "The old tenant left a tiny key. No lock in the house fits it.",
+  "cast": {
+   "neha": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "नेहा",
+    "name_en": "Neha"
+   },
+   "malik": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "मकान मालिक",
+    "name_en": "The Landlord"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "नेहा को नए घर की खिड़की पर एक छोटी चाबी मिली, जिसका ताला कहीं नहीं था।",
+    "say_en": "Neha found a tiny key on the window of her new home. No lock matched it.",
+    "show": "ताला कहाँ है?",
+    "show_en": "Where is the lock?",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "साथ में पुराने किरायेदार की पर्ची थी, अलमारी के पीछे देखना।",
+    "say_en": "A note from the old tenant lay beside it. Look behind the cupboard.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "malik",
+    "say": "बेटी, मैं तो इस घर में कभी अंदर आता ही नहीं। बस किराया लेने आता हूँ।",
+    "say_en": "Child, I never come inside this house. I only come for the rent.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "पर नेहा की चीज़ें रोज़ थोड़ी जगह बदल लेती थीं।",
+    "say_en": "But Neha's things kept moving a little every day.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात उसने अलमारी खिसकाई। पीछे दीवार में पतला दरवाज़ा और उसका छोटा ताला था।",
+    "say_en": "That night she pushed the heavy cupboard aside. Behind it was a thin door with a tiny lock.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "ताला खुला। दूसरी तरफ़ मकान मालिक के कमरे की दीवार पर नेहा की दर्जनों तस्वीरें टँगी थीं।",
+    "say_en": "The lock opened. On the other side was the landlord's room, its wall covered with dozens of Neha's photos.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "malik",
+    "say": "बेटी, इतनी रात को ऊपर बत्ती क्यों जल रही है? सब ठीक है?",
+    "say_en": "Child, why is your light on so late? Is everything all right?",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "नेहा ने चुपचाप पुलिस को फ़ोन किया, और उसी चाबी से दरवाज़ा वापस बंद कर दिया।",
+    "say_en": "Neha quietly called the police and locked the little door again with the same key.",
+    "show": "पुलिस आ गई",
+    "show_en": "The police are here",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "सेव कर लीजिए, रात को दोबारा सुनिए।",
+  "cta_en": "Save it and listen again tonight.",
+  "caption": "किरायेदार ने एक चाबी छोड़ी, पर ताला कहीं नहीं मिला।",
+  "caption_en": "A tenant left behind a key with no lock. She found the lock in the wall.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Kirayedar ne ek chaabi chhodi, par taala kahin nahin mila. Ant tak dekhiye.",
+  "cta_roman": "Save kar lijiye, raat ko dobara suniye.",
+  "question": "नया घर लेते वक़्त आप सबसे पहले क्या जाँचते हैं?",
+  "question_en": "What is the first thing you check in a new rented home?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "कान में फुसफुसाहट",
+  "title_en": "The Whisper in Her Ear",
+  "hook": "रात के प्लेटफ़ॉर्म पर किसी ने पूजा के कान में फुसफुसाया, चलती रहो, पीछे मत देखना।",
+  "hook_en": "At the empty platform, someone whispered, keep walking, do not look back.",
+  "cast": {
+   "pooja": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "पूजा",
+    "name_en": "Pooja"
+   },
+   "sunita": {
+    "look": "woman_old",
+    "voice": "hf_alpha",
+    "speed": 0.86,
+    "name": "सुनीता मैडम",
+    "name_en": "Madam Sunita"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रात के प्लेटफ़ॉर्म पर किसी ने पूजा के कान में फुसफुसाया, चलती रहो, पीछे मत देखना।",
+    "say_en": "At the night platform someone whispered in Pooja's ear, keep walking, do not look back.",
+    "show": "पीछे मत देखना",
+    "show_en": "Do not look back",
+    "setting": "station",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "आख़िरी लोकल जा चुकी थी। बेंच पर एक औरत सलेटी शॉल ओढ़े बैठी थी।",
+    "say_en": "The last local train had left. A woman in a grey shawl sat on a bench.",
+    "show": "",
+    "setting": "station",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "sunita",
+    "say": "रुकना नहीं। चौदह मिनट से एक आदमी तुम्हारे पीछे चल रहा है।",
+    "say_en": "Do not stop. A man has been walking behind you for fourteen minutes.",
+    "show": "",
+    "setting": "station",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "sunita",
+    "say": "पुलिस। सादे कपड़ों में। सीधे चौकी की तरफ़ चलो, मैं साथ हूँ।",
+    "say_en": "Police, in plain clothes. Walk straight to the police post. I am with you.",
+    "show": "",
+    "setting": "station",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "पूजा बिना मुड़े चौकी की रोशनी तक पहुँची। तभी शॉल वाली ने पलटकर एक आदमी की कलाई पकड़ ली।",
+    "say_en": "Pooja reached the post's light without turning. Then the woman in the shawl turned and caught a man's wrist.",
+    "show": "",
+    "setting": "station",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "sunita",
+    "say": "ये तीन हफ़्ते से अकेली लड़कियों का पीछा कर रहा था। आज हम इसी का इंतज़ार कर रहे थे।",
+    "say_en": "He has followed women travelling alone for three weeks. Today we were waiting for him.",
+    "show": "",
+    "setting": "station",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "पूजा रोज़ उसी लोकल से लौटती थी। आज पहली बार किसी ने उसकी रखवाली की थी।",
+    "say_en": "Pooja came home on that same train daily. Today, for the first time, someone had watched over her.",
+    "show": "पीछा करने वाला पकड़ा गया",
+    "show_en": "The stalker was caught",
+    "setting": "station",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "किसी ने कान में कहा, पीछे मत देखना। पूजा ने बस चलना जारी रखा।",
+  "caption_en": "A stranger whispered, do not look back. Pooja kept walking.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Kisi ne kaan mein kaha, peeche mat dekhna. Pooja ne bas chalna jaari rakha. Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "क्या आप रात में अकेले सफ़र करते वक़्त कोई ख़ास सावधानी रखते हैं?",
+  "question_en": "Do you take any special care when travelling alone at night?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "साड़ी और जूते",
+  "title_en": "The Saree and the Boots",
+  "hook": "हाईवे पर साड़ी पहने औरत ने हाथ दिया, और दूर ढाबे वाला चिल्लाया, गाड़ी मत रोकना!",
+  "hook_en": "A woman in a saree waved down his truck, but her shoes were wrong.",
+  "cast": {
+   "sunil": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "सुनील",
+    "name_en": "Sunil"
+   },
+   "dhaba": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "ढाबे वाला",
+    "name_en": "The Dhaba Owner"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "हाईवे पर साड़ी पहने औरत ने हाथ दिया, और दूर ढाबे वाला चिल्लाया, गाड़ी मत रोकना!",
+    "say_en": "A woman in a saree waved down the truck on the highway, and the dhaba owner shouted from afar, do not stop!",
+    "show": "गाड़ी मत रोकना",
+    "show_en": "Do not stop",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "रात के एक बजे थे। हेडलाइट में सुनील ने देखा, साड़ी के नीचे से भारी फ़ौजी जूते झाँक रहे थे।",
+    "say_en": "It was one in the night. In the headlights Sunil saw heavy army boots under the saree.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उसने गाड़ी नहीं रोकी, और आगे ढाबे पर जाकर रुका।",
+    "say_en": "He did not stop. He drove on and halted at the dhaba.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "dhaba",
+    "say": "अच्छा किया जो रुके नहीं। साड़ी में आदमी है। जो रुकता है, उसे झाड़ी वाले साथी लूट लेते हैं।",
+    "say_en": "Good that you did not stop. A man is inside that saree. Whoever stops gets robbed by partners in the bushes.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "sunil",
+    "say": "तो इसीलिए जूते अजीब थे!",
+    "say_en": "So that is why the boots looked odd!",
+    "show": "",
+    "setting": "road",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "खिड़की से सुनील ने देखा, साड़ी वाली ने हाथ नीचे किया और झाड़ी से तीन परछाइयाँ निकलीं।",
+    "say_en": "From the window Sunil saw the saree figure drop its hand, and three shadows came out of the bushes.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "ढाबे वाले ने पुलिस को फ़ोन किया। सुबह चारों पकड़े गए, और सबसे आगे वही साड़ी थी।",
+    "say_en": "The dhaba owner called the police. By morning all four were caught, with that saree at the front.",
+    "show": "जूते ने पोल खोल दी",
+    "show_en": "The boots gave it away",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "रात के हाईवे पर साड़ी वाली औरत ने हाथ दिया, पर जूते कुछ और कह रहे थे।",
+  "caption_en": "A woman waved on a night highway. Her boots told another story.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Raat ke highway par saree wali aurat ne haath diya, par jootey kuch aur keh rahe the. Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "आपने कभी किसी की मदद करने से पहले दो बार सोचा है?",
+  "question_en": "Have you ever thought twice before helping a stranger?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "खिड़की पर दस्तक",
+  "title_en": "The Knock on the Window",
+  "hook": "आधी रात को खिड़की पर एक काली परछाईं ने तीन बार दस्तक दी।",
+  "hook_en": "At midnight, a dark shape knocked three times on her window.",
+  "cast": {
+   "sonali": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "सोनाली",
+    "name_en": "Sonali"
+   },
+   "padosi": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "पड़ोसी",
+    "name_en": "The Neighbour"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "आधी रात को खिड़की पर एक काली परछाईं ने तीन बार दस्तक दी।",
+    "say_en": "At midnight a dark shape knocked three times on the window.",
+    "show": "खिड़की पर दस्तक",
+    "show_en": "The knock on the window",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "सोनाली अकेली थी। दो दिन से घर में सड़े अंडे जैसी गंध आ रही थी।",
+    "say_en": "Sonali was alone. For two days the house had smelled like rotten eggs.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "sonali",
+    "say": "कौन हो तुम? चले जाओ, वरना मैं पुलिस को बुलाती हूँ!",
+    "say_en": "Who are you? Go away, or I will call the police!",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "padosi",
+    "say": "मैं आपका पड़ोसी हूँ। बत्ती का स्विच मत दबाना! आपके घर से गैस की बदबू आ रही है।",
+    "say_en": "I am your neighbour. Do not press the light switch! Gas is leaking from your house.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "सोनाली का हाथ स्विच तक पहुँच चुका था। वो झटके से पीछे हट गई।",
+    "say_en": "Sonali's hand had already reached the switch. She jerked it back.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "पड़ोसी ने बाहर से मेन स्विच बंद करवाया, और उसने सारी खिड़कियाँ खोल दीं।",
+    "say_en": "The neighbour had the main switch turned off from outside, and she opened every window.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "रसोई में सिलेंडर का नॉब थोड़ा घूमा हुआ था। जिस परछाईं से वो डरी, उसी ने उसकी जान बचाई।",
+    "say_en": "In the kitchen, the cylinder knob was slightly turned. The shadow she feared had saved her life.",
+    "show": "परछाईं कौन थी?",
+    "show_en": "Who was the shadow?",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "सेव कर लीजिए, रात को दोबारा सुनिए।",
+  "cta_en": "Save it and listen again tonight.",
+  "caption": "आधी रात को खिड़की पर दस्तक, और आवाज़ ने कहा, स्विच मत दबाना।",
+  "caption_en": "A midnight knock on her window. The voice said, do not touch the switch.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Aadhi raat ko khidki par dastak, aur awaaz ne kaha, switch mat dabana. Ant tak dekhiye.",
+  "cta_roman": "Save kar lijiye, raat ko dobara suniye.",
+  "question": "क्या आप रात को सोने से पहले गैस का नॉब हमेशा जाँचते हैं?",
+  "question_en": "Do you always check the gas knob before sleeping?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "भूतिया हवेली की चाय",
+  "title_en": "Tea in the Haunted Mansion",
+  "hook": "भूतिया हवेली में रोज़ रात दो बजे लाल रोशनी जलती थी, और गाँव उसे भूत की आँख कहता था।",
+  "hook_en": "A red light glows in the haunted mansion every night at two.",
+  "cast": {
+   "aryan": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "आर्यन",
+    "name_en": "Aryan"
+   },
+   "riya": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "रिया",
+    "name_en": "Riya"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "भूतिया हवेली में रोज़ रात दो बजे लाल रोशनी जलती थी, और गाँव उसे भूत की आँख कहता था।",
+    "say_en": "In the haunted mansion a red light glowed every night at two, and the village called it the ghost's eye.",
+    "show": "भूत की लाल आँख",
+    "show_en": "The ghost's red eye",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "aryan",
+    "say": "रिया, यहाँ चाय की महक आ रही है! भूत चाय कब से पीने लगे?",
+    "say_en": "Riya, I can smell tea here! Since when do ghosts drink tea?",
+    "show": "",
+    "setting": "haveli",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "riya",
+    "say": "और देखो, पहियों के ताज़े निशान, डीज़ल की गंध। यहाँ ज़िंदा लोग आते हैं।",
+    "say_en": "And look, fresh wheel marks, the smell of diesel. Living people come here.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "तहख़ाने में दर्जनों डिब्बे रखे थे, और दो आदमी चाय पी रहे थे।",
+    "say_en": "The cellar held dozens of boxes, and two men sat drinking tea.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "एक ने कहा, गाँव वाले डरते रहें, तो हमारा माल सुरक्षित रहेगा।",
+    "say_en": "One said, as long as the villagers stay scared, our goods stay safe.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "aryan",
+    "say": "तो भूत की अफ़वाह इन्हीं ने फैलाई है! चुपचाप निकलो!",
+    "say_en": "So they spread the ghost rumour! Slip out quietly!",
+    "show": "",
+    "setting": "haveli",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "दोनों भागकर थाने पहुँचे। पुलिस उसी रात हवेली गई।",
+    "say_en": "They ran to the police station. The police reached the mansion that night.",
+    "show": "",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "लाल रोशनी उनकी टॉर्च थी, जो माल गिनते हुए तहख़ाने की खिड़की से बाहर चमकती थी।",
+    "say_en": "The red light was their torch, shining out of the cellar window while they counted goods.",
+    "show": "भूत की आँख",
+    "show_en": "The ghost's eye",
+    "setting": "haveli",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "भूतिया हवेली की लाल आँख, और गाँव वालों का डर। पर तहख़ाने में कुछ और था।",
+  "caption_en": "A red light in a haunted mansion. The truth was in the cellar.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Bhootiya haveli ki laal aankh, aur gaon walon ka dar. Par tehkhane mein kuch aur tha. Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "आपके इलाक़े की सबसे मशहूर भूतिया जगह कौन-सी है?",
+  "question_en": "What is the most famous haunted place near you?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "पहली बार बेटा",
+  "title_en": "The First Time She Said Beta",
+  "hook": "रात दो बजे माँ का फ़ोन आया, बिल्कुल उनकी आवाज़ में। पर उन्होंने अमन को पहली बार बेटा कहा।",
+  "hook_en": "Mom called at two in the night. She had never called him this before.",
+  "cast": {
+   "aman": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "अमन",
+    "name_en": "Aman"
+   },
+   "maa": {
+    "look": "woman_old",
+    "voice": "hf_alpha",
+    "speed": 0.86,
+    "name": "माँ",
+    "name_en": "Mother"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रात दो बजे माँ का फ़ोन आया, बिल्कुल उनकी आवाज़ में। पर उन्होंने अमन को पहली बार बेटा कहा।",
+    "say_en": "At two in the night Mom called, in her exact voice. But for the first time she called Aman beta.",
+    "show": "माँ ने बेटा कहा",
+    "show_en": "Mom said beta",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "माँ उसे हमेशा लल्ला कहती थीं। बेटा कहना उन्होंने कभी सीखा ही नहीं था।",
+    "say_en": "Mom always called him Lalla. She had never used the word beta.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "maa",
+    "say": "बेटा, मैं अस्पताल में हूँ। जल्दी से इस नंबर पर पाँच हज़ार भेज दे।",
+    "say_en": "Beta, I am in the hospital. Quickly send five thousand rupees to this number.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "aman",
+    "say": "माँ, भेजता हूँ। पर पहले बताओ, मेरे बचपन का नाम क्या था?",
+    "say_en": "Mom, I am sending it. But first tell me, what was my childhood nickname?",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "maa",
+    "say": "ऐसे वक़्त सवाल मत पूछ। जल्दी भेज।",
+    "say_en": "Do not ask questions at a time like this. Send it quickly.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "अमन ने फ़ोन काटकर माँ का असली नंबर मिलाया। नींद भरी आवाज़ आई।",
+    "say_en": "Aman cut the call and dialled his mother's real number. A sleepy voice answered.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "maa",
+    "say": "लल्ला, इतनी रात को क्या हुआ? मैं तो घर पर सो रही थी।",
+    "say_en": "Lalla, what happened so late at night? I was sleeping at home.",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "ठगों ने माँ की पुरानी वॉइस नोट से उनकी आवाज़ बना ली थी। अब घर में एक गुप्त सवाल तय है।",
+    "say_en": "Fraudsters had copied her voice from an old voice note. Now the family has a secret question.",
+    "show": "गुप्त सवाल",
+    "show_en": "A secret question",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "माँ की आवाज़ में फ़ोन आया, पर एक शब्द ग़लत था।",
+  "caption_en": "His mother's voice called for money, but one word was wrong.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Maa ki awaaz mein phone aaya, par ek shabd galat tha. Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "क्या आपके परिवार में कोई गुप्त सवाल या कोड वर्ड तय है?",
+  "question_en": "Does your family have a secret question or code word?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "साइकिल की घंटी",
+  "title_en": "The Cycle Bell",
+  "hook": "पीछे से साइकिल की घंटी बजी और देव ठिठक गया। अगले पल सामने की पुलिया धँस गई।",
+  "hook_en": "A cycle bell rang behind him. He stopped, and the bridge fell.",
+  "cast": {
+   "dev": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "देव",
+    "name_en": "Dev"
+   },
+   "kaka": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "काका",
+    "name_en": "Kaka"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "पीछे से साइकिल की घंटी बजी और देव ठिठक गया। अगले पल सामने की पुलिया धँस गई।",
+    "say_en": "A cycle bell rang behind him and Dev froze. The next moment the bridge ahead collapsed.",
+    "show": "घंटी किसने बजाई?",
+    "show_en": "Who rang the bell?",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "बरसात की रात थी, और देव पैदल घर लौट रहा था। उसने मुड़कर देखा, पर वहाँ कोई नहीं था।",
+    "say_en": "It was a rainy night and Dev was walking home. He turned to look, but nobody was there.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "dev",
+    "say": "अगर मैं एक क़दम भी आगे होता, तो बह जाता।",
+    "say_en": "If I had been even one step ahead, I would have been swept away.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "अगली सुबह चाय की दुकान पर उसने काका को सब बताया।",
+    "say_en": "Next morning at the tea shop he told Kaka everything.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "kaka",
+    "say": "बेटा, पिछले साल डाकिया हरिराम इसी पुलिया पर एक बच्ची को बचाते हुए बह गया था।",
+    "say_en": "Son, last year the postman Hariram was swept away on this bridge while saving a girl.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "kaka",
+    "say": "तब से पुलिया पर ख़तरा आए, तो उसकी साइकिल की घंटी बजती है।",
+    "say_en": "Since then, whenever the bridge is in danger, his cycle bell rings.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "कीचड़ में आधी दबी एक पुरानी साइकिल मिली। उसकी घंटी हल्के से बज उठी।",
+    "say_en": "An old cycle lay half buried in the mud. Its bell rang softly.",
+    "show": "हरिराम की साइकिल",
+    "show_en": "Hariram's cycle",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "पीछे से साइकिल की घंटी बजी, और देव रुक गया। फिर जो हुआ...",
+  "caption_en": "A cycle bell rang behind him. Stopping saved his life.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Peeche se cycle ki ghanti baji, aur Dev ruk gaya. Phir jo hua. Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "क्या आपको कभी किसी अनजानी आवाज़ ने किसी ख़तरे से बचाया है?",
+  "question_en": "Has an unexplained sound ever saved you from danger?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "पलंग के नीचे",
+  "title_en": "Under the Bed",
+  "hook": "रात को पड़ोसन ने खिड़की से कहा, चुपचाप बाहर आ जाओ, और पलंग के नीचे मत देखना।",
+  "hook_en": "Her neighbour whispered from the window, do not look under your bed.",
+  "cast": {
+   "sonal": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "सोनल",
+    "name_en": "Sonal"
+   },
+   "padosan": {
+    "look": "woman_old",
+    "voice": "hf_alpha",
+    "speed": 0.86,
+    "name": "पड़ोसन आंटी",
+    "name_en": "Neighbour Aunty"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रात को पड़ोसन ने खिड़की से कहा, चुपचाप बाहर आ जाओ, और पलंग के नीचे मत देखना।",
+    "say_en": "At night the neighbour said from the window, come out quietly, and do not look under your bed.",
+    "show": "पलंग के नीचे",
+    "show_en": "Under the bed",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "सोनल का कुत्ता मोती शाम से पलंग के नीचे घूर रहा था। न भौंका, न हिला।",
+    "say_en": "Sonal's dog Moti had stared under the bed since evening. He neither barked nor moved.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "padosan",
+    "say": "बेटी, मैंने तुम्हारी छत से किसी को उतरते देखा था। वो बाहर नहीं निकला। फ़ोन मत करना।",
+    "say_en": "Child, I saw someone climb down from your roof. He never came out. Do not use the phone.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "padosan",
+    "say": "बिना आवाज़ दरवाज़ा खोलो और मेरे घर आ जाओ। मैंने पुलिस बुला ली है।",
+    "say_en": "Open the door without a sound and come to my house. I have called the police.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "सोनल बाहर निकली। मोती पहली बार पलंग से नज़र हटाकर उसके पीछे चल दिया।",
+    "say_en": "Sonal slipped out. For the first time, Moti took his eyes off the bed and followed her.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "पुलिस ने पलंग के नीचे से एक आदमी निकाला, जो घंटों से साँस रोके लेटा था।",
+    "say_en": "The police pulled a man out from under the bed, who had lain holding his breath for hours.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उसके थैले में सोनल के गहने थे। मोती को उस रात सबसे बड़ा बिस्कुट मिला।",
+    "say_en": "His bag held Sonal's jewellery. Moti got the biggest biscuit that night.",
+    "show": "मोती की जीत",
+    "show_en": "Moti saves the day",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "सेव कर लीजिए, रात को दोबारा सुनिए।",
+  "cta_en": "Save it and listen again tonight.",
+  "caption": "कुत्ता पूरी शाम पलंग के नीचे घूरता रहा, और पड़ोसन ने खिड़की से चेताया।",
+  "caption_en": "Her dog stared under the bed all evening. Her neighbour knew why.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Kutta poori shaam palang ke neeche ghoorta raha, aur padosan ne khidki se cheta diya. Ant tak dekhiye.",
+  "cta_roman": "Save kar lijiye, raat ko dobara suniye.",
+  "question": "आपके पालतू जानवर ने कभी आपको किसी चीज़ से आगाह किया है?",
+  "question_en": "Has your pet ever warned you about something?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "बेड नंबर सात",
+  "title_en": "Bed Number Seven",
+  "hook": "बेड नंबर सात का मरीज़ रोज़ रात तीन बजे अँधेरे में किसी से कहता था, मुझे दवा मत दो।",
+  "hook_en": "Every night at three, a patient begs the dark not to give him medicine.",
+  "cast": {
+   "reena": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "रीना",
+    "name_en": "Reena"
+   },
+   "babuji": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "बाबूजी",
+    "name_en": "Babuji"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "बेड नंबर सात का मरीज़ रोज़ रात तीन बजे अँधेरे में किसी से कहता था, मुझे दवा मत दो।",
+    "say_en": "Every night at three, the patient in bed seven told the dark, do not give me that medicine.",
+    "show": "बेड नंबर सात",
+    "show_en": "Bed number seven",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "babuji",
+    "say": "बेटी, रोज़ तीन बजे कोई आकर मेरी ड्रिप बदल जाता है। बत्ती बंद रहती है।",
+    "say_en": "Child, every night at three someone comes and changes my drip. The light stays off.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "नई नर्स रीना ने चार्ट देखा। दवा सही लिखी थी, पर ड्रिप पानी जैसी साफ़ थी।",
+    "say_en": "New nurse Reena checked the chart. The medicine was written right, but the drip was clear as water.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "तीन बजे से पहले वो पर्दे के पीछे छिप गई। बत्ती बुझी, और वार्ड बॉय का हाथ ड्रिप तक पहुँचा।",
+    "say_en": "Before three she hid behind the curtain. The light went out, and a ward boy's hand reached the drip.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "reena",
+    "say": "रुको! तुम महँगी दवा निकालकर पानी चढ़ा रहे थे?",
+    "say_en": "Stop! You were taking out the costly medicine and putting in water?",
+    "show": "",
+    "setting": "corridor",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "वार्ड बॉय भागा, पर गलियारे में गार्ड ने उसे पकड़ लिया।",
+    "say_en": "The ward boy ran, but a guard caught him in the corridor.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "अगले हफ़्ते बाबूजी की दवा सही चढ़ी, और वो बिना डरे पूरी रात सोए।",
+    "say_en": "The next week Babuji got the right medicine, and slept through the night without fear.",
+    "show": "अँधेरे का राज़",
+    "show_en": "The secret of the dark",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "रात तीन बजे अँधेरे में मरीज़ किससे बात करता है?",
+  "caption_en": "Who does the patient talk to in the dark at three in the night?",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Raat teen baje andhere mein mareez kisse baat karta hai? Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "क्या आपको लगता है कि बाबूजी की बात पहले मान लेनी चाहिए थी?",
+  "question_en": "Should the staff have believed Babuji earlier?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "लालटेन तीन बार",
+  "title_en": "Three Swings of the Lantern",
+  "hook": "नदी के उस पार हर रात एक लालटेन तीन बार हिलती थी, जहाँ कोई रहता ही नहीं था।",
+  "hook_en": "Across the river, a lantern swings three times where no one lives.",
+  "cast": {
+   "sagar": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "सागर",
+    "name_en": "Sagar"
+   },
+   "nana": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "नानाजी",
+    "name_en": "Grandfather"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "नदी के उस पार हर रात एक लालटेन तीन बार हिलती थी, जहाँ कोई रहता ही नहीं था।",
+    "say_en": "Across the river a lantern swung three times every night, where nobody lived.",
+    "show": "तीन बार की लालटेन",
+    "show_en": "The lantern swings three times",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "nana",
+    "say": "तीन बार हिले, तो रुक जाना। दो बार हिले, तो चलते रहना।",
+    "say_en": "If it swings three times, stop. If it swings twice, keep going.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "sagar",
+    "say": "पर नाना, वहाँ तो कोई नहीं रहता। लालटेन कौन हिलाता है?",
+    "say_en": "But Grandfather, nobody lives there. Who swings the lantern?",
+    "show": "",
+    "setting": "forest",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "nana",
+    "say": "वहाँ का रखवाला नाव को रेत के टीले से बचाते हुए बह गया था।",
+    "say_en": "The keeper there was swept away saving a boat from a sandbank.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात नाव चलती रही। तभी दूर लालटेन तीन बार हिली।",
+    "say_en": "That night the boat kept moving. Then, far away, the lantern swung three times.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "sagar",
+    "say": "नाना, तीन बार! रुकिए!",
+    "say_en": "Grandfather, three times! Stop!",
+    "show": "",
+    "setting": "forest",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "नाना ने चप्पू रोक दिए। ठीक सामने रेत का नुकीला टीला उभरा हुआ था।",
+    "say_en": "Grandfather stopped rowing. Right ahead, a sharp sandbank stood out of the water.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "अगले दिन बत्ती-घर में एक पुरानी लालटेन टँगी मिली, और उसकी बाती अब भी गर्म थी।",
+    "say_en": "The next day an old lantern hung in the lighthouse, and its wick was still warm.",
+    "show": "गर्म बाती",
+    "show_en": "The warm wick",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "उस पार कोई नहीं रहता, फिर लालटेन कौन हिलाता है?",
+  "caption_en": "Nobody lives across the river. So who swings the lantern?",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Us paar koi nahin rehta, phir lantern kaun hilata hai? Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "आपके परिवार में कोई ऐसी पुरानी सीख है जो जान बचा सकती है?",
+  "question_en": "Does your family have an old rule that could save a life?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "चौथी थाली",
+  "title_en": "The Fourth Plate",
+  "hook": "माँ हर रात चार थालियाँ परोसती थीं, जबकि घर में सिर्फ़ तीन लोग थे।",
+  "hook_en": "Every night Mom served four plates, but only three people lived there.",
+  "cast": {
+   "kabir": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "कबीर",
+    "name_en": "Kabir"
+   },
+   "maa": {
+    "look": "woman_old",
+    "voice": "hf_alpha",
+    "speed": 0.86,
+    "name": "माँ",
+    "name_en": "Mother"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "माँ हर रात चार थालियाँ परोसती थीं, जबकि घर में सिर्फ़ तीन लोग थे।",
+    "say_en": "Every night Mom served four plates, though only three people lived there.",
+    "show": "चौथी थाली",
+    "show_en": "The fourth plate",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "kabir",
+    "say": "माँ, चौथी थाली किसके लिए है? मैंने कभी किसी को खाते नहीं देखा।",
+    "say_en": "Mom, who is the fourth plate for? I have never seen anyone eat from it.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "maa",
+    "say": "तू खा ले, लल्ला। सवाल मत पूछ।",
+    "say_en": "You eat, Lalla. Do not ask.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात कबीर ने आँगन पर नज़र रखी। आधी रात को एक छोटी परछाईं दीवार फाँदकर आई।",
+    "say_en": "That night Kabir watched the yard. At midnight a small shadow jumped over the wall.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उसने ढक्कन उठाया और जल्दी-जल्दी खाने लगी। कबीर ने टॉर्च जलाई। सामने एक दुबला लड़का खड़ा था।",
+    "say_en": "It lifted the cover and ate quickly. Kabir switched on his torch. A thin boy stood there.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "maa",
+    "say": "तीन साल से। इसके माँ-बाप नहीं हैं, और ये किसी के सामने नहीं खाता। मैंने इसे डराया नहीं।",
+    "say_en": "For three years. He has no parents, and he will not eat in front of anyone. I never frightened him.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "कबीर ने अपनी थाली उसके आगे रख दी। अब घर में चार थालियाँ थीं, और चार लोग।",
+    "say_en": "Kabir put his own plate in front of the boy. Now the house had four plates, and four people.",
+    "show": "चार थालियाँ, चार लोग",
+    "show_en": "Four plates, four people",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "सेव कर लीजिए, रात को दोबारा सुनिए।",
+  "cta_en": "Save it and listen again tonight.",
+  "caption": "माँ चौथी थाली क्यों परोसती थीं? राज़ आख़िर में।",
+  "caption_en": "Why did Mom serve a fourth plate? The answer will surprise you.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Maa chauthi thali kyon parosti thin? Raaz aakhir mein. Ant tak dekhiye.",
+  "cta_roman": "Save kar lijiye, raat ko dobara suniye.",
+  "question": "आपकी नज़र में सबसे बड़ी दयालुता कौन-सी रही है जो आपने देखी?",
+  "question_en": "What is the kindest thing you have ever seen someone do?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "झूठा अलार्म",
+  "title_en": "The False Alarm",
+  "hook": "रात तीन बजे हॉस्टल का फ़ायर अलार्म बजा, और वार्डन चीख़ीं, कोई कमरे से बाहर मत निकलना!",
+  "hook_en": "The fire alarm rang at three, and the warden screamed, do not leave your rooms.",
+  "cast": {
+   "riya": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "रिया",
+    "name_en": "Riya"
+   },
+   "warden": {
+    "look": "woman_old",
+    "voice": "hf_alpha",
+    "speed": 0.86,
+    "name": "वार्डन मैडम",
+    "name_en": "Warden Madam"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रात तीन बजे हॉस्टल का फ़ायर अलार्म बजा, और वार्डन चीख़ीं, कोई कमरे से बाहर मत निकलना!",
+    "say_en": "At three in the night the hostel fire alarm rang, and the warden screamed, nobody leave your rooms!",
+    "show": "बाहर मत निकलना",
+    "show_en": "Do not go outside",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "riya",
+    "say": "मैडम, आप तो कहती हैं अलार्म बजे तो बाहर भागो। आज उल्टा क्यों?",
+    "say_en": "Madam, you always say run out when the alarm rings. Why the opposite today?",
+    "show": "",
+    "setting": "corridor",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "warden",
+    "say": "पैनल में कोई आग नहीं दिख रही। अलार्म हाथ से बजाया गया है। सब दरवाज़े अंदर से बंद रखो।",
+    "say_en": "The panel shows no fire. Someone rang the alarm by hand. Keep all doors locked from inside.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "नीचे किसी ने दरवाज़े खटखटाए। एक आदमी चिल्लाया, आग लग गई है, बाहर निकलो!",
+    "say_en": "Someone banged on doors downstairs. A man shouted, there is a fire, come out!",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "warden",
+    "say": "वो चाहता है कि सब हड़बड़ी में अँधेरी सीढ़ियों पर उतरें। कोई दरवाज़ा मत खोलना।",
+    "say_en": "He wants everyone to rush down the dark stairs in panic. Nobody open the door.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "वार्डन ने मेन गेट बंद करवाया और पुलिस बुला ली। वो आदमी भागा, पर पुलिस पहुँच चुकी थी।",
+    "say_en": "The warden had the main gate locked and called the police. The man ran, but the police had arrived.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उसकी जेब में अलार्म का काँच तोड़ने वाली हथौड़ी थी।",
+    "say_en": "In his pocket was a small hammer for breaking the alarm glass.",
+    "show": "पहले सोचो",
+    "show_en": "Think first",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "अलार्म बजा, पर वार्डन ने कहा, बाहर मत निकलना।",
+  "caption_en": "The fire alarm rang. The warden said, stay inside. She was right.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Alarm baja, par warden ne kaha, bahar mat niklana. Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "आप ऐसे वक़्त में पहले क्या जाँचते, धुआँ या अलार्म?",
+  "question_en": "In a moment like this, what would you check first?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "वीडियो कॉल पर पुलिस",
+  "title_en": "The Police on Video Call",
+  "hook": "वर्दी वाले आदमी ने वीडियो कॉल पर शर्मा जी से कहा, आप गिरफ़्तार हैं, कॉल मत काटिए।",
+  "hook_en": "A man in uniform said on video call, you are under arrest. Do not hang up.",
+  "cast": {
+   "sharma": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "शर्मा जी",
+    "name_en": "Mr Sharma"
+   },
+   "gaurav": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "गौरव",
+    "name_en": "Gaurav"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "वर्दी वाले आदमी ने वीडियो कॉल पर शर्मा जी से कहा, आप गिरफ़्तार हैं, कॉल मत काटिए।",
+    "say_en": "A man in uniform told Mr Sharma on a video call, you are under arrest, do not hang up.",
+    "show": "डिजिटल गिरफ़्तारी",
+    "show_en": "Digital arrest",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "उसने कहा कि उनके नाम का पार्सल पकड़ा गया है। जाँच के लिए खाते की रक़म भेजनी होगी।",
+    "say_en": "He said a parcel in his name had been caught. To clear it, he must transfer his savings.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "पीछे थाने का बोर्ड टँगा था। उसके अक्षर आईने की तरह उलटे थे।",
+    "say_en": "A police station board hung behind him. Its letters were reversed, like in a mirror.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "gaurav",
+    "say": "दादाजी, बोर्ड उलटा क्यों है? असली पुलिस वीडियो कॉल पर गिरफ़्तार नहीं करती।",
+    "say_en": "Grandfather, why is the board reversed? Real police never arrest on a video call.",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "sharma",
+    "say": "वो कहते हैं, कॉल काटी तो सीधे जेल जाऊँगा।",
+    "say_en": "He says if I cut the call I will go straight to jail.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "gaurav",
+    "say": "ये ठग हैं। पुलिस न वीडियो पर गिरफ़्तार करती है, न पैसे माँगती है।",
+    "say_en": "These are fraudsters. Police neither arrest on video nor ask for money.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "गौरव ने कॉल काटकर शिकायत की। बैंक ने उसी वक़्त जा रही रक़म रोक ली। पैसे बस दो मिनट पहले रुके।",
+    "say_en": "Gaurav ended the call and reported it. The bank stopped the transfer in progress, just two minutes in time.",
+    "show": "दो मिनट की देरी",
+    "show_en": "Two minutes too late",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "वीडियो कॉल पर वर्दी वाले ने कहा, आप गिरफ़्तार हैं। पर बोर्ड उलटा था।",
+  "caption_en": "On a video call, a man in uniform said he was arrested. The board behind him was reversed.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Video call par vardi wale ne kaha, aap giraftar hain. Par board ulta tha. Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "क्या आपके घर के बड़े ऐसे फ़ोन ठगों के बारे में जानते हैं?",
+  "question_en": "Do the elders in your home know about calls like this?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "दस सेकंड",
+  "title_en": "Ten Seconds",
+  "hook": "दुकान का सीसीटीवी हर रात दो बजे दस सेकंड के लिए रुक जाता था, और उसी बीच गल्ला हल्का हो जाता था।",
+  "hook_en": "Every night at two, the shop camera freezes for ten seconds, and cash vanishes.",
+  "cast": {
+   "seth": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "सेठजी",
+    "name_en": "The Shop Owner"
+   },
+   "raju": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "राजू",
+    "name_en": "Raju"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "दुकान का सीसीटीवी हर रात दो बजे दस सेकंड के लिए रुक जाता था, और उसी बीच गल्ला हल्का हो जाता था।",
+    "say_en": "The shop CCTV froze for ten seconds every night at two, and in that gap the cash box grew lighter.",
+    "show": "दस सेकंड का अँधेरा",
+    "show_en": "Ten seconds of darkness",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "seth",
+    "say": "राजू, तू तो रात में दुकान में सोता है। तूने कुछ देखा?",
+    "say_en": "Raju, you sleep in the shop at night. Did you see anything?",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "raju",
+    "say": "सेठजी, मैं तो बेसुध सोता हूँ। शायद कोई भूत कैमरा बंद करता होगा।",
+    "say_en": "Boss, I sleep like a log. Maybe a ghost switches off the camera.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "सेठ ने गौर किया कि राजू की छुट्टी वाली रातों में कैमरा कभी नहीं रुकता था।",
+    "say_en": "The owner noticed the camera never froze on nights when Raju was on leave.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उस रात सेठ ताक पर छिपा रहा। दो बजे राजू ने डीवीआर का प्लग निकालकर गल्ले से नोट लिए।",
+    "say_en": "That night the owner hid on a shelf. At two, Raju pulled the DVR plug and took notes from the cash box.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "seth",
+    "say": "तो भूत का नाम राजू है!",
+    "say_en": "So the ghost's name is Raju!",
+    "show": "",
+    "setting": "desk",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "raju",
+    "say": "माफ़ कर दीजिए! माँ की दवा के लिए पैसे चाहिए थे।",
+    "say_en": "Please forgive me! I needed money for my mother's medicine.",
+    "show": "",
+    "setting": "desk",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "seth",
+    "say": "माँगते तो मिल जाते। अब चाबी रखकर जाओ।",
+    "say_en": "You would have got it if you had asked. Now leave the key and go.",
+    "show": "भूत का नाम",
+    "show_en": "The ghost's name",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "कैमरा हर रात दस सेकंड बंद, और गल्ला हल्का। भूत कौन?",
+  "caption_en": "The camera stops for ten seconds every night. So does the money.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Camera har raat das second band, aur galla halka. Bhoot kaun? Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "आप होते तो राजू को माफ़ करते या नहीं?",
+  "question_en": "Would you have forgiven Raju?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "चॉक का निशान",
+  "title_en": "The Chalk Mark",
+  "hook": "सुबह मनीष के दरवाज़े पर चॉक से त्रिकोण बना था, और पूरी गली में सिर्फ़ तीन घरों पर ऐसा निशान था।",
+  "hook_en": "A chalk triangle appeared on his door, and on only three houses on the street.",
+  "cast": {
+   "manish": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "मनीष",
+    "name_en": "Manish"
+   },
+   "chacha": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "चाचा",
+    "name_en": "Uncle"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "सुबह मनीष के दरवाज़े पर चॉक से त्रिकोण बना था, और पूरी गली में सिर्फ़ तीन घरों पर ऐसा निशान था।",
+    "say_en": "One morning a chalk triangle was on Manish's door, and only three houses in the whole street had it.",
+    "show": "चॉक का निशान",
+    "show_en": "The chalk mark",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "chacha",
+    "say": "बच्चे गोला बनाते हैं, त्रिकोण नहीं। सिर्फ़ तीन घर? कुछ गड़बड़ है।",
+    "say_en": "Children draw circles, not triangles. Only three houses? Something is wrong.",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "तीनों घर इसी हफ़्ते शादी में बाहर जाने वाले थे। सबसे सब्ज़ीवाले ने पूछा था, कब निकल रहे हैं?",
+    "say_en": "All three families were leaving for a wedding this week. The vegetable seller had asked each, when are you leaving?",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "chacha",
+    "say": "यानी वो जान गया कि तीनों घर किस दिन ख़ाली होंगे।",
+    "say_en": "So he knows which days all three houses will be empty.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "मनीष ने पुलिस को बताया, जो उस रात गली में छिप गई।",
+    "say_en": "Manish told the police. That night they hid in the street.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "आधी रात को सब्ज़ीवाला दो साथियों के साथ निशान वाले घरों की तरफ़ बढ़ा। तभी गली की बत्तियाँ जल गईं।",
+    "say_en": "At midnight the seller and two partners headed for the marked houses. Then every light in the street came on.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "पुलिस ने तीनों को घेर लिया। अब गली में कोई अजनबी को अपनी यात्रा नहीं बताता।",
+    "say_en": "The police surrounded all three. Now nobody in the street tells strangers about their travel.",
+    "show": "यात्रा की बात किसी से नहीं",
+    "show_en": "Tell no stranger your plans",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "सेव कर लीजिए, रात को दोबारा सुनिए।",
+  "cta_en": "Save it and listen again tonight.",
+  "caption": "गली में सिर्फ़ तीन घरों पर चॉक का निशान। किसने बनाया?",
+  "caption_en": "A chalk mark appeared on only three houses. Someone had been watching.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Gali mein sirf teen gharon par chalk ka nishan. Kisne banaya? Ant tak dekhiye.",
+  "cta_roman": "Save kar lijiye, raat ko dobara suniye.",
+  "question": "क्या आप बाहर जाने की बात सबको बताते हैं?",
+  "question_en": "Do you tell everyone when you are going out of town?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "अनजान टिप",
+  "title_en": "The Anonymous Tip",
+  "hook": "रात तीन बजे न्यूज़ रूम में अनजान नंबर से मैसेज आया, सुबह पुराने पुल पर हादसा होगा। अभी रोक लो।",
+  "hook_en": "At three in the morning, an unknown number warned of a disaster at dawn.",
+  "cast": {
+   "ananya": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "अनन्या",
+    "name_en": "Ananya"
+   },
+   "engineer": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "इंजीनियर",
+    "name_en": "The Engineer"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रात तीन बजे न्यूज़ रूम में अनजान नंबर से मैसेज आया, सुबह पुराने पुल पर हादसा होगा। अभी रोक लो।",
+    "say_en": "At three in the night an unknown number messaged the newsroom, a disaster will happen on the old bridge at dawn. Stop it now.",
+    "show": "अनजान टिप",
+    "show_en": "The anonymous tip",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "साथ में पुल की बीम की दरार की तस्वीर थी। कोने में पुल का बोर्ड दिख रहा था।",
+    "say_en": "It came with a photo of a crack in the bridge beam. The bridge signboard showed in the corner.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "ananya",
+    "say": "आप कौन हैं? पुलिस को क्यों नहीं बताया?",
+    "say_en": "Who are you? Why did you not tell the police?",
+    "show": "",
+    "setting": "desk",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "engineer",
+    "say": "मैं इसी विभाग में काम करता हूँ। मेरी रिपोर्ट अफ़सरों ने दबा दी। नाम आया तो नौकरी जाएगी।",
+    "say_en": "I work in that department. My officers buried my report. If my name comes out, I lose my job.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "engineer",
+    "say": "पर सुबह भारी ट्रक से पुल टूट सकता है। बस उसे बंद करवा दो।",
+    "say_en": "But a heavy truck can break the bridge in the morning. Just get it closed.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "अनन्या ने उसी रात तस्वीर प्रशासन को भेजी और ख़बर चला दी। सुबह पुल पर बैरिकेड लग गए।",
+    "say_en": "That night Ananya sent the photo to the administration and ran the story. By morning barricades stood on the bridge.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "ख़ाली ट्रक गुज़रा, तो दरार चटकी, पर वहाँ कोई नहीं था। पुल पर एक नोट चिपका था, शुक्रिया।",
+    "say_en": "When an empty truck passed, the crack groaned, but nobody was on it. A note was stuck on the bridge, thank you.",
+    "show": "शुक्रिया",
+    "show_en": "Thank you",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "रात तीन बजे अनजान नंबर से आया संदेश, और सुबह एक पुल।",
+  "caption_en": "A stranger messaged at three in the night about a bridge. He was right.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Raat teen baje anjaan number se aaya sandesh, aur subah ek pul. Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "क्या आप बिना नाम बताए सच बोलने वाले को सही मानते हैं?",
+  "question_en": "Is it right to speak the truth without giving your name?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "दूसरा बच्चा",
+  "title_en": "The Other Baby",
+  "hook": "बेबी मॉनिटर पर रात भर किसी और बच्चे के रोने की आवाज़ आती थी, जबकि उनका बेटा सो रहा था।",
+  "hook_en": "The baby monitor played another baby's cries, but their own baby was asleep.",
+  "cast": {
+   "pallavi": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "पल्लवी",
+    "name_en": "Pallavi"
+   },
+   "vinay": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "विनय",
+    "name_en": "Vinay"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "बेबी मॉनिटर पर रात भर किसी और बच्चे के रोने की आवाज़ आती थी, जबकि उनका बेटा सो रहा था।",
+    "say_en": "The baby monitor played another baby's cries all night, while their own son slept.",
+    "show": "दूसरा बच्चा?",
+    "show_en": "Another baby?",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "pallavi",
+    "say": "ये रोना ठीक एक बजे शुरू होता है, और आवाज़ हमारे बच्चे जैसी नहीं है।",
+    "say_en": "This crying starts exactly at one, and it does not sound like our baby.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "एक बजे ऊपर की बत्ती बुझती, और तभी रोना शुरू होता।",
+    "say_en": "At one the light in the upstairs flat went out, and just then the crying began.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "vinay",
+    "say": "दो मॉनिटर एक ही फ़्रीक्वेंसी पर चल सकते हैं। ये किसी और का बच्चा है।",
+    "say_en": "Two monitors can run on the same frequency. This is someone else's baby.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "ऊपर का दरवाज़ा बाहर से बंद था। खोला, तो पालने में एक बच्ची अकेली रो रही थी।",
+    "say_en": "The upstairs door was locked from outside. When opened, a baby girl lay crying alone in a cradle.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "वो नई किराएदार की बेटी थी, जो रात की शिफ़्ट में जाती थी। पल्लवी ने बच्ची को गोद में लिया।",
+    "say_en": "She was the daughter of the new tenant, who worked night shifts. Pallavi picked up the baby.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "अगली रात से मॉनिटर चुप रहा, क्योंकि अब माँ बेटी को पल्लवी के पास छोड़कर जाती थी।",
+    "say_en": "From the next night the monitor stayed silent, because the mother now left her daughter with Pallavi.",
+    "show": "अब मॉनिटर चुप है",
+    "show_en": "Now the monitor is silent",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "सेव कर लीजिए, रात को दोबारा सुनिए।",
+  "cta_en": "Save it and listen again tonight.",
+  "caption": "बेबी मॉनिटर पर किसी और के बच्चे के रोने की आवाज़।",
+  "caption_en": "Their baby monitor was playing another baby's cries.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Baby monitor par kisi aur ke bachche ke rone ki awaaz. Ant tak dekhiye.",
+  "cta_roman": "Save kar lijiye, raat ko dobara suniye.",
+  "question": "क्या आपके पड़ोस में किसी को मदद की ज़रूरत है, जो बोलता नहीं?",
+  "question_en": "Does anyone near you need help but never asks?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "एंबुलेंस किसने बुलाई",
+  "title_en": "Who Called the Ambulance",
+  "hook": "रात दो बजे एंबुलेंस दरवाज़े पर आई, और बोली, आपने बुलाया था। पर किसी ने फ़ोन किया ही नहीं था।",
+  "hook_en": "An ambulance arrived at two in the night. Nobody in the house had called.",
+  "cast": {
+   "nidhi": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "निधि",
+    "name_en": "Nidhi"
+   },
+   "driver": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "ड्राइवर",
+    "name_en": "The Driver"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रात दो बजे एंबुलेंस दरवाज़े पर आई, और बोली, आपने बुलाया था। पर किसी ने फ़ोन किया ही नहीं था।",
+    "say_en": "At two in the night an ambulance came to the door and said, you called us. But nobody had called.",
+    "show": "किसने बुलाया?",
+    "show_en": "Who called?",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "driver",
+    "say": "मैडम, कॉल आया था। मरीज़ का दिल अनियमित चल रहा है। यही घर, यही पता।",
+    "say_en": "Madam, we got a call. The patient's heartbeat is irregular. This house, this address.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "निधि ऊपर भागी। पापा बिस्तर पर थे, साँस भारी, चेहरा पीला, कलाई पर वही नई घड़ी।",
+    "say_en": "Nidhi ran upstairs. Her father lay in bed, breathing hard, face pale, the new watch on his wrist.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "अस्पताल में डॉक्टर ने कहा, दस मिनट और देर होती, तो दिल बैठ सकता था।",
+    "say_en": "At the hospital the doctor said, ten more minutes and his heart could have failed.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "nidhi",
+    "say": "पर फ़ोन किसने किया? हम तो सब सो रहे थे।",
+    "say_en": "But who made the call? We were all asleep.",
+    "show": "",
+    "setting": "road",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "डॉक्टर ने घड़ी की तरफ़ देखा। वो स्मार्टवॉच थी, जो निधि ने जन्मदिन पर दी थी।",
+    "say_en": "The doctor looked at the watch. It was a smartwatch, Nidhi's birthday gift.",
+    "show": "",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "घड़ी ने दिल की धड़कन बिगड़ती देखी, और अपने आप एंबुलेंस बुला ली थी।",
+    "say_en": "The watch had seen the heartbeat go wrong and called the ambulance by itself.",
+    "show": "घड़ी ने बुलाया",
+    "show_en": "The watch called",
+    "setting": "road",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "किसी ने फ़ोन नहीं किया, फिर भी एंबुलेंस आ गई।",
+  "caption_en": "Nobody called, but the ambulance came anyway.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Kisi ne phone nahin kiya, phir bhi ambulance aa gayi. Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "क्या आपके घर के बड़ों के पास आपातकाल का कोई इंतज़ाम है?",
+  "question_en": "Do the elders in your home have any emergency backup?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "छत का पुतला",
+  "title_en": "The Dummy on the Roof",
+  "hook": "सामने की छत पर रोज़ रात एक आदमी खड़ा रहता था, और आज रात उसने सिर घुमाया।",
+  "hook_en": "The man on the opposite roof stood still every night. Tonight he turned his head.",
+  "cast": {
+   "aarti": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "आरती",
+    "name_en": "Aarti"
+   },
+   "secretary": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "सेक्रेटरी साहब",
+    "name_en": "The Society Secretary"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "सामने की छत पर रोज़ रात एक आदमी खड़ा रहता था, और आज रात उसने सिर घुमाया।",
+    "say_en": "A man stood on the opposite roof every night, and tonight he turned his head.",
+    "show": "पुतले ने सिर घुमाया",
+    "show_en": "The dummy turned its head",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "aarti",
+    "say": "सर, सामने की छत के पुतले ने अभी सिर घुमाया!",
+    "say_en": "Sir, the dummy on the opposite roof just turned its head!",
+    "show": "",
+    "setting": "corridor",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "secretary",
+    "say": "कौन-सा पुतला? वो तो मैंने आज सुबह ही हटवा दिया। बच्चे डरते थे।",
+    "say_en": "Which dummy? I had it removed this very morning. The children were scared.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "curious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "आरती के हाथ ठंडे पड़ गए। वो पुतला नहीं, आज रात सच में कोई इंसान था।",
+    "say_en": "Aarti's hands turned cold. It was not a dummy. Tonight it was a real person.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "aarti",
+    "say": "सर, वो मेरी खिड़की की तरफ़ देख रहा है!",
+    "say_en": "Sir, he is looking at my window!",
+    "show": "",
+    "setting": "corridor",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "सेक्रेटरी ने गार्ड को ऊपर भेजा। गार्ड पहुँचा, तो वो आदमी पाइप पकड़कर उतर रहा था।",
+    "say_en": "The secretary sent the guard up. When he got there, the man was climbing down a pipe.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "वो कई दिनों से छतों से ख़ाली फ़्लैट देख रहा था। पुलिस ने उसे पकड़ लिया।",
+    "say_en": "For days he had been scouting empty flats from rooftops. The police caught him.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "अगली सुबह छत पर पुतला फिर लगा, इस बार गले में घंटी बाँधकर।",
+    "say_en": "Next morning the dummy was back on the roof, this time with a bell around its neck.",
+    "show": "पुतले में घंटी",
+    "show_en": "A bell on the dummy",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "रोज़ रात छत पर खड़ा आदमी, और आज उसने सिर घुमाया।",
+  "caption_en": "He stood on the roof every night. Tonight, he moved.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Roz raat chhat par khada aadmi, aur aaj usne sir ghumaya. Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "आपकी सोसाइटी में सुरक्षा के लिए सबसे अजीब इंतज़ाम क्या है?",
+  "question_en": "What is the strangest security trick in your society?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "चौथी गूँज",
+  "title_en": "The Fourth Echo",
+  "hook": "घाटी में नाम पुकारने पर गूँज तीन बार लौटी, और चौथी बार किसी ने जवाब दिया।",
+  "hook_en": "His shout came back three times. The fourth voice answered him.",
+  "cast": {
+   "aashu": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "आशु",
+    "name_en": "Aashu"
+   },
+   "guide": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "गाइड",
+    "name_en": "The Guide"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "घाटी में नाम पुकारने पर गूँज तीन बार लौटी, और चौथी बार किसी ने जवाब दिया।",
+    "say_en": "He called a name into the valley, and the echo returned three times. The fourth time, someone answered.",
+    "show": "चौथी गूँज",
+    "show_en": "The fourth echo",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "आशु का दोस्त करण कल से कोहरे में बिछड़ा हुआ था।",
+    "say_en": "Aashu's friend Karan had been lost in the fog since yesterday.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "guide",
+    "say": "बेटा, यहाँ गूँज सिर्फ़ तीन बार लौटती है। चौथी आवाज़ गूँज नहीं हो सकती।",
+    "say_en": "Son, an echo returns only three times here. A fourth sound cannot be an echo.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "उन्होंने फिर पुकारा, करण! तीन गूँज लौटीं। फिर चौथी बार धीमी आवाज़ आई, यहाँ हूँ।",
+    "say_en": "They called again, Karan! Three echoes returned. Then a fourth, faint voice said, I am here.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "guide",
+    "say": "ये करण की आवाज़ है, चट्टान के नीचे से आ रही है।",
+    "say_en": "That is Karan's voice, coming from below the cliff.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "रस्सी बाँधकर वो नीचे उतरे। एक खोह में करण पैर पकड़े बैठा था।",
+    "say_en": "They tied a rope and climbed down. In a hollow Karan sat holding his leg.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "उसका पैर मुड़ गया था, पर वो ज़िंदा था। रात भर वो बस आवाज़ देता रहा था।",
+    "say_en": "His leg was twisted, but he was alive. All night he had kept calling out.",
+    "show": "",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "guide",
+    "say": "गूँज तीन बार लौटती है। जो चौथी बार जवाब दे, उसे हमेशा बचाओ।",
+    "say_en": "An echo comes back three times. Whoever answers the fourth time, always save.",
+    "show": "चौथी आवाज़",
+    "show_en": "The fourth voice",
+    "setting": "forest",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "गूँज तीन बार लौटती है। फिर चौथी आवाज़ किसकी थी?",
+  "caption_en": "An echo returns three times. Whose voice was the fourth?",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Goonj teen baar lautti hai. Phir chauthi awaaz kiski thi? Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "क्या आपने कभी पहाड़ों में कुछ अजीब सुना है?",
+  "question_en": "Have you ever heard something strange in the mountains?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "ट्रायल रूम",
+  "title_en": "The Trial Room",
+  "hook": "ट्रायल रूम के शीशे में सिमरन के पीछे किसी की परछाईं हिली, जबकि कमरे में वो अकेली थी।",
+  "hook_en": "In the mirror, a shadow moved behind her, but she was alone.",
+  "cast": {
+   "simran": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "सिमरन",
+    "name_en": "Simran"
+   },
+   "dukandar": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "दुकानदार",
+    "name_en": "The Shopkeeper"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "ट्रायल रूम के शीशे में सिमरन के पीछे किसी की परछाईं हिली, जबकि कमरे में वो अकेली थी।",
+    "say_en": "In the trial room mirror a shadow moved behind Simran, though she was alone.",
+    "show": "शीशे के पीछे कौन?",
+    "show_en": "Who is behind the mirror?",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "शीशा दीवार से एक उँगली आगे निकला लगा। उसने फ़ोन की टॉर्च शीशे से सटाई।",
+    "say_en": "The mirror seemed to stick out a finger's width from the wall. She pressed her phone torch to it.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "रोशनी से शीशा पारदर्शी हो गया। पीछे एक छोटा कमरा था, और उसमें कैमरे का लेंस उसी की तरफ़ था।",
+    "say_en": "The glass turned see-through. Behind it was a small room, with a camera lens pointed at her.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "simran",
+    "say": "ये सब रिकॉर्ड हो रहा था! मैं पुलिस को संदेश भेजती हूँ।",
+    "say_en": "All this was being recorded! I am messaging the police.",
+    "show": "",
+    "setting": "desk",
+    "mood": "surprised",
+    "shot": "close"
+   },
+   {
+    "who": "simran",
+    "say": "वो चुपचाप बाहर आई और बोली, पहले ट्रायल रूम के पीछे वाला कमरा दिखाइए।",
+    "say_en": "She came out quietly and said, first show me the room behind the trial room.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "दुकानदार का चेहरा उतर गया। तब तक पुलिस की जीप बाहर रुक चुकी थी।",
+    "say_en": "The shopkeeper's face fell. By then a police jeep had stopped outside.",
+    "show": "",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "कैमरे में पिछले महीने की सैकड़ों रिकॉर्डिंग मिलीं। सिमरन की सूझबूझ से वो पकड़ा गया।",
+    "say_en": "The camera held hundreds of recordings from the past month. Simran's quick thinking caught him.",
+    "show": "शीशे की जाँच",
+    "show_en": "Test the mirror",
+    "setting": "desk",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "सेव कर लीजिए, रात को दोबारा सुनिए।",
+  "cta_en": "Save it and listen again tonight.",
+  "caption": "ट्रायल रूम के शीशे के पीछे कुछ हिला।",
+  "caption_en": "Something moved behind the trial room mirror.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Trial room ke sheeshe ke peeche kuch hila. Ant tak dekhiye.",
+  "cta_roman": "Save kar lijiye, raat ko dobara suniye.",
+  "question": "क्या आप कपड़े बदलने से पहले शीशा जाँचते हैं?",
+  "question_en": "Do you check the mirror before changing clothes in a trial room?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "बड़ा भाई",
+  "title_en": "The Elder Brother",
+  "hook": "अजनबी ने कहा, मैं तुम्हारा बड़ा भाई हूँ, और दिखाई पापा के साथ अपनी तस्वीर।",
+  "hook_en": "A stranger at the door said he was Rahul's elder brother. He had a photo.",
+  "cast": {
+   "rahul": {
+    "look": "man",
+    "voice": "hm_omega",
+    "name": "राहुल",
+    "name_en": "Rahul"
+   },
+   "ajnabi": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "अजनबी",
+    "name_en": "The Stranger"
+   },
+   "maa": {
+    "look": "woman_old",
+    "voice": "hf_alpha",
+    "speed": 0.86,
+    "name": "माँ",
+    "name_en": "Mother"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "अजनबी ने कहा, मैं तुम्हारा बड़ा भाई हूँ, और दिखाई पापा के साथ अपनी तस्वीर।",
+    "say_en": "A stranger said, I am your elder brother, and showed a photo of himself with Dad.",
+    "show": "बड़ा भाई?",
+    "show_en": "The elder brother?",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "ajnabi",
+    "say": "मैं पापा के पहले परिवार का बेटा हूँ। बस अपना हिस्सा लेने आया हूँ।",
+    "say_en": "I am the son of Dad's first family. I have only come for my share.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "maa",
+    "say": "ज़रा तस्वीर दिखाना। तेरे पापा बाएँ हाथ के थे, और घड़ी हमेशा दाएँ हाथ में बाँधते थे।",
+    "say_en": "Let me see the photo. Your father was left-handed, and he always wore his watch on his right wrist.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "rahul",
+    "say": "माँ, इस तस्वीर में घड़ी बाएँ हाथ पर है।",
+    "say_en": "Mom, in this photo the watch is on the left wrist.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "maa",
+    "say": "तो तस्वीर पलटी हुई है। रुको, मेरे पास असली तस्वीर है।",
+    "say_en": "Then the photo has been flipped. Wait, I have the real one.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "असली तस्वीर में पापा के बगल में चाचा थे, और अजनबी का चेहरा चाचा की जगह चिपकाया गया था।",
+    "say_en": "In the real photo Uncle stood beside Dad, and the stranger's face had been pasted over Uncle's.",
+    "show": "",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "अजनबी भागा, पर चौकीदार ने उसे गेट पर पकड़ लिया। वो ठगों के गिरोह का आदमी था।",
+    "say_en": "The stranger ran, but the guard caught him at the gate. He belonged to a gang of fraudsters.",
+    "show": "उलटी घड़ी",
+    "show_en": "The flipped watch",
+    "setting": "oldroom",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "किसी ऐसे दोस्त को भेजिए जिसे रात में डर नहीं लगता।",
+  "cta_en": "Send this to a friend who is never scared at night.",
+  "caption": "अजनबी ने कहा, मैं तुम्हारा बड़ा भाई हूँ। पर तस्वीर में एक चीज़ ग़लत थी।",
+  "caption_en": "A stranger claimed to be the missing brother. One detail in the photo gave him away.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Ajnabi ne kaha, main tumhara bada bhai hoon. Par tasveer mein ek cheez galat thi. Ant tak dekhiye.",
+  "cta_roman": "Kisi aise dost ko bhejiye jise raat mein dar nahin lagta.",
+  "question": "आपके पापा या माँ की कोई ऐसी आदत है जो सिर्फ़ आप पहचानते हैं?",
+  "question_en": "Is there a small habit of your parents that only you would notice?"
+ },
+ {
+  "kind": "story",
+  "lang": "hi",
+  "title": "इंटरकॉम पर बच्चा",
+  "title_en": "The Child on the Intercom",
+  "hook": "रात दो बजे इंटरकॉम पर एक बच्चे की आवाज़ आई, अंकल, मेरी मम्मी उठ नहीं रही।",
+  "hook_en": "At two in the night a child on the intercom said, my mom won't wake up.",
+  "cast": {
+   "ramlal": {
+    "look": "man_old",
+    "voice": "hm_psi",
+    "speed": 0.9,
+    "name": "रामलाल",
+    "name_en": "Ramlal"
+   },
+   "neha": {
+    "look": "woman",
+    "voice": "hf_beta",
+    "name": "डॉक्टर नेहा",
+    "name_en": "Dr Neha"
+   }
+  },
+  "scenes": [
+   {
+    "who": "narrator",
+    "say": "रात दो बजे इंटरकॉम पर एक बच्चे की आवाज़ आई, अंकल, मेरी मम्मी उठ नहीं रही।",
+    "say_en": "At two in the night a child's voice came on the intercom, uncle, my mom is not waking up.",
+    "show": "इंटरकॉम पर बच्चा",
+    "show_en": "The child on the intercom",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close",
+    "host": true
+   },
+   {
+    "who": "narrator",
+    "say": "रामलाल ने रजिस्टर देखा। नौ सौ चार महीनों से ख़ाली लिखा था।",
+    "say_en": "Ramlal checked the register. Flat nine-oh-four was marked empty for months.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "दोपहर में वहाँ सामान का ट्रक आया था, पर रामलाल चाय पीने गया था।",
+    "say_en": "A truck of household goods had come that afternoon, but Ramlal was away for tea.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "narrator",
+    "say": "इंटरकॉम पर फिर काँपती आवाज़ आई, नौ सौ चार। प्लीज़ जल्दी आओ।",
+    "say_en": "The trembling voice came again, nine-oh-four. Please come quickly.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "रामलाल भागकर पहुँचा और दरवाज़ा तोड़ा। अंदर एक औरत बेहोश पड़ी थी, पास में बच्चा सुबक रहा था।",
+    "say_en": "Ramlal rushed there and broke the door. A woman lay unconscious inside, and a child sobbed beside her.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "medium"
+   },
+   {
+    "who": "neha",
+    "say": "इन्हें शुगर की गंभीर कमी हो गई थी। थोड़ी देर और होती, तो जान जा सकती थी।",
+    "say_en": "Her blood sugar had dropped dangerously. A little more delay and she could have died.",
+    "show": "",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   },
+   {
+    "who": "narrator",
+    "say": "बच्चे ने रामलाल का हाथ पकड़कर पूछा, अंकल, आप इस घर के पहले दोस्त हो न?",
+    "say_en": "The boy held Ramlal's hand and asked, uncle, you are this house's first friend, right?",
+    "show": "नया पड़ोसी",
+    "show_en": "The new neighbour",
+    "setting": "corridor",
+    "mood": "serious",
+    "shot": "close"
+   }
+  ],
+  "cta": "अगली कहानी के लिए फ़ॉलो करें।",
+  "cta_en": "Follow for the next story.",
+  "caption": "ख़ाली फ़्लैट से इंटरकॉम पर बच्चे की आवाज़ आई।",
+  "caption_en": "A child's voice came from an empty flat on the intercom.",
+  "hashtags": [
+   "hindikahani",
+   "horrorstory",
+   "suspense",
+   "darawnikahani",
+   "kahani",
+   "mystery"
+  ],
+  "caption_roman": "Khaali flat se intercom par bachche ki awaaz aayi. Ant tak dekhiye.",
+  "cta_roman": "Agli kahani ke liye follow karein.",
+  "question": "अगर आप गार्ड होते तो पहले क्या करते?",
+  "question_en": "If you were the guard, what would you do first?"
  }
 ]

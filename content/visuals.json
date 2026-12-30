@@ -1,0 +1,7790 @@
+{
+ "छत का तोता": [
+  {
+   "set": "rooftop",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "rohan",
+     "x": 0.25,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "parrot",
+     "x": 0.72,
+     "y": 0.42,
+     "scale": 1.2,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lobby",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "chaukidar",
+     "x": 0.68,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "rohan",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "rooftop",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [
+    "fog",
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "rohan",
+     "x": 0.3,
+     "pose": "back",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "parrot",
+     "x": 0.7,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "pulse"
+    },
+    {
+     "name": "bell",
+     "x": 0.5,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "stairs",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "rohan",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "radio",
+     "x": 0.8,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "rooftop",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "rohan",
+     "x": 0.3,
+     "pose": "point",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "parrot",
+     "x": 0.7,
+     "y": 0.4,
+     "scale": 1.3,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "rohan",
+     "x": 0.3,
+     "pose": "knock",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "chaukidar",
+     "x": 0.65,
+     "pose": "knock",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lobby",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "chaukidar",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "parrot",
+     "x": 0.8,
+     "y": 0.35,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "rooftop",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "rohan",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "parrot",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "enter_right"
+    },
+    {
+     "name": "chair",
+     "x": 0.5,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "चुप कुत्ते": [
+  {
+   "set": "village_lane",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "gopal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "dada",
+     "x": 0.7,
+     "pose": "point",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "dog",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "effigy",
+     "x": 0.15,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "dusk",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "gopal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "dada",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chair",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "dada",
+     "x": 0.6,
+     "pose": "point",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "dog",
+     "x": 0.2,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "gopal",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.75,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "fog",
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "gopal",
+     "x": 0.5,
+     "pose": "back",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "footprints",
+     "x": 0.5,
+     "y": 0.88,
+     "scale": 1.0,
+     "anim": "fade_in"
+    },
+    {
+     "name": "door",
+     "x": 0.8,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "gopal",
+     "x": 0.3,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.6,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "leopard",
+     "x": 0.75,
+     "y": 0.8,
+     "scale": 1.4,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "dada",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "dog",
+     "x": 0.8,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "gopal",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "footprints",
+     "x": 0.6,
+     "y": 0.88,
+     "scale": 1.4,
+     "anim": "fade_in"
+    },
+    {
+     "name": "bed",
+     "x": 0.8,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "कुएँ की ताली": [
+  {
+   "set": "well",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [
+    "dust"
+   ],
+   "actors": [
+    {
+     "id": "vimal",
+     "x": 0.3,
+     "pose": "crouch",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bucket",
+     "x": 0.6,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "swing"
+    },
+    {
+     "name": "rope",
+     "x": 0.75,
+     "y": 0.55,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "day",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "vimal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "kaka",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "tree",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "well",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "vimal",
+     "x": 0.4,
+     "pose": "crouch",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bell",
+     "x": 0.7,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "well",
+   "light": "dusk",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "vimal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.6,
+     "y": 0.45,
+     "scale": 1.2,
+     "anim": "glow"
+    },
+    {
+     "name": "chair",
+     "x": 0.85,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "well",
+   "light": "dusk",
+   "cam": "shake",
+   "fx": [],
+   "actors": [
+    {
+     "id": "vimal",
+     "x": 0.4,
+     "pose": "point",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "kaka",
+     "x": 0.75,
+     "pose": "stand",
+     "face": "scared",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "rope",
+     "x": 0.55,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "dusk",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kaka",
+     "x": 0.7,
+     "pose": "run",
+     "face": "surprised",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "rope",
+     "x": 0.3,
+     "y": 0.8,
+     "scale": 1.2,
+     "anim": "enter_left"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "well",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "vimal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "kaka",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "rope",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "rise"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "well",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "vimal",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "torch",
+     "x": 0.7,
+     "y": 0.55,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "shoes",
+     "x": 0.3,
+     "y": 0.9,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "लोरी वाली आंटी": [
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "kavita",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "doll",
+     "x": 0.7,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "bed",
+     "x": 0.5,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "dusk",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "doll",
+     "x": 0.7,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "radio",
+     "x": 0.85,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kavita",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.8,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.75,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "dark",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "kavita",
+     "x": 0.5,
+     "pose": "walk",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.8,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "doll",
+     "x": 0.85,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.6,
+     "anim": "glow"
+    }
+   ],
+   "insert": "phone"
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kavita",
+     "x": 0.4,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "aman",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.85,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kavita",
+     "x": 0.5,
+     "pose": "sit",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "doll",
+     "x": 0.8,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "fade_in"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "पीले मफ़लर वाला": [
+  {
+   "set": "road",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kavya",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bus",
+     "x": 0.75,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "day",
+   "cam": "pan_right",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kavya",
+     "x": 0.3,
+     "pose": "hold",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "uncle",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.5,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": "photo"
+  },
+  {
+   "set": "desk",
+   "light": "day",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "uncle",
+     "x": 0.65,
+     "pose": "hold",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "kavya",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": "photo"
+  },
+  {
+   "set": "desk",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "kavya",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "window",
+     "x": 0.75,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "station",
+   "light": "dusk",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kavya",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "uncle",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "pull",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "kavya",
+     "x": 0.3,
+     "pose": "back",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "saree",
+     "x": 0.75,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "umbrella",
+     "x": 0.6,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "ठक ठक ठक": [
+  {
+   "set": "haveli",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "dust"
+   ],
+   "actors": [
+    {
+     "id": "meera",
+     "x": 0.3,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "candle",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "chair",
+     "x": 0.8,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "dusk",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "meera",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "tree",
+     "x": 0.75,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "diary",
+     "x": 0.6,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "day",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "tauji",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "angry",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "meera",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "letter",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "meera",
+     "x": 0.45,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "letter",
+     "x": 0.75,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "meera",
+     "x": 0.3,
+     "pose": "knock",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bell",
+     "x": 0.7,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "shake"
+    },
+    {
+     "name": "candle",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "night",
+   "cam": "close",
+   "fx": [
+    "dust"
+   ],
+   "actors": [
+    {
+     "id": "meera",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "envelope",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "night",
+   "cam": "push",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "note",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.4,
+     "anim": "glow"
+    }
+   ],
+   "insert": "note"
+  },
+  {
+   "set": "haveli",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "meera",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "tauji",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "sad",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "पर्ची का संदेश": [
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "ankit",
+     "x": 0.3,
+     "pose": "hold",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "atm",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "receipt",
+     "x": 0.5,
+     "y": 0.55,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ankit",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chair",
+     "x": 0.75,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "phone",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "cctv_room",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "rekha",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "cctv_screen",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "phone",
+     "x": 0.2,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "close",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "ankit",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "atm",
+     "x": 0.8,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "cctv_room",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [],
+   "props": [
+    {
+     "name": "cctv_screen",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.4,
+     "anim": "glow"
+    }
+   ],
+   "insert": "cctv_screen"
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "ankit",
+     "x": 0.3,
+     "pose": "run",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.75,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "cctv_room",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "rekha",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "receipt",
+     "x": 0.75,
+     "y": 0.5,
+     "scale": 1.2,
+     "anim": "glow"
+    },
+    {
+     "name": "chair",
+     "x": 0.2,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "दीवार में चाबी": [
+  {
+   "set": "oldroom",
+   "light": "day",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "neha",
+     "x": 0.35,
+     "pose": "hold",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "key",
+     "x": 0.6,
+     "y": 0.45,
+     "scale": 1.2,
+     "anim": "glow"
+    },
+    {
+     "name": "window",
+     "x": 0.8,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "note",
+     "x": 0.6,
+     "y": 0.45,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": "note"
+  },
+  {
+   "set": "courtyard",
+   "light": "day",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "neha",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "malik",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "sly",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "neha",
+     "x": 0.35,
+     "pose": "sit",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bag",
+     "x": 0.7,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "mirror",
+     "x": 0.85,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "neha",
+     "x": 0.3,
+     "pose": "crouch",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "lock",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "dark",
+   "cam": "close",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "neha",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.35,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "photo",
+     "x": 0.65,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "photo",
+     "x": 0.5,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "neha",
+     "x": 0.3,
+     "pose": "back",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "malik",
+     "x": 0.75,
+     "pose": "stand",
+     "face": "sly",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.5,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "neha",
+     "x": 0.4,
+     "pose": "hold",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "key",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "कान में फुसफुसाहट": [
+  {
+   "set": "station",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "pooja",
+     "x": 0.35,
+     "pose": "walk",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "clock",
+     "x": 0.75,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "station",
+   "light": "night",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "pooja",
+     "x": 0.3,
+     "pose": "walk",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "sunita",
+     "x": 0.7,
+     "pose": "sit",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chair",
+     "x": 0.7,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "station",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sunita",
+     "x": 0.55,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [],
+   "insert": null
+  },
+  {
+   "set": "station",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "pooja",
+     "x": 0.3,
+     "pose": "walk",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "sunita",
+     "x": 0.45,
+     "pose": "walk",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.8,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "station",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "pooja",
+     "x": 0.4,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "sunita",
+     "x": 0.7,
+     "pose": "point",
+     "face": "angry",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.85,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "station",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sunita",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [],
+   "insert": null
+  },
+  {
+   "set": "station",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "pooja",
+     "x": 0.4,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "clock",
+     "x": 0.7,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "bag",
+     "x": 0.5,
+     "y": 0.9,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "साड़ी और जूते": [
+  {
+   "set": "highway",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "sunil",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "saree",
+     "x": 0.75,
+     "y": 0.65,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "shoes",
+     "x": 0.75,
+     "y": 0.9,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "highway",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "shoes",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.6,
+     "anim": "glow"
+    }
+   ],
+   "insert": "shoes"
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "pan_left",
+   "fx": [
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "sunil",
+     "x": 0.4,
+     "pose": "run",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "car",
+     "x": 0.7,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "lantern",
+     "x": 0.15,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sunil",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "dhaba",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chai",
+     "x": 0.5,
+     "y": 0.65,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "highway",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sunil",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "car",
+     "x": 0.8,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "enter_right"
+    },
+    {
+     "name": "saree",
+     "x": 0.6,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "highway",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "sunil",
+     "x": 0.3,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "saree",
+     "x": 0.7,
+     "y": 0.65,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "torch",
+     "x": 0.85,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "highway",
+   "light": "day",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sunil",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "shoes",
+     "x": 0.6,
+     "y": 0.88,
+     "scale": 1.4,
+     "anim": "glow"
+    },
+    {
+     "name": "saree",
+     "x": 0.75,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "खिड़की पर दस्तक": [
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "sonali",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "window",
+     "x": 0.7,
+     "y": 0.4,
+     "scale": 1.4,
+     "anim": "shake"
+    },
+    {
+     "name": "gas_cylinder",
+     "x": 0.85,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "kitchen",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sonali",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "gas_cylinder",
+     "x": 0.7,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "sonali",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "angry",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "switchboard",
+     "x": 0.85,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "window",
+     "x": 0.65,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "switchboard",
+     "x": 0.3,
+     "y": 0.4,
+     "scale": 1.4,
+     "anim": "glow"
+    }
+   ],
+   "insert": "switchboard"
+  },
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "shake",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sonali",
+     "x": 0.35,
+     "pose": "shock",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "switchboard",
+     "x": 0.8,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sonali",
+     "x": 0.35,
+     "pose": "run",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "padosi",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "enter_left"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "kitchen",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sonali",
+     "x": 0.4,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "padosi",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "gas_cylinder",
+     "x": 0.6,
+     "y": 0.75,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "भूतिया हवेली की चाय": [
+  {
+   "set": "haveli",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "fog",
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "aryan",
+     "x": 0.3,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "riya",
+     "x": 0.5,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "candle",
+     "x": 0.8,
+     "y": 0.45,
+     "scale": 1.4,
+     "anim": "glow"
+    },
+    {
+     "name": "window",
+     "x": 0.65,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aryan",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "riya",
+     "x": 0.6,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chai",
+     "x": 0.5,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "riya",
+     "x": 0.5,
+     "pose": "crouch",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "footprints",
+     "x": 0.35,
+     "y": 0.9,
+     "scale": 1.3,
+     "anim": "fade_in"
+    },
+    {
+     "name": "car",
+     "x": 0.8,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "dark",
+   "cam": "pan_right",
+   "fx": [
+    "dust"
+   ],
+   "actors": [
+    {
+     "id": "aryan",
+     "x": 0.2,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "riya",
+     "x": 0.35,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chair",
+     "x": 0.8,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "table",
+     "x": 0.7,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "dark",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "aryan",
+     "x": 0.35,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "bag",
+     "x": 0.85,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "aryan",
+     "x": 0.4,
+     "pose": "run",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "riya",
+     "x": 0.6,
+     "pose": "run",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "torch",
+     "x": 0.85,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "pull",
+   "fx": [
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "aryan",
+     "x": 0.3,
+     "pose": "run",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "riya",
+     "x": 0.5,
+     "pose": "run",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.85,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "night",
+   "cam": "close",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [],
+   "props": [
+    {
+     "name": "torch",
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.6,
+     "anim": "glow"
+    }
+   ],
+   "insert": "torch"
+  }
+ ],
+ "पहली बार बेटा": [
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.35,
+     "pose": "sit",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.6,
+     "y": 0.55,
+     "scale": 1.5,
+     "anim": "glow"
+    },
+    {
+     "name": "clock",
+     "x": 0.85,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": "photo"
+  },
+  {
+   "set": "desk",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.35,
+     "pose": "hold",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.4,
+     "pose": "hold",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "laptop",
+     "x": 0.75,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "money",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.5,
+     "pose": "hold",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.3,
+     "pose": "hold",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "kitchen",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "maa",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "sad",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "plate",
+     "x": 0.3,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "chai",
+     "x": 0.5,
+     "y": 0.65,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "maa",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    },
+    {
+     "name": "envelope",
+     "x": 0.5,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "साइकिल की घंटी": [
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "rain",
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "dev",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bicycle",
+     "x": 0.75,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "bell",
+     "x": 0.6,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "still",
+   "fx": [
+    "rain"
+   ],
+   "actors": [
+    {
+     "id": "dev",
+     "x": 0.4,
+     "pose": "walk",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "umbrella",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "rain",
+    "lightning"
+   ],
+   "actors": [
+    {
+     "id": "dev",
+     "x": 0.3,
+     "pose": "back",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "handprint",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "day",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "dev",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "kaka",
+     "x": 0.7,
+     "pose": "sit",
+     "face": "sad",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chai",
+     "x": 0.5,
+     "y": 0.65,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kaka",
+     "x": 0.55,
+     "pose": "stand",
+     "face": "sad",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bicycle",
+     "x": 0.2,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "dusk",
+   "cam": "pull",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "kaka",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "dev",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bicycle",
+     "x": 0.5,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "riverbank",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [
+    "rain"
+   ],
+   "actors": [
+    {
+     "id": "dev",
+     "x": 0.3,
+     "pose": "crouch",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bicycle",
+     "x": 0.6,
+     "y": 0.85,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "bell",
+     "x": 0.5,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "पलंग के नीचे": [
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "sonal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.65,
+     "y": 0.8,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "window",
+     "x": 0.85,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sonal",
+     "x": 0.6,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "dog",
+     "x": 0.3,
+     "y": 0.88,
+     "scale": 1.2,
+     "anim": "pulse"
+    },
+    {
+     "name": "bed",
+     "x": 0.7,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "padosan",
+     "x": 0.75,
+     "pose": "peek",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "sonal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "window",
+     "x": 0.6,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sonal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.6,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "pull",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "sonal",
+     "x": 0.4,
+     "pose": "walk",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "dog",
+     "x": 0.6,
+     "y": 0.88,
+     "scale": 1.0,
+     "anim": "enter_left"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "sonal",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.7,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "shake"
+    },
+    {
+     "name": "shoes",
+     "x": 0.6,
+     "y": 0.92,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sonal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "padosan",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "dog",
+     "x": 0.5,
+     "y": 0.88,
+     "scale": 1.0,
+     "anim": "pulse"
+    },
+    {
+     "name": "plate",
+     "x": 0.8,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "बेड नंबर सात": [
+  {
+   "set": "hospital",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "babuji",
+     "x": 0.5,
+     "pose": "lie",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "bell",
+     "x": 0.85,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "hospital",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "babuji",
+     "x": 0.5,
+     "pose": "sit",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bag",
+     "x": 0.75,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "hospital",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "reena",
+     "x": 0.35,
+     "pose": "hold",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bag",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "letter",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "hospital",
+   "light": "dark",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "reena",
+     "x": 0.2,
+     "pose": "peek",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bag",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    },
+    {
+     "name": "torch",
+     "x": 0.85,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "hospital",
+   "light": "night",
+   "cam": "shake",
+   "fx": [],
+   "actors": [
+    {
+     "id": "reena",
+     "x": 0.35,
+     "pose": "point",
+     "face": "angry",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bag",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "pan_left",
+   "fx": [
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "reena",
+     "x": 0.3,
+     "pose": "run",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.85,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "hospital",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "babuji",
+     "x": 0.5,
+     "pose": "sit",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "reena",
+     "x": 0.8,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "chai",
+     "x": 0.3,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "लालटेन तीन बार": [
+  {
+   "set": "riverbank",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "sagar",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.75,
+     "y": 0.45,
+     "scale": 1.5,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "riverbank",
+   "light": "dusk",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "nana",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.3,
+     "y": 0.55,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "riverbank",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sagar",
+     "x": 0.4,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.75,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "swing"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "riverbank",
+   "light": "dusk",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "nana",
+     "x": 0.6,
+     "pose": "stand",
+     "face": "sad",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "rope",
+     "x": 0.25,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "clock",
+     "x": 0.75,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "riverbank",
+   "light": "night",
+   "cam": "pull",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "sagar",
+     "x": 0.3,
+     "pose": "sit",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "nana",
+     "x": 0.5,
+     "pose": "sit",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.8,
+     "y": 0.45,
+     "scale": 1.3,
+     "anim": "swing"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "riverbank",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "sagar",
+     "x": 0.4,
+     "pose": "point",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.75,
+     "y": 0.4,
+     "scale": 1.5,
+     "anim": "swing"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "riverbank",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "nana",
+     "x": 0.4,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "footprints",
+     "x": 0.75,
+     "y": 0.85,
+     "scale": 1.4,
+     "anim": "fade_in"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "riverbank",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.6,
+     "anim": "glow"
+    }
+   ],
+   "insert": "lantern"
+  }
+ ],
+ "चौथी थाली": [
+  {
+   "set": "courtyard",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "maa",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "plate",
+     "x": 0.6,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "plate",
+     "x": 0.7,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "plate",
+     "x": 0.8,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "dusk",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kabir",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "maa",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "plate",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "maa",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "plate",
+     "x": 0.75,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kabir",
+     "x": 0.25,
+     "pose": "peek",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "plate",
+     "x": 0.7,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "tree",
+     "x": 0.85,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "dark",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "kabir",
+     "x": 0.3,
+     "pose": "point",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "torch",
+     "x": 0.5,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "footprints",
+     "x": 0.7,
+     "y": 0.9,
+     "scale": 1.0,
+     "anim": "fade_in"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "maa",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "plate",
+     "x": 0.3,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "courtyard",
+   "light": "dusk",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "kabir",
+     "x": 0.4,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "maa",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "plate",
+     "x": 0.5,
+     "y": 0.85,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "झूठा अलार्म": [
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "flicker",
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "riya",
+     "x": 0.3,
+     "pose": "shock",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "warden",
+     "x": 0.7,
+     "pose": "point",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bell",
+     "x": 0.5,
+     "y": 0.3,
+     "scale": 1.4,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "riya",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bell",
+     "x": 0.75,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "warden",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "switchboard",
+     "x": 0.8,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "stairs",
+   "light": "dark",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "riya",
+     "x": 0.4,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "dark",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "warden",
+     "x": 0.5,
+     "pose": "point",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "handprint",
+     "x": 0.75,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lobby",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [],
+   "actors": [
+    {
+     "id": "warden",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "angry",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.8,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lobby",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "riya",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bell",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "वीडियो कॉल पर पुलिस": [
+  {
+   "set": "desk",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "sharma",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "laptop",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.5,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sharma",
+     "x": 0.5,
+     "pose": "hold",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "letter",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "laptop",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": "laptop"
+  },
+  {
+   "set": "desk",
+   "light": "day",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "gaurav",
+     "x": 0.3,
+     "pose": "point",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "sharma",
+     "x": 0.65,
+     "pose": "sit",
+     "face": "scared",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "laptop",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "sharma",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "day",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "gaurav",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "angry",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "laptop",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "gaurav",
+     "x": 0.35,
+     "pose": "hold",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "sharma",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.5,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "pulse"
+    },
+    {
+     "name": "money",
+     "x": 0.85,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "दस सेकंड": [
+  {
+   "set": "shop",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "raju",
+     "x": 0.3,
+     "pose": "lie",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "cctv_screen",
+     "x": 0.7,
+     "y": 0.4,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "money",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "dusk",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "seth",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "raju",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "cctv_screen",
+     "x": 0.5,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "raju",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "sly",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "clock",
+     "x": 0.75,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "day",
+   "cam": "pan_right",
+   "fx": [],
+   "actors": [
+    {
+     "id": "seth",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "cctv_screen",
+     "x": 0.3,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "clock",
+     "x": 0.15,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "dark",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "seth",
+     "x": 0.25,
+     "pose": "crouch",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "raju",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "sly",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "switchboard",
+     "x": 0.85,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "money",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "dark",
+   "cam": "shake",
+   "fx": [],
+   "actors": [
+    {
+     "id": "seth",
+     "x": 0.35,
+     "pose": "point",
+     "face": "angry",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "raju",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "scared",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "torch",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "raju",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "money",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "dusk",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "seth",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "raju",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "key",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "चॉक का निशान": [
+  {
+   "set": "village_lane",
+   "light": "day",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "manish",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chalk_mark",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.5,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "village_lane",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "chacha",
+     "x": 0.6,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "manish",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chalk_mark",
+     "x": 0.5,
+     "y": 0.55,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "village_lane",
+   "light": "dusk",
+   "cam": "pan_right",
+   "fx": [],
+   "actors": [
+    {
+     "id": "manish",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bag",
+     "x": 0.6,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "chalk_mark",
+     "x": 0.8,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "village_lane",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "chacha",
+     "x": 0.5,
+     "pose": "point",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "clock",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "village_lane",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "manish",
+     "x": 0.3,
+     "pose": "hold",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "police_jeep",
+     "x": 0.85,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "village_lane",
+   "light": "dark",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "manish",
+     "x": 0.2,
+     "pose": "peek",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chalk_mark",
+     "x": 0.75,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "torch",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "village_lane",
+   "light": "night",
+   "cam": "pull",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "manish",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "chacha",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.85,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "अनजान टिप": [
+  {
+   "set": "desk",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "ananya",
+     "x": 0.35,
+     "pose": "hold",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.4,
+     "anim": "glow"
+    },
+    {
+     "name": "laptop",
+     "x": 0.85,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "desk",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.4,
+     "anim": "glow"
+    }
+   ],
+   "insert": "photo"
+  },
+  {
+   "set": "desk",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ananya",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "office",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "engineer",
+     "x": 0.6,
+     "pose": "stand",
+     "face": "sad",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "ledger",
+     "x": 0.3,
+     "y": 0.65,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "office",
+   "light": "night",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "engineer",
+     "x": 0.55,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "car",
+     "x": 0.8,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "dusk",
+   "cam": "pan_left",
+   "fx": [
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "ananya",
+     "x": 0.3,
+     "pose": "run",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.75,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "riverbank",
+   "light": "dusk",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ananya",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "note",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "car",
+     "x": 0.85,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "दूसरा बच्चा": [
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "pallavi",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "radio",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "bed",
+     "x": 0.85,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "pallavi",
+     "x": 0.5,
+     "pose": "hold",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "radio",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "still",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "vinay",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "pallavi",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "window",
+     "x": 0.5,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "vinay",
+     "x": 0.55,
+     "pose": "point",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "radio",
+     "x": 0.25,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "switchboard",
+     "x": 0.8,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "stairs",
+   "light": "night",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "pallavi",
+     "x": 0.3,
+     "pose": "walk",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "vinay",
+     "x": 0.6,
+     "pose": "walk",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.8,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "pallavi",
+     "x": 0.5,
+     "pose": "hold",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.75,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "pulse"
+    },
+    {
+     "name": "doll",
+     "x": 0.3,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "pallavi",
+     "x": 0.4,
+     "pose": "hold",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "radio",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "doll",
+     "x": 0.8,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "एंबुलेंस किसने बुलाई": [
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "nidhi",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "ambulance",
+     "x": 0.75,
+     "y": 0.6,
+     "scale": 1.3,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "driver",
+     "x": 0.6,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "nidhi",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "ambulance",
+     "x": 0.85,
+     "y": 0.65,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "nidhi",
+     "x": 0.3,
+     "pose": "run",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.65,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "clock",
+     "x": 0.85,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "hospital",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "nidhi",
+     "x": 0.3,
+     "pose": "sit",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.65,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "clock",
+     "x": 0.85,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "hospital",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "nidhi",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "hospital",
+   "light": "day",
+   "cam": "push",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "clock",
+     "x": 0.6,
+     "y": 0.45,
+     "scale": 1.5,
+     "anim": "glow"
+    },
+    {
+     "name": "phone",
+     "x": 0.85,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": "clock"
+  },
+  {
+   "set": "hospital",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "nidhi",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "clock",
+     "x": 0.7,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "ambulance",
+     "x": 0.85,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "छत का पुतला": [
+  {
+   "set": "rooftop",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "aarti",
+     "x": 0.3,
+     "pose": "peek",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "mannequin",
+     "x": 0.75,
+     "y": 0.75,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aarti",
+     "x": 0.5,
+     "pose": "hold",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lobby",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "secretary",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.3,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "rooftop",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "aarti",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "mannequin",
+     "x": 0.75,
+     "y": 0.75,
+     "scale": 1.3,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aarti",
+     "x": 0.5,
+     "pose": "point",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "window",
+     "x": 0.7,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "rooftop",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "secretary",
+     "x": 0.3,
+     "pose": "run",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "torch",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "rope",
+     "x": 0.85,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "rooftop",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aarti",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.8,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "rooftop",
+   "light": "day",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aarti",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "secretary",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "mannequin",
+     "x": 0.5,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "enter_right"
+    },
+    {
+     "name": "bell",
+     "x": 0.5,
+     "y": 0.35,
+     "scale": 1.0,
+     "anim": "swing"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "चौथी गूँज": [
+  {
+   "set": "forest",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "aashu",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "tree",
+     "x": 0.75,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "torch",
+     "x": 0.55,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "forest",
+   "light": "dusk",
+   "cam": "still",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "aashu",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "shoes",
+     "x": 0.65,
+     "y": 0.9,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "forest",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "guide",
+     "x": 0.6,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bell",
+     "x": 0.3,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "forest",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "aashu",
+     "x": 0.3,
+     "pose": "point",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "guide",
+     "x": 0.6,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.8,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "forest",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "guide",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "handprint",
+     "x": 0.8,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "forest",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aashu",
+     "x": 0.3,
+     "pose": "crouch",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "guide",
+     "x": 0.6,
+     "pose": "crouch",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "rope",
+     "x": 0.5,
+     "y": 0.6,
+     "scale": 1.2,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "forest",
+   "light": "night",
+   "cam": "close",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "aashu",
+     "x": 0.5,
+     "pose": "crouch",
+     "face": "sad",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "torch",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "forest",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "guide",
+     "x": 0.35,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "aashu",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "happy",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "rope",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "ट्रायल रूम": [
+  {
+   "set": "shop",
+   "light": "day",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "simran",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "mirror",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.5,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "simran",
+     "x": 0.5,
+     "pose": "hold",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "mirror",
+     "x": 0.65,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "dark",
+   "cam": "still",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "cctv_screen",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.4,
+     "anim": "glow"
+    }
+   ],
+   "insert": "cctv_screen"
+  },
+  {
+   "set": "shop",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "simran",
+     "x": 0.5,
+     "pose": "hold",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "day",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "simran",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "dukandar",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "sly",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "mirror",
+     "x": 0.5,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "day",
+   "cam": "shake",
+   "fx": [],
+   "actors": [
+    {
+     "id": "dukandar",
+     "x": 0.65,
+     "pose": "run",
+     "face": "scared",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.85,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "shake"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "shop",
+   "light": "day",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "simran",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.8,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "बड़ा भाई": [
+  {
+   "set": "oldroom",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ajnabi",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "sly",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "rahul",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.2,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "dusk",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ajnabi",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "rahul",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.5,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": "photo"
+  },
+  {
+   "set": "oldroom",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "rahul",
+     "x": 0.5,
+     "pose": "point",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "day",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "maa",
+     "x": 0.35,
+     "pose": "hold",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "diary",
+     "x": 0.65,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "photo",
+     "x": 0.8,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "oldroom",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.35,
+     "y": 0.45,
+     "scale": 1.2,
+     "anim": "glow"
+    },
+    {
+     "name": "photo",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.2,
+     "anim": "glow"
+    }
+   ],
+   "insert": "photo"
+  },
+  {
+   "set": "lobby",
+   "light": "day",
+   "cam": "pan_right",
+   "fx": [
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "ajnabi",
+     "x": 0.7,
+     "pose": "run",
+     "face": "scared",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.85,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "इंटरकॉम पर बच्चा": [
+  {
+   "set": "lobby",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "ramlal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "intercom",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.5,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lobby",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "diary",
+     "x": 0.65,
+     "y": 0.6,
+     "scale": 1.2,
+     "anim": "glow"
+    }
+   ],
+   "insert": "diary"
+  },
+  {
+   "set": "lobby",
+   "light": "day",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ramlal",
+     "x": 0.4,
+     "pose": "sit",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "chai",
+     "x": 0.65,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "pulse"
+    },
+    {
+     "name": "car",
+     "x": 0.85,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lobby",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ramlal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "intercom",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "ramlal",
+     "x": 0.3,
+     "pose": "knock",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.7,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "shake"
+    },
+    {
+     "name": "shoes",
+     "x": 0.5,
+     "y": 0.9,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "neha",
+     "x": 0.6,
+     "pose": "crouch",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "ramlal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bag",
+     "x": 0.45,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "corridor",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ramlal",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "ball",
+     "x": 0.7,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "लिफ़्ट की आवाज़": [
+  {
+   "set": "lift",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "meenal",
+     "x": 0.4,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "intercom",
+     "x": 0.75,
+     "y": 0.45,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lift",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "meenal",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "intercom",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lift",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "meenal",
+     "x": 0.35,
+     "pose": "sit",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "intercom",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "lobby",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [],
+   "actors": [
+    {
+     "id": "meenal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "intercom",
+     "x": 0.8,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "door",
+     "x": 0.6,
+     "y": 0.45,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "stairs",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "dada",
+     "x": 0.65,
+     "pose": "walk",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "meenal",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.5,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "stairs",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "meenal",
+     "x": 0.5,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "plate",
+     "x": 0.7,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "stairs",
+   "light": "night",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "dada",
+     "x": 0.6,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.25,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "stairs",
+   "light": "night",
+   "cam": "push",
+   "fx": [],
+   "actors": [
+    {
+     "id": "meenal",
+     "x": 0.4,
+     "pose": "walk",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "plate",
+     "x": 0.6,
+     "y": 0.75,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "shoes",
+     "x": 0.85,
+     "y": 0.9,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "तीन बजे का अलार्म": [
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "rohit",
+     "x": 0.3,
+     "pose": "sit",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.5,
+     "anim": "glow"
+    },
+    {
+     "name": "clock",
+     "x": 0.85,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.4,
+     "anim": "glow"
+    }
+   ],
+   "insert": "phone"
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "pan_left",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "shake"
+    }
+   ],
+   "insert": "phone"
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "pull",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "shakhs",
+     "x": 0.75,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "window",
+     "x": 0.3,
+     "y": 0.35,
+     "scale": 1.2,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "shakhs",
+     "x": 0.5,
+     "pose": "point",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.85,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "rohit",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "shakhs",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "serious",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "shake",
+   "fx": [
+    "speed_lines"
+   ],
+   "actors": [
+    {
+     "id": "rohit",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "shakhs",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "angry",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "clock",
+     "x": 0.5,
+     "y": 0.3,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "lightning",
+    "smoke"
+   ],
+   "actors": [
+    {
+     "id": "rohit",
+     "x": 0.35,
+     "pose": "run",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "x": 0.75,
+     "y": 0.7,
+     "scale": 1.3,
+     "anim": "drop"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "road",
+   "light": "dusk",
+   "cam": "pull",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.65,
+     "y": 0.55,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "clock",
+     "x": 0.8,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": "phone"
+  }
+ ],
+ "दादी का आख़िरी फ़ोन": [
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.3,
+     "pose": "sit",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.5,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "bedroom",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.5,
+     "pose": "hold",
+     "face": "scared",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "pulse"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "day",
+   "cam": "still",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.65,
+     "y": 0.75,
+     "scale": 1.0,
+     "anim": "none"
+    },
+    {
+     "name": "rope",
+     "x": 0.3,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "kitchen",
+   "light": "day",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.4,
+     "pose": "crouch",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "key",
+     "x": 0.65,
+     "y": 0.8,
+     "scale": 1.4,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "dusk",
+   "cam": "push",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "envelope",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.3,
+     "anim": "glow"
+    },
+    {
+     "name": "note",
+     "x": 0.5,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": "note"
+  },
+  {
+   "set": "haveli",
+   "light": "dusk",
+   "cam": "pan_right",
+   "fx": [],
+   "actors": [
+    {
+     "id": "chacha",
+     "x": 0.7,
+     "pose": "stand",
+     "face": "sly",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "aman",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "x": 0.5,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "dusk",
+   "cam": "close",
+   "fx": [],
+   "actors": [
+    {
+     "id": "aman",
+     "x": 0.5,
+     "pose": "hold",
+     "face": "angry",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "envelope",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "haveli",
+   "light": "night",
+   "cam": "pull",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "chacha",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "sad",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "phone",
+     "x": 0.3,
+     "y": 0.6,
+     "scale": 1.0,
+     "anim": "fade_in"
+    }
+   ],
+   "insert": null
+  }
+ ],
+ "सीसीटीवी का तीसरा आदमी": [
+  {
+   "set": "cctv_room",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "ramesh",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "cctv_screen",
+     "x": 0.7,
+     "y": 0.45,
+     "scale": 1.5,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "office",
+   "light": "night",
+   "cam": "pan_right",
+   "fx": [
+    "flicker"
+   ],
+   "actors": [
+    {
+     "id": "ramesh",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "neutral",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "cctv_screen",
+     "x": 0.75,
+     "y": 0.4,
+     "scale": 1.0,
+     "anim": "glow"
+    },
+    {
+     "name": "chair",
+     "x": 0.5,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "cctv_room",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "photo",
+     "x": 0.65,
+     "y": 0.5,
+     "scale": 1.3,
+     "anim": "glow"
+    }
+   ],
+   "insert": "photo"
+  },
+  {
+   "set": "office",
+   "light": "night",
+   "cam": "push",
+   "fx": [
+    "heartbeat"
+   ],
+   "actors": [
+    {
+     "id": "ramesh",
+     "x": 0.3,
+     "pose": "crouch",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "fan",
+     "x": 0.65,
+     "y": 0.2,
+     "scale": 1.3,
+     "anim": "spin"
+    },
+    {
+     "name": "chair",
+     "x": 0.5,
+     "y": 0.85,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "office",
+   "light": "night",
+   "cam": "close",
+   "fx": [],
+   "actors": [],
+   "props": [
+    {
+     "name": "ledger",
+     "x": 0.6,
+     "y": 0.5,
+     "scale": 1.4,
+     "anim": "glow"
+    }
+   ],
+   "insert": "ledger"
+  },
+  {
+   "set": "office",
+   "light": "dark",
+   "cam": "still",
+   "fx": [
+    "fog"
+   ],
+   "actors": [
+    {
+     "id": "munim",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "sad",
+     "flip": true,
+     "scale": 1.0
+    },
+    {
+     "id": "ramesh",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "surprised",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "ledger",
+     "x": 0.5,
+     "y": 0.8,
+     "scale": 1.0,
+     "anim": "none"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "office",
+   "light": "dark",
+   "cam": "pull",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ramesh",
+     "x": 0.3,
+     "pose": "hold",
+     "face": "serious",
+     "flip": false,
+     "scale": 1.0
+    },
+    {
+     "id": "munim",
+     "x": 0.65,
+     "pose": "stand",
+     "face": "sad",
+     "flip": true,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "ledger",
+     "x": 0.5,
+     "y": 0.5,
+     "scale": 1.0,
+     "anim": "glow"
+    }
+   ],
+   "insert": null
+  },
+  {
+   "set": "office",
+   "light": "day",
+   "cam": "pan_left",
+   "fx": [],
+   "actors": [
+    {
+     "id": "ramesh",
+     "x": 0.3,
+     "pose": "stand",
+     "face": "happy",
+     "flip": false,
+     "scale": 1.0
+    }
+   ],
+   "props": [
+    {
+     "name": "police_jeep",
+     "x": 0.8,
+     "y": 0.7,
+     "scale": 1.0,
+     "anim": "enter_right"
+    }
+   ],
+   "insert": null
+  }
+ ]
+}
