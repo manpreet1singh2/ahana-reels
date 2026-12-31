@@ -1,9 +1,9 @@
 # Reels Factory status
 
-Updated 2026-12-31T13:48:34+00:00 UTC
+Updated 2026-12-31T14:25:08+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-31T19:18+05:30
+- **Next slot:** 2026-12-31T19:55+05:30
 - **Published:** 81  |  **Queued:** 6  |  **Failed:** 8  |  **Checking with Instagram:** 0
 - **Stories left to post:** 32 (about 16.0 days at 2 a day)
 - **Story writer (Groq, Free plan):** 13 stories written so far; today 0 requests and 0 tokens, 0 drafts held back; next plot 46; takes over when 14 bundled stories are left
@@ -15,8 +15,8 @@ Updated 2026-12-31T13:48:34+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
-| लोरी वाली आंटी | scripted |  |  |
 | तीन बजे का अलार्म | publishing |  |  |
+| लोरी वाली आंटी | scripted |  |  |
 | चुप कुत्ते | scripted |  |  |
 | कुएँ की ताली | scripted |  |  |
 | छत का तोता | scripted |  |  |
@@ -33,6 +33,14 @@ Updated 2026-12-31T13:48:34+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-31T14:25:07+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-31T14:17:22+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-31T14:11:46+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-31T14:11:13+00:00 info instagram: 4 of 100 API posts used in the last 24 hours
+- 2026-12-31T14:11:13+00:00 info qa: passed
+- 2026-12-31T14:07:05+00:00 info render: started 'तीन बजे का अलार्म'
+- 2026-12-31T14:07:05+00:00 warn publish: the container an earlier run left with Instagram is still not processed; it is given up (nothing was published from it) and the video is sent again
+- 2026-12-31T14:04:24+00:00 info instagram: verified @ahana_vey
 - 2026-12-31T13:48:33+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
 - 2026-12-31T13:40:45+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-31T13:35:00+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
@@ -50,12 +58,4 @@ Updated 2026-12-31T13:48:34+00:00 UTC
 - 2026-12-31T02:36:05+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (1754670199389804)
 - 2026-12-31T02:35:55+00:00 info story: teaser posted to Stories (17962063107306072)
 - 2026-12-31T02:35:04+00:00 info publish: published https://www.instagram.com/reel/DhmKmD8JU1M/
-- 2026-12-31T02:34:21+00:00 info instagram: 4 of 100 API posts used in the last 24 hours
-- 2026-12-31T02:34:21+00:00 info qa: passed
-- 2026-12-31T02:30:21+00:00 info render: started 'लिफ़्ट की आवाज़'
-- 2026-12-31T02:30:21+00:00 info instagram: verified @ahana_vey
-- 2026-12-31T02:01:17+00:00 info instagram: verified @ahana_vey
-- 2026-12-31T01:45:22+00:00 info instagram: verified @ahana_vey
-- 2026-12-31T00:29:07+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T23:13:08+00:00 info instagram: verified @ahana_vey
 
