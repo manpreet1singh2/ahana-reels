@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -33,6 +34,24 @@ AGAIN_POLLS = 9                       # a container an earlier run left with Ins
 
 def _dt(s: str) -> datetime:
     return datetime.fromisoformat(s)
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+_SLOT_KEY = re.compile(r"^(\d{4}-\d\d-\d\d)T\d\d:\d\d[+-]\d\d:\d\d$")
+
+
+def _posted_on(cfg: dict, local_date) -> int:
+    """Posts that count against max_per_day for this local date. A post made for a slot counts for the slot's own day: the
+    evening Reel caught up at 00:30 belongs to the day before, so it can never take one of the two posts of the new day."""
+    tz = ZoneInfo(cfg["schedule"]["timezone"]); n = 0
+    for r in db.q("SELECT slot,published_at,publish_sent_at FROM reels WHERE COALESCE(published_at,publish_sent_at) IS NOT NULL"):
+        m = _SLOT_KEY.match(r["slot"] or "")
+        day = m.group(1) if m else _dt(r["published_at"] or r["publish_sent_at"]).astimezone(tz).date().isoformat()
+        n += day == local_date.isoformat()
+    return n
 
 
 LIVE_FILE = config.CODE / ".github" / "live"
@@ -119,10 +138,9 @@ def _open(s: dict, x: datetime, at: datetime) -> bool:
 def due_slot(cfg: dict, at: datetime | None = None) -> str | None:
     s = cfg["schedule"]; at = at or datetime.now(timezone.utc)
     local = at.astimezone(ZoneInfo(s["timezone"]))
-    midnight = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).isoformat(timespec="seconds")
     done = db.q("SELECT slot,published_at,publish_sent_at FROM reels WHERE COALESCE(published_at,publish_sent_at) IS NOT NULL")
     times = [r["published_at"] or r["publish_sent_at"] for r in done]
-    if sum(t >= midnight for t in times) >= s["max_per_day"]:
+    if _posted_on(cfg, local.date()) >= s["max_per_day"]:
         return None
     if times and at - _dt(max(times)) < timedelta(minutes=s["min_gap_minutes"]):
         return None
@@ -153,10 +171,9 @@ def _ideal(cfg: dict, at: datetime) -> datetime:
     the minimum gap since the last post. Lies in the past while a post is overdue."""
     s = cfg["schedule"]
     local = at.astimezone(ZoneInfo(s["timezone"]))
-    midnight = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).isoformat(timespec="seconds")
     done = db.q("SELECT slot,published_at,publish_sent_at FROM reels WHERE COALESCE(published_at,publish_sent_at) IS NOT NULL")
     times = [r["published_at"] or r["publish_sent_at"] for r in done]; used = {r["slot"] for r in done}
-    full = sum(t >= midnight for t in times) >= s["max_per_day"]
+    full = _posted_on(cfg, local.date()) >= s["max_per_day"]
     for d in (local.date() - timedelta(days=1), local.date(), local.date() + timedelta(days=1), local.date() + timedelta(days=2)):
         if full and d <= local.date():
             continue
@@ -187,6 +204,10 @@ def next_wait(cfg: dict, at: datetime | None = None) -> str:
     cannot turn into a run every few minutes."""
     at = at or datetime.now(timezone.utc)
     mins = (_ideal(cfg, at) - at).total_seconds() / 60
+    if db.one("SELECT 1 x FROM reels WHERE state='uncertain' OR (state='publishing' AND publish_step='sent') LIMIT 1"):
+        # A post whose answer was lost counts as made, but nothing else can go out until Instagram has said whether it was. If it
+        # was not, that Reel is the slot's post: ask again soon, not at the time of the next slot (that cost a whole evening).
+        return "wait-15"
     if mins <= 0:
         late = -mins
         return "wait-15" if late < 20 else "wait-45" if late < 70 else "wait-75"
@@ -215,7 +236,11 @@ def tick(cfg: dict, at: datetime | None = None, client: Client | None = None) ->
     """Called every few minutes by n8n. Safe to call at any time, any number of times."""
     out = _tick(cfg, at, client)
     if out.get("did") == "published":
-        out["story"] = story(cfg, client or Client(cfg), out["reel"])
+        try:
+            out["story"] = story(cfg, client or Client(cfg), out["reel"])
+        except Exception as e:                      # a teaser can never turn a posted Reel into a failed run
+            db.log("story", f"teaser not posted: {type(e).__name__}: {str(e)[:200]}", "warn", out["reel"])
+            out["story"] = {"did": "failed", "why": str(e)}
         try:
             from . import facebook
             out["facebook"] = facebook.crosspost(cfg, client or Client(cfg), out["reel"])
@@ -386,6 +411,10 @@ def _publish(cfg: dict, c: Client, r: dict) -> dict:
                 db.update_reel(r["id"], state="failed" if n >= MAX_TRIES else "scripted", slot=None, publish_step=None, container_id=None,
                                publish_attempts=n, error="video file is missing")
                 return {"did": "failed" if n >= MAX_TRIES else "will retry", "reel": r["id"], "why": "video file is missing", "again": True}
+            seen = _already_on_instagram(c, s)
+            if seen:                                    # the state of an earlier run was lost after it posted: never post it twice
+                db.log("publish", "this story is already on Instagram (an earlier run's record was lost); it is marked as posted", "warn", r["id"])
+                return _done(c, r, seen)
             used, total = c.quota()
             if used is not None:
                 db.log("instagram", f"{used} of {total} API posts used in the last 24 hours", reel_id=r["id"])
@@ -417,6 +446,20 @@ def _publish(cfg: dict, c: Client, r: dict) -> dict:
     return _send(c, r, cid)
 
 
+def _already_on_instagram(c: Client, script: dict) -> str | None:
+    """The id of a Reel on the account with exactly this caption from the last three days, if there is one. Looks only; a
+    failed look means 'not found', so it can never stop a post."""
+    try:
+        mine = content.caption(script).split()
+        since = datetime.now(timezone.utc) - timedelta(days=3)
+        for m in c.recent():
+            if (m.get("caption") or "").split() == mine and datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z") >= since:
+                return m["id"]
+    except (ApiError, Unknown, KeyError, ValueError):
+        pass
+    return None
+
+
 def _send(c: Client, r: dict, cid: str) -> dict:
     db.update_reel(r["id"], publish_step="sent", publish_sent_at=db.now())   # intent on disk first
     try:
@@ -441,10 +484,10 @@ def _uncertain(r: dict, e: Exception) -> dict:
     return {"did": "uncertain", "reel": r["id"]}
 
 
-def _done(c: Client, r: dict, mid: str) -> dict:
-    link = c.permalink(mid)
+def _done(c: Client, r: dict, mid: str | None) -> dict:
+    link = c.permalink(mid) if mid else None
     db.update_reel(r["id"], state="published", media_id=mid, permalink=link, publish_step="done", published_at=db.now(), error=None)
-    db.log("publish", f"published {link or mid}", reel_id=r["id"])
+    db.log("publish", f"published {link or mid or '(media id unknown)'}", reel_id=r["id"])
     return {"did": "published", "reel": r["id"], "link": link}
 
 
@@ -462,6 +505,16 @@ def reconcile(cfg: dict, c: Client, r: dict) -> dict:
     except (ApiError, Unknown) as e:
         return {"did": "waiting", "reel": r["id"], "why": f"cannot check yet: {e}"}
     age = (datetime.now(timezone.utc) - _dt(r["publish_sent_at"])).total_seconds()
+    if code == "PUBLISHED" and age >= 1800:
+        # Instagram says it went out but no recent post has this caption (it can change a caption). Waiting for ever would
+        # stop every later post, so: the one unknown post made since then is taken as this Reel, or none is named.
+        try:
+            known = {x["media_id"] for x in db.q("SELECT media_id FROM reels WHERE media_id IS NOT NULL")}
+            fresh = [m for m in c.recent() if m["id"] not in known and datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z") >= since]
+        except (ApiError, Unknown, KeyError, ValueError):
+            fresh = []
+        db.log("publish", "Instagram has this container as published but no post matched its caption; it is counted as posted", "warn", r["id"])
+        return _done(c, r, fresh[-1]["id"] if len(fresh) == 1 else None)
     if code == "PUBLISHED" or age < SETTLE_S:
         return {"did": "waiting", "reel": r["id"], "why": f"container is {code}; waiting for it to appear"}
     if gates(cfg):

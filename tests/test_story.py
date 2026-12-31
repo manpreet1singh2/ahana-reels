@@ -110,10 +110,46 @@ def test_translation_failures_keep_the_draft_or_refuse_it(home, monkeypatch):
     assert not reached and s.get("_judged")                                        # the editor has passed it: not asked again
     bad = _translation(s); bad["scenes"] = bad["scenes"][:-1]
     monkeypatch.setattr(llm, "ask_judge", lambda *a, **k: (bad, "j"))
-    assert content._vet(cfg, s, [], None)[0] == ["the English translation was unusable"]
+    problems, reached = content._vet(cfg, s, [], None)                              # first bad translation: the judged draft waits, only the translation is asked again
+    assert not reached and problems[0].startswith("the editor could not") and s.get("_judged") and "caption_en" not in s
+    problems, reached = content._vet(cfg, s, [], None)                              # a second bad one: the draft is refused
+    assert reached and "say_en" in " ".join(problems) and "_judged" not in s and "_tr_tries" not in s
     bait = _translation(s); bait["caption_en"] = "Like if you are scared."
     monkeypatch.setattr(llm, "ask_judge", lambda *a, **k: (bait, "j"))
+    content._vet(cfg, s, [], None)                                                  # judged again (judge_story is mocked), bait: waits once, then refused
     assert "bait" in " ".join(content._vet(cfg, s, [], None)[0])
+
+
+def test_translation_asked_again_in_the_next_run_saves_the_story(home, monkeypatch):
+    cfg = config.load(); cfg["writer"].update(translate=True, translate_pause_s=0, judge=True)
+    s = content.tidy_story(_raw(STORIES[6]))
+    monkeypatch.setattr(content, "judge_story", lambda *a, **k: [])
+    bad = _translation(s); bad["scenes"] = bad["scenes"][:-1]
+    monkeypatch.setattr(llm, "ask_judge", lambda *a, **k: (bad, "j"))
+    assert content._vet(cfg, s, [], None)[1] is False
+    monkeypatch.setattr(llm, "ask_judge", lambda *a, **k: (_translation(s), "j"))
+    assert content._vet(cfg, s, [], None) == ([], True) and content.caption(s).startswith("Every night")
+
+
+def test_run_budget_keeps_a_judged_draft_for_the_next_run(home, monkeypatch):
+    cfg = config.load(); cfg["writer"].update(translate=True, translate_pause_s=0, judge=True)
+    s = content.tidy_story(_raw(STORIES[6]))
+    monkeypatch.setattr(content, "judge_story", lambda *a, **k: [])
+    monkeypatch.setattr(content, "_DEADLINE", [1.0])                                 # a deadline long past
+    problems, reached = content._vet(cfg, s, [], None)
+    assert not reached and problems[0].startswith("the editor could not")
+
+
+def test_bundled_reserve_is_not_spent_while_the_queue_is_long(home, monkeypatch):
+    cfg = config.load(); cfg["content"].update(kind="story", bank="stories_hi.json"); cfg["writer"].update(enabled=True, when="first", fallback_below=3)
+    monkeypatch.setattr(llm, "cloud_ready", lambda c: (True, "groq"))
+    monkeypatch.setattr(content, "_from_writer", lambda c, n: [])                   # the writer misses
+    for i in range(3):
+        db.run("INSERT INTO reels(id,created_at,updated_at,title,source,script,is_test,state) VALUES(?,?,?,?,?,?,0,'scripted')", f"x{i}", db.now(), db.now(), f"t{i}", "w", "{}")
+    assert content.make_stories(cfg, 2) == []                                       # 3 are waiting: no bundled story is taken
+    assert not [e for e in db.q("SELECT 1 FROM events WHERE level='error'")]
+    db.run("DELETE FROM reels WHERE id IN ('x0','x1')")
+    assert len(content.make_stories(cfg, 2)) == 2                                   # 1 is waiting: the reserve fills the queue to the floor
 
 
 def test_old_stories_without_english_keep_the_hindi_post():

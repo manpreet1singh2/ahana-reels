@@ -53,7 +53,9 @@ jobs:
   run:
     needs: timer
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The cycle step below stops itself after 40 minutes, so that "Save state" and "Start the next run" always get their turn
+    # inside this limit. Without that, a hung step ended the whole job and lost the state (what was posted) and the chain.
+    timeout-minutes: 60
     concurrency:
       group: reels-factory
       cancel-in-progress: false
@@ -169,6 +171,7 @@ jobs:
             fi
           done
       - name: Run one cycle
+        timeout-minutes: 40
         run: |
           printf 'llm: {enabled: false}\nschedule: {engine: builtin}\n' > config/local.yaml
           if [ "$FACTORY_WRITER_PROBE" = "true" ]; then
@@ -203,7 +206,7 @@ jobs:
           git diff --cached --quiet || git commit -q -m "state: $(date -u +%FT%RZ) [skip ci]"
           # Code may have been pushed while this run was working. The state must never be lost
           # (it is what prevents a second post of the same story), so replay it on top and retry.
-          for i in 1 2 3 4 5 6; do
+          for i in 1 2 3 4 5 6 7 8 9 10; do
             git push -q && break
             git pull -q --rebase -X theirs || { git rebase --abort || true; }
             sleep $((i * 4))
@@ -230,14 +233,29 @@ jobs:
           fi
           next=$(./factoryctl next-wait 2>/dev/null | tail -1) || next=""
           case "$next" in wait-*) ;; *) next=wait-45 ;; esac
-          # Never chain into an environment without a timer: the next run would start at once,
-          # and so would the one after it.
-          timer=$(gh api "repos/$GH_REPO/environments/$next" --jq '[.protection_rules[]? | select(.type == "wait_timer") | .wait_timer] | first // 0' 2>/dev/null || echo 0)
-          if [ "${timer:-0}" -lt 10 ]; then
-            echo "Environment $next has no wait timer, so no next run was started." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+          # Never chain into an environment without a timer: the next run would start at once, and so would the one after it.
+          # If that environment has none (or does not exist), the next shorter one is used: more runs, but a chain that goes on.
+          # If GitHub cannot answer the question at all (an API hiccup), the environment is trusted: a missing question must
+          # never end the chain, which is what stops the posting.
+          chosen=""
+          for cand in "$next" wait-330 wait-75 wait-45 wait-15; do
+            n=${cand#wait-}; nn=${next#wait-}
+            [ "$n" -le "$nn" ] || continue
+            timer=""
+            for i in 1 2 3; do
+              timer=$(gh api "repos/$GH_REPO/environments/$cand" --jq '[.protection_rules[]? | select(.type == "wait_timer") | .wait_timer] | first // 0' 2>/dev/null) && break
+              timer=""; sleep 3
+            done
+            if [ -z "$timer" ]; then timer=$n; echo "Could not read $cand from GitHub; trusting it." >> "$GITHUB_STEP_SUMMARY"; fi
+            if [ "$timer" -ge 10 ]; then chosen=$cand; break; fi
+            echo "Environment $cand has no wait timer; trying a shorter one." >> "$GITHUB_STEP_SUMMARY"
+          done
+          if [ -z "$chosen" ]; then
+            echo "No environment with a wait timer exists, so no next run was started." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
-          for i in 1 2 3 4; do
+          next=$chosen
+          for i in 1 2 3 4 5 6 7 8; do
             if gh workflow run factory.yml --ref main -f wait="$next"; then
               echo "Next run waits in: $next ($timer minutes)" >> "$GITHUB_STEP_SUMMARY"
               exit 0
@@ -245,4 +263,37 @@ jobs:
             sleep $((i * 10))
           done
           echo "Could not start the next run; the clock check will restart the chain." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+  rescue:
+    # The chain lives only as long as every run starts the next one. If the timer job failed (the run job is then skipped),
+    # or the run job was cut off before its own "Start the next run" step could work (a lost runner, a timeout), this job
+    # starts the next run instead. When a run is already waiting it does nothing.
+    needs: [timer, run]
+    if: always() && github.ref == 'refs/heads/main' && (needs.timer.result == 'failure' || needs.run.result == 'cancelled' || needs.run.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the next run if none is waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          others=""
+          for i in 1 2 3; do
+            others=$(gh run list --workflow factory.yml --limit 40 --json databaseId,status \
+              --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID and (.status == \"waiting\" or .status == \"queued\" or .status == \"pending\" or .status == \"requested\"))] | length") && break
+            others=""; sleep 5
+          done
+          if [ -n "$others" ] && [ "$others" != "0" ]; then
+            echo "A run is already waiting; none added." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          for i in 1 2 3 4 5 6; do
+            if gh workflow run factory.yml --ref main -f wait=wait-15; then
+              echo "The run before this one ended without starting the next; started one (wait-15)." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep $((i * 10))
+          done
           exit 1

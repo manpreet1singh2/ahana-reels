@@ -300,7 +300,7 @@ def test_writer_first_keeps_the_bundled_stories_in_reserve(home, monkeypatch):
     cfg = config.load(); cfg["content"].update(kind="story", bank="two.json")
     (config.CODE / "content/two.json").write_text(json.dumps(STORIES[:2], ensure_ascii=False))
     try:
-        cfg["writer"] = {"enabled": True, "provider": "test", "when": "first", "batch": 3}
+        cfg["writer"] = {"enabled": True, "provider": "test", "when": "first", "batch": 3, "fallback_below": 99}
         asked = []
         def writer(c, system, user, temperature):
             asked.append(system)
@@ -785,13 +785,13 @@ def test_groq_tells_ready_made_plots_and_leaves_a_model_alone_after_its_answer(h
     story = lambda i: (200, chat(json.dumps(_raw(STORIES[i]), ensure_ascii=False)))
     g, cfg = groq(monkeypatch, story(5), story(6), story(7))
     real = config.load()["writer"]                                             # the settings the factory runs with
-    cfg["writer"].update(plots=real["plots"], requests_per_run=3, when="first")
+    cfg["writer"].update(plots=real["plots"], requests_per_run=3, when="first", fallback_below=99)
     cfg["writer"]["groq"]["models"] = [{"id": "qwen/qwen3.8-27b", "effort": "none", "max_tokens": 2000, "gap_s": 90}, {"id": "openai/gpt-oss-120b", "effort": "low", "max_tokens": 3500}]
     cfg["content"].update(kind="story", bank="two.json")
     (config.CODE / "content/two.json").write_text(json.dumps(STORIES[:2], ensure_ascii=False))
     plots = json.loads((config.CODE / "content/plots_en.json").read_text())
     assert len(plots) >= 30 and all(all(k in p for k in ("HOOK:", "CHARACTERS:", "CLUE:", "ENDING:")) for p in plots) and real["pause_s"] > real["groq"]["models"][0]["gap_s"]
-    assert real["enabled"] and real["judge"] and real["when"] == "after_bank" and real["bank_reserve"] >= 6 and real["batch"] == 1 and real["batch_fixed"]      # how the live copy runs
+    assert real["enabled"] and real["judge"] and real["when"] == "after_bank" and real["bank_reserve"] >= 6 and real["fallback_below"] >= 2 and real["run_budget_s"] <= 1200 and cfg["content"]["stories_ahead"] >= 4 and real["batch"] == 1 and real["batch_fixed"]      # how the live copy runs
     try:
         made = content.make_scripts(cfg, 3)
         assert len(made) == 3 and len(g.sent) == 3 and db.get("plots") == {"i": 3, "tries": 0}

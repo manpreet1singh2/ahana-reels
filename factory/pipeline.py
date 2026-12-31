@@ -143,6 +143,10 @@ def collect_insights(cfg: dict, client=None, limit: int = 12, every_s: int = 6 *
         return 0
 
 
+RENDER_BUDGET_S = 20 * 60       # a run that has used this long starts no further render: the workflow's step stops at 40 minutes
+OPTIONAL_BUDGET_S = 24 * 60     # ... and no top-up of the story queue or Facebook copy of older Reels, so its state is always saved
+
+
 def cloud_run(cfg: dict) -> dict:
     """One self-contained cycle for a machine that keeps nothing but the database
     between runs (GitHub Actions). Renders only what the due slot needs, then publishes."""
@@ -150,6 +154,11 @@ def cloud_run(cfg: dict) -> dict:
 
     from . import instagram, secrets
     out: dict = {}
+    t0 = publisher._now()
+    spent = lambda: (publisher._now() - t0).total_seconds()      # noqa: E731  seconds this run has used so far
+    # Runs never overlap (the workflow's concurrency group), so a lock row in the saved state belongs to a run that was cut off.
+    # On a new machine its process number may belong to something else that is alive, and would hold up the post for half an hour.
+    db.run("DELETE FROM kv WHERE k LIKE 'lock:%'")
     recover()
     collect_insights(cfg)
     if cfg["content"].get("kind") == "story":   # the format changed: older queued Reels are not posted
@@ -168,9 +177,11 @@ def cloud_run(cfg: dict) -> dict:
                "WHERE is_test=0 AND media_id IS NULL AND publish_sent_at IS NULL AND state IN ('failed','ready','scripted') "
                "AND error LIKE '%ProcessingFailedError%'", db.now())
         db.put("fix_processing_v1", True)
-    # A story that failed before anything was sent to Instagram gets another chance.
-    db.run("UPDATE reels SET state='scripted', error=NULL, publish_attempts=publish_attempts+1, updated_at=? WHERE state='failed' AND is_test=0 "
-           "AND publish_sent_at IS NULL AND media_id IS NULL AND publish_attempts<3 AND render_attempts<=2", db.now())
+    # A story that failed before anything was sent to Instagram gets another chance, behind the others: one that Instagram keeps
+    # refusing must not stand in front of the next slot's post three times.
+    later = (publisher._now() + timedelta(hours=2)).isoformat(timespec="seconds")
+    db.run("UPDATE reels SET state='scripted', error=NULL, publish_attempts=publish_attempts+1, created_at=?, updated_at=? WHERE state='failed' AND is_test=0 "
+           "AND publish_sent_at IS NULL AND media_id IS NULL AND publish_attempts<3 AND render_attempts<=2", later, db.now())
     # Videos do not survive between runs: anything not yet sent goes back to be re-rendered
     # (rendering is deterministic), and the three tests are proven once per machine image.
     # A Reel whose video Instagram is still processing keeps its container: it needs no file here.
@@ -213,15 +224,38 @@ def cloud_run(cfg: dict) -> dict:
                 # asked here only when no bundled story is left.
                 quick = cfg["content"].get("kind") == "story" and content.bank_left(cfg) > 0
                 content.make_scripts({**cfg, "writer": {**(cfg.get("writer") or {}), "enabled": False}} if quick else cfg, 1)
-            if not db.one("SELECT 1 x FROM reels WHERE state='ready' AND is_test=0"):
+            # One story is rendered. If its render or quality check fails, the next story is tried in this same run (up to three
+            # in all, while the run has time): waiting for the next run would cost another quarter of an hour or more.
+            for _ in range(3):
+                if db.one("SELECT 1 x FROM reels WHERE state='ready' AND is_test=0") or spent() > RENDER_BUDGET_S:
+                    break
+                first = db.one("SELECT id FROM reels WHERE state='scripted' AND is_test=0 ORDER BY created_at, rowid LIMIT 1")
                 out["render"] = render_pending(cfg, test=False, limit=1)
+                if first and db.one("SELECT 1 x FROM reels WHERE id=? AND state='scripted'", first["id"]):
+                    # it failed and is only waiting for its second try: let the next story go first
+                    db.run("UPDATE reels SET created_at=? WHERE id=?", (publisher._now() + timedelta(hours=2)).isoformat(timespec="seconds"), first["id"])
+                if not db.one("SELECT 1 x FROM reels WHERE state IN ('ready','scripted') AND is_test=0"):
+                    break
         return publisher.tick(cfg) if secrets.get("ig_token") else {"did": "nothing", "why": "no token"}
     out["publish"] = post()
+    unsure = db.one("SELECT publish_sent_at t FROM reels WHERE state='uncertain' AND publish_sent_at IS NOT NULL")
+    if out["publish"].get("did") in ("waiting", "uncertain") and unsure and spent() < RENDER_BUDGET_S:
+        # The answer to a publish request was lost a few minutes ago. Instagram is asked again as soon as it has had its
+        # settling time, in this run, so that a Reel that did not leave still goes out in its own slot.
+        left = publisher.SETTLE_S - (publisher._now() - publisher._dt(unsure["t"])).total_seconds()
+        if 0 < left <= publisher.SETTLE_S:
+            publisher.time.sleep(left + 30)
+            out["publish"] = post()
+    for _ in range(2):
+        # A story Instagram refused outright: nothing was sent, the next story goes out in this run, not an hour later.
+        if out["publish"].get("did") != "failed" or spent() > RENDER_BUDGET_S:
+            break
+        out["publish"] = post()
     if out["publish"].get("again"):
         # A container an earlier run left with Instagram was dead or stuck. Nothing was sent, so in this same run, instead
         # of an hour later, the video is made again and posted (or, when the same video got stuck twice, the next story is).
         out["publish"] = post(out["publish"]["reel"] if "back of the queue" in out["publish"].get("why", "") else "")
-    if cfg["content"].get("kind") == "story":      # stories are written ahead of the slots that need them, after
+    if cfg["content"].get("kind") == "story" and spent() < OPTIONAL_BUDGET_S:      # stories are written ahead of the slots that need them, after
         short = cfg["content"].get("stories_ahead", 3) - db.one("SELECT COUNT(*) n FROM reels WHERE state IN ('ready','scripted') AND is_test=0")["n"]
         if short > 0:                              # this slot's post is out, so that a slow writer never delays a Reel
             try:
@@ -229,7 +263,7 @@ def cloud_run(cfg: dict) -> dict:
             except Exception as e:                 # whatever a writer does wrong, the run that has just posted must end well and save its state
                 db.log("script", f"filling the story queue failed: {type(e).__name__}: {e}", "error")
                 out["written"] = 0
-    if secrets.get("ig_token") and db.get("ig_account"):   # Reels already on Instagram but not yet on the Facebook Page: a few per run
+    if secrets.get("ig_token") and db.get("ig_account") and spent() < OPTIONAL_BUDGET_S:   # Reels already on Instagram but not yet on the Facebook Page: a few per run
         try:
             from . import facebook
             out["facebook_backfill"] = facebook.backfill(cfg, instagram.Client(cfg), int((cfg.get("facebook") or {}).get("backfill_per_run", 5)))

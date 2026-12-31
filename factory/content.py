@@ -534,6 +534,13 @@ def _from_bank(cfg: dict, n: int, is_test: bool) -> list[str]:
     return made
 
 
+_DEADLINE: list[float] = [0.0]       # when the writer must stop starting new requests in this run (0 = no limit); set by _from_writer
+
+
+def _out_of_time(need_s: float) -> bool:
+    return bool(_DEADLINE[0]) and time.time() + need_s > _DEADLINE[0]
+
+
 def _vet(cfg: dict, s: dict, others: list[dict], plot: str | None, judge: bool = True) -> tuple[list[str], bool]:
     """(problems, editor_was_reached) for one draft: the automatic checks, the editor, then the English texts
     (writer.translate: a follow-up request to the editor's model). A draft the editor already passed is marked
@@ -547,22 +554,31 @@ def _vet(cfg: dict, s: dict, others: list[dict], plot: str | None, judge: bool =
         return problems, True
     try:
         if judge and w.get("judge") and not s.get("_judged"):
+            if _out_of_time(60):
+                raise llm.LLMUnavailable("out of time in this run; the draft waits for the next one")
             time.sleep(float(w.get("judge_pause_s", 0) or 0))      # a fresh minute, when the editor is the same model as the writer
             problems = [f"editor: {p}" for p in judge_story(cfg, s, plot)]
             if problems:
                 return problems, True
             s["_judged"] = True
         if w.get("translate") and not s.get("caption_en"):
+            if _out_of_time(float(w.get("translate_pause_s", 0) or 0) + 90):
+                raise llm.LLMUnavailable("out of time in this run; the draft waits for the next one")
             time.sleep(float(w.get("translate_pause_s", 0) or 0))
             tr = translate_story(cfg, s)
-            if not tr:
-                return ["the English translation was unusable"], True
-            apply_english(s, tr)
+            if tr:
+                apply_english(s, tr)
         if w.get("translate"):
             problems = english_problems(s)
+            if problems and int(s.get("_tr_tries", 0)) < 1:
+                # A story the editor passed is not thrown away for one bad translation (an unusable or incomplete answer):
+                # it waits, already judged, and only the translation is asked again in the next run (one request, not three).
+                s["_tr_tries"] = int(s.get("_tr_tries", 0)) + 1
+                s.pop("caption_en", None)
+                raise llm.LLMUnavailable(f"the English translation was incomplete ({'; '.join(problems)[:100]}); asked again next run")
     except llm.LLMUnavailable as e:
         return [f"the editor could not be asked ({str(e)[:120]})"], False
-    s.pop("_judged", None)
+    s.pop("_judged", None); s.pop("_tr_tries", None)
     return problems, True
 
 
@@ -578,8 +594,18 @@ def _from_writer(cfg: dict, n: int) -> list[str]:
     others = bank + [json.loads(r["script"]) for r in db.q("SELECT script FROM reels WHERE is_test=0 AND script LIKE '%\"kind\": \"story\"%' ORDER BY rowid DESC LIMIT 120")]
     batch = int(w.get("batch", 3))
     made: list[str] = []
+    t_start = time.time()
+    _DEADLINE[0] = t_start + float(w.get("run_budget_s", 0) or 0) if w.get("run_budget_s") else 0.0   # the job on GitHub has 45 minutes in all
+    try:
+        return _write_loop(cfg, w, n, others, batch, made)
+    finally:
+        _DEADLINE[0] = 0.0
+
+
+def _write_loop(cfg: dict, w: dict, n: int, others: list[dict], batch: int, made: list[str]) -> list[str]:
     waiting = [x for x in (db.get("pending_drafts") or []) if isinstance(x, dict) and isinstance(x.get("story"), dict)]
     db.put("pending_drafts", [])
+    stalled = False
     for k, x in enumerate(waiting):                 # drafts the editor could not read last time
         if len(made) >= n:
             db.put("pending_drafts", waiting[k:])
@@ -587,6 +613,7 @@ def _from_writer(cfg: dict, n: int) -> list[str]:
         problems, reached = _vet(cfg, x["story"], others, x.get("plot"))
         if not reached:
             db.put("pending_drafts", waiting[k:][:4])
+            stalled = True                          # the editor cannot be asked now: writing more drafts would only pile them up
             break
         if problems:
             db.log("script", f"kept draft '{str(x['story'].get('title'))[:30]}' dropped: {'; '.join(problems)[:300]}", "warn")
@@ -598,10 +625,15 @@ def _from_writer(cfg: dict, n: int) -> list[str]:
     fix: list[str] | None = None
     fix_plot = None
     for i in range(int(w.get("requests_per_run", 1))):
-        if len(made) >= n:
+        if len(made) >= n or stalled:
             break
         if i:
+            if _out_of_time(float(w.get("pause_s", 61)) + 150):
+                db.log("script", "cloud writer: out of time for another request in this run")
+                break
             time.sleep(float(w.get("pause_s", 61)))
+        elif _out_of_time(150):
+            break
         want = batch if w.get("batch_fixed") else max(n - len(made), batch)
         plot = next_plot(cfg) if want == 1 else None
         if not plot or plot[0] != fix_plot:
@@ -662,11 +694,22 @@ def make_stories(cfg: dict, n: int, is_test: bool = False) -> list[str]:
     made: list[str] = []
     if first:
         made = _from_writer(cfg, n)
+    held = False
     if len(made) < n:
-        made += _from_bank(cfg, n - len(made), is_test)
+        need = n - len(made)
+        if ok and first and not is_test:
+            # The writer took over and missed this time: a bundled story is taken only when the queue is running low, so that the
+            # reserve is spent on a real outage and not on every draft the editor holds back (seen in simulation: 12 reserved
+            # stories were gone within days although the writer was reachable all the time).
+            low = int(w.get("fallback_below", 3))
+            held = need > 0
+            need = min(need, max(0, low - db.one("SELECT COUNT(*) n FROM reels WHERE state IN ('scripted','ready') AND is_test=0")["n"]))
+            held = held and need == 0       # the queue is long enough: the writer's miss is no error, the reserve stays
+        if need:
+            made += _from_bank(cfg, need, is_test)
     if len(made) < n and ok and not first:
         made += _from_writer(cfg, n - len(made))
-    if len(made) < n and not is_test:
+    if len(made) < n and not is_test and not held:
         db.log("script", "No story for the queue: " + ("the writer gave none and the bundled ones are used up" if ok else f"the bundled ones are used up and the cloud writer is not available ({why})"), "error")
     return made
 

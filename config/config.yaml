@@ -13,7 +13,7 @@ renderer: illustrated          # illustrated = instant, no AI model | comfyui = 
 content:
   kind: story                  # story = Hindi suspense stories with several characters | reel = short tips from the host
   bank: stories_hi.json        # where finished scripts come from when no local AI model writes them
-  stories_ahead: 4             # keep this many stories written and waiting, so a writer outage never empties a slot
+  stories_ahead: 6            # keep this many stories written and waiting (3 days), so a writer outage never empties a slot
   screen_label: false          # the small line on the picture ("AI कहानी · काल्पनिक"). Off at the owner's request;
                                # Instagram's AI label and the caption's fiction sentence stay.
   reels_per_day: 2             # how many to produce per day
@@ -32,8 +32,12 @@ writer:
   provider: groq               # groq = Groq's Free plan (secrets FACTORY_GROQ_KEY and FACTORY_GROQ_KEY_2)
                                # gemini = Google's Gemini API (secret FACTORY_GEMINI_KEY); tested on 24 Dec 2026 and not used, see docs/CLOUD_DEPLOY.md
   when: after_bank             # after_bank = bundled stories first; first = writer first, bundled ones kept in reserve
-  bank_reserve: 12             # with after_bank: the writer takes over when this many bundled stories are left; they are kept
-                               # for the hours in which the writer cannot be reached, so that a Reel still goes out
+  bank_reserve: 14             # with after_bank: the writer takes over when this many bundled stories are left; they are kept
+                               # for the hours in which the writer cannot be reached, so that a Reel still goes out. With stories_ahead
+                               # that is a runway of about 19 days of posts if the writer fails for good (raised from 12 on 31 Dec 2026)
+  fallback_below: 3            # once the writer has taken over, a bundled story is used for the queue only when fewer than this many
+                               # stories are waiting, so a draft the editor holds back does not eat the reserve
+  run_budget_s: 780            # the writer starts no new request in one run after this long (the GitHub job has 45 minutes, a post comes first)
   batch: 1                     # stories asked for in one request. Groq's Free plan counts 8,000 tokens a minute: one story fits, three do not
   batch_fixed: true            # never more than `batch` stories in one request
   requests_per_run: 2          # at most this many stories asked for in one hourly run ...
@@ -167,8 +171,9 @@ schedule:
                                # Set it to the time of the change whenever the slots are changed.
   max_per_day: 2               # never more than the number of slots, so a late or manual post cannot eat the next slot
   min_gap_minutes: 120         # a post a few minutes late never pushes the next slot (they are 11 and 13 hours apart)
-  slot_grace_minutes: 240      # a slot missed by up to this long is still posted. Must stay far below the gap between two slots
-                               # (11 h): a missed 08:00 Reel is caught up by 12:00 at the latest, never on top of the 19:00 one
+  slot_grace_minutes: 480      # a slot missed by up to this long is still posted (a dead chain, a slow Instagram, a failed render). A caught-up
+                               # 08:00 Reel goes out until 16:00 at the latest, so it is never on top of the 19:00 one (min_gap_minutes keeps them apart);
+                               # the evening slot is caught up until night_cutoff.
   timers: [330, 75, 45, 15]    # the wait-<minutes> environments that exist in the GitHub repository (Settings > Environments).
                                # With two slots the gaps are 11-13 h, so a chain needs about four runs per gap with these.
                                # After creating wait-660 add it here (and only then): the chain then needs one run per gap.

@@ -161,6 +161,21 @@ class Client:
             return None
 
 
+def _retry(fn, tries: int = 3, pause: float = 5):
+    """A question to Meta that can be asked again: a dropped connection or a server error is tried twice more."""
+    import time
+    for i in range(tries):
+        try:
+            return fn()
+        except Unknown:
+            if i == tries - 1:
+                raise
+        except ApiError as e:
+            if i == tries - 1 or not e.transient or e.auth:
+                raise
+        time.sleep(pause * (i + 1))
+
+
 def is_blocked(cfg: dict, username: str) -> bool:
     """Accounts this system must never use. They are listed by name, or by the SHA-256 of the
     lower-case name so that the names need not be written into a repository others can read."""
@@ -172,6 +187,7 @@ def is_blocked(cfg: dict, username: str) -> bool:
 
 def verify(cfg: dict, username: str | None = None) -> dict:
     """Confirm token, permissions and that the account is the one named in config."""
+    before = db.get("ig_verified")
     db.put("ig_verified", None)
     want = (username or cfg["brand"]["handle_expected"]).lower().lstrip("@")
     if not want:
@@ -179,13 +195,22 @@ def verify(cfg: dict, username: str | None = None) -> dict:
     if is_blocked(cfg, want):
         raise PermissionError(f"@{want} is on the blocked list and will never be used")
     c = Client(cfg)
-    info = c.token_info()
-    if not info.get("is_valid"):
-        raise PermissionError("Meta says this token is not valid")
-    missing = SCOPES - set(info.get("scopes", []))
-    if missing:
-        raise PermissionError("Token is missing permissions: " + ", ".join(sorted(missing)))
-    acc = next((a for a in c.accounts() if a["username"].lower() == want), None)
+    try:
+        info, accounts = _retry(c.token_info), None
+        if not info.get("is_valid"):
+            raise PermissionError("Meta says this token is not valid")
+        missing = SCOPES - set(info.get("scopes", []))
+        if missing:
+            raise PermissionError("Token is missing permissions: " + ", ".join(sorted(missing)))
+        accounts = _retry(c.accounts)
+    except (Unknown, ApiError) as e:
+        # Meta could not be asked (a hiccup on their side, not an answer about the token): what was verified before still
+        # stands, or one blip would silence a whole run. A real refusal (bad or revoked token) clears it as before.
+        if before and not getattr(e, "auth", False) and (isinstance(e, Unknown) or e.transient):
+            db.put("ig_verified", before)
+            db.log("instagram", f"could not re-check the token just now ({str(e)[:120]}); the earlier check stands", "warn")
+        raise
+    acc = next((a for a in accounts if a["username"].lower() == want), None)
     if not acc:
         raise PermissionError(f"The token cannot reach a professional Instagram account named @{want}")
     db.put("ig_account", {"id": acc["id"], "username": acc["username"], "page": acc["page"]})
