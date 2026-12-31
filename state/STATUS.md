@@ -1,12 +1,12 @@
 # Reels Factory status
 
-Updated 2026-12-30T23:13:09+00:00 UTC
+Updated 2026-12-31T00:29:08+00:00 UTC
 
 - **Posting:** LIVE
 - **Next slot:** 2026-12-31T08:00+05:30
 - **Published:** 80  |  **Queued:** 4  |  **Failed:** 8  |  **Checking with Instagram:** 0
 - **Stories left to post:** 34 (about 17.0 days at 2 a day)
-- **Story writer (Groq, Free plan):** 13 stories written so far; today 55 requests and 121386 tokens, 22 drafts held back; next plot 46; takes over when 12 bundled stories are left
+- **Story writer (Groq, Free plan):** 13 stories written so far; today 0 requests and 0 tokens, 0 drafts held back; next plot 46; takes over when 12 bundled stories are left
 - **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 78 posted
 - **Paid expenditure:** Rs 0
@@ -33,6 +33,7 @@ Updated 2026-12-30T23:13:09+00:00 UTC
 
 ## Recent activity
 
+- 2026-12-31T00:29:07+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T23:13:08+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T20:15:18+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T19:25:04+00:00 info instagram: verified @ahana_vey
@@ -57,5 +58,4 @@ Updated 2026-12-30T23:13:09+00:00 UTC
 - 2026-12-30T16:23:23+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
 - 2026-12-30T16:22:50+00:00 info instagram: 2 of 100 API posts used in the last 24 hours
 - 2026-12-30T16:22:49+00:00 info qa: passed
-- 2026-12-30T16:19:34+00:00 info render: started 'शून्य बैलेंस'
 
