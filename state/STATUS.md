@@ -1,13 +1,13 @@
 # Reels Factory status
 
-Updated 2026-12-31T13:10:45+00:00 UTC
+Updated 2026-12-31T13:48:34+00:00 UTC
 
 - **Posting:** LIVE
-- **Next slot:** 2026-12-31T19:00+05:30
+- **Next slot:** 2026-12-31T19:18+05:30
 - **Published:** 81  |  **Queued:** 6  |  **Failed:** 8  |  **Checking with Instagram:** 0
-- **Stories left to post:** 33 (about 16.5 days at 2 a day)
+- **Stories left to post:** 32 (about 16.0 days at 2 a day)
 - **Story writer (Groq, Free plan):** 13 stories written so far; today 0 requests and 0 tokens, 0 drafts held back; next plot 46; takes over when 14 bundled stories are left
-- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 4 Reels posted with photos so far; of the next 40 stories 3 have a shot list and 0 a set that was looked at and passed
+- **Photo look (ComfyUI):** being prepared, posts keep the drawn look; 4 Reels posted with photos so far; of the next 40 stories 2 have a shot list and 0 a set that was looked at and passed
 - **Story teasers:** 79 posted
 - **Paid expenditure:** Rs 0
 
@@ -15,13 +15,14 @@ Updated 2026-12-31T13:10:45+00:00 UTC
 
 | Title | State | Published (UTC) | Link / error |
 |---|---|---|---|
+| लोरी वाली आंटी | scripted |  |  |
+| तीन बजे का अलार्म | publishing |  |  |
 | चुप कुत्ते | scripted |  |  |
 | कुएँ की ताली | scripted |  |  |
 | छत का तोता | scripted |  |  |
 | लिफ़्ट की आवाज़ | published | 2026-12-31T02:35:04+00:00 | https://www.instagram.com/reel/DhmKmD8JU1M/ |
 | दादी का आख़िरी फ़ोन | scripted |  |  |
 | सीसीटीवी का तीसरा आदमी | scripted |  |  |
-| तीन बजे का अलार्म | scripted |  |  |
 | शून्य बैलेंस | rejected |  | muddled story from the old writer, retired |
 | बर्फ़ीली साइन | rejected |  | muddled story from the old writer, retired |
 | कुएँ की घंटी | published | 2026-12-30T17:39:30+00:00 | https://www.instagram.com/reel/DhlMqnyvZgu/ |
@@ -29,10 +30,16 @@ Updated 2026-12-31T13:10:45+00:00 UTC
 | दादा की डायरी | published | 2026-12-29T13:34:08+00:00 | https://www.instagram.com/reel/DhiMaWeBRxu/ |
 | आख़िरी कॉल | published | 2026-12-29T07:36:20+00:00 | https://www.instagram.com/reel/Dhhje9wO2af/ |
 | नदी किनारे की चिट्ठी | published | 2026-12-29T02:41:30+00:00 | https://www.instagram.com/reel/DhhBGAvCURN/ |
-| खाली बिस्तर | published | 2026-12-28T15:35:47+00:00 | https://www.instagram.com/reel/Dhf1iZpvOLm/ |
 
 ## Recent activity
 
+- 2026-12-31T13:48:33+00:00 warn publish: Instagram is still processing the video; the same container is checked again on the next run
+- 2026-12-31T13:40:45+00:00 warn publish: upload 2: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-31T13:35:00+00:00 warn publish: upload 1: Instagram answered 'processing failed' after taking the file; watching the same container
+- 2026-12-31T13:34:27+00:00 info instagram: 4 of 100 API posts used in the last 24 hours
+- 2026-12-31T13:34:26+00:00 info qa: passed
+- 2026-12-31T13:30:21+00:00 info render: started 'तीन बजे का अलार्म'
+- 2026-12-31T13:30:21+00:00 info instagram: verified @ahana_vey
 - 2026-12-31T13:10:45+00:00 info instagram: verified @ahana_vey
 - 2026-12-31T11:54:53+00:00 info instagram: verified @ahana_vey
 - 2026-12-31T10:38:36+00:00 info instagram: verified @ahana_vey
@@ -51,11 +58,4 @@ Updated 2026-12-31T13:10:45+00:00 UTC
 - 2026-12-31T01:45:22+00:00 info instagram: verified @ahana_vey
 - 2026-12-31T00:29:07+00:00 info instagram: verified @ahana_vey
 - 2026-12-30T23:13:08+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T20:15:18+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T19:25:04+00:00 info instagram: verified @ahana_vey
-- 2026-12-30T17:41:56+00:00 error script: No story for the queue: the writer gave none and the bundled ones are used up
-- 2026-12-30T17:41:56+00:00 warn script: draft 'सोने की रस्सी' dropped: editor: missing rhythm clue; editor: ending unclear or contradictory; editor: leak status inconsistent; editor: dialogue unnatura
-- 2026-12-30T17:40:16+00:00 info script: new story written: 'बर्फ़ीली साइन' (qwen/qwen3.8-27b (Groq))
-- 2026-12-30T17:40:12+00:00 info facebook: Reel put on the Facebook Page 'Ahana Vey' (3478170485699531)
-- 2026-12-30T17:40:02+00:00 info story: teaser posted to Stories (17880503880593620)
 
